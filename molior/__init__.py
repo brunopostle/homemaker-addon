@@ -32,6 +32,9 @@ from .style import Style
 from .geometry import (
     subtract_3d,
     x_product_3d,
+    dot_product_3d,
+    normalise_3d,
+    scale_3d,
     matrix_align,
     point_on_segment,
     distance_to_line_2d,
@@ -53,6 +56,27 @@ from .ifc import (
     create_tessellations_from_mesh_split,
     remove_structural_activity,
 )
+
+
+def surface_member_axes(member):
+    """The local x, y and z of a structural surface member, in its placement's axes
+
+    They are those of the IfcPlane of its IfcFaceSurface (create_face_surface):
+    z the normal, x its RefDirection made square to it.
+    """
+    position = member.Representation.Representations[0].Items[0].FaceSurface.Position
+    z_axis = normalise_3d(position.Axis.DirectionRatios)
+    x_axis = position.RefDirection.DirectionRatios
+    x_axis = normalise_3d(
+        subtract_3d(x_axis, scale_3d(z_axis, dot_product_3d(x_axis, z_axis)))
+    )
+    return x_axis, x_product_3d(z_axis, x_axis), z_axis
+
+
+def in_axes(axes, vector):
+    """A direction given in global axes, given in the axes of a member"""
+    return [dot_product_3d(axis, vector) for axis in axes]
+
 
 try:
     from topologist import ushell
@@ -913,19 +937,23 @@ class Molior:
                     continue
                 edge = connection.Representation.Representations[0].Items[0]
                 # the released rotation, X, is about the line of the joint
-                axes = self.file.createIfcAxis2Placement3D(
-                    origin,
-                    self.file.createIfcDirection(connection.Axis.DirectionRatios),
-                    self.file.createIfcDirection(
-                        subtract_3d(
-                            edge.EdgeEnd.VertexGeometry.Coordinates,
-                            edge.EdgeStart.VertexGeometry.Coordinates,
-                        )
-                    ),
+                line = subtract_3d(
+                    edge.EdgeEnd.VertexGeometry.Coordinates,
+                    edge.EdgeStart.VertexGeometry.Coordinates,
                 )
                 for rel in masonry:
+                    # IFC puts ConditionCoordinateSystem relative to the local
+                    # coordinate system of the RelatingStructuralMember: the
+                    # axes of the plane of the wall's face, not global axes
+                    member_axes = surface_member_axes(rel.RelatingStructuralMember)
                     rel.AppliedCondition = hinge
-                    rel.ConditionCoordinateSystem = axes
+                    rel.ConditionCoordinateSystem = self.file.createIfcAxis2Placement3D(
+                        origin,
+                        self.file.createIfcDirection(
+                            in_axes(member_axes, connection.Axis.DirectionRatios)
+                        ),
+                        self.file.createIfcDirection(in_axes(member_axes, line)),
+                    )
 
     def connect_spaces(self):
         """Given objects and boundaries are tagged with Topologic indexes, assign them to correct spaces"""

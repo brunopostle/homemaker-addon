@@ -17,6 +17,7 @@ import pytest
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 import molior.ifc
+from molior import surface_member_axes
 
 # two rooms over two rooms, this gets windows and an entrance door
 DOCUMENT = {
@@ -454,7 +455,11 @@ def test_masonry_is_hinged_where_it_meets_a_slab(ifc):
             assert condition.TranslationalStiffnessByLengthX.wrappedValue is True
             assert condition.TranslationalStiffnessByLengthY.wrappedValue is True
             assert condition.TranslationalStiffnessByLengthZ.wrappedValue is True
-            line = rel.ConditionCoordinateSystem.RefDirection.DirectionRatios
+            # in the wall's own axes, as IFC wants: back in global axes, the
+            # released x runs along the joint
+            axes = np.array(surface_member_axes(rel.RelatingStructuralMember))
+            local = rel.ConditionCoordinateSystem.RefDirection.DirectionRatios
+            line = axes.T @ np.array(local)
             assert np.linalg.norm(np.cross(line, end - start)) < 1e-6
             hinged += 1
     assert hinged
