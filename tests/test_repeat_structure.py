@@ -157,3 +157,17 @@ def test_column_members_are_on_the_trace(tmp_path):
                     other.RelatingStructuralMember.Name,
                     point,
                 )
+
+
+def test_items_are_in_the_models_shared_placement(tmp_path):
+    ifc = build(tmp_path)
+    (model,) = ifc.by_type("IfcStructuralAnalysisModel")
+    assert model.SharedPlacement is not None
+    items = [
+        item
+        for rel in model.IsGroupedBy
+        for item in rel.RelatedObjects
+        if item.is_a("IfcStructuralItem")
+    ]
+    assert items
+    assert all(item.ObjectPlacement == model.SharedPlacement for item in items)

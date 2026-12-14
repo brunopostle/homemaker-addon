@@ -17,6 +17,7 @@ IfcOpenShell.
 
 import logging
 import re
+import numpy as np
 import ifcopenshell.util
 from topologic_core import CellComplex, Vertex, Edge, Face, Topology
 from .extrusion import Extrusion
@@ -479,14 +480,21 @@ class Molior:
             self.file, context_identifier="Reference", target_view="GRAPH_VIEW"
         )
 
-        structural_placement = self.file.createIfcLocalPlacement(
-            None,
-            self.file.createIfcAxis2Placement3D(
-                self.file.createIfcCartesianPoint([0.0, 0.0, 0.0]),
-                self.file.createIfcDirection([0.0, 0.0, 1.0]),
-                self.file.createIfcDirection([1.0, 0.0, 0.0]),
-            ),
-        )
+        # every item of the analysis model is in its SharedPlacement, as IFC
+        # asks, with world coordinates in its topology
+        structural_placement = self.structural_analysis_model.SharedPlacement
+        if structural_placement is None or not np.allclose(
+            get_placement(structural_placement), np.eye(4)
+        ):
+            structural_placement = self.file.createIfcLocalPlacement(
+                None,
+                self.file.createIfcAxis2Placement3D(
+                    self.file.createIfcCartesianPoint([0.0, 0.0, 0.0]),
+                    self.file.createIfcDirection([0.0, 0.0, 1.0]),
+                    self.file.createIfcDirection([1.0, 0.0, 0.0]),
+                ),
+            )
+            self.structural_analysis_model.SharedPlacement = structural_placement
 
         style = api.style.add_style(self.file, name="Structural Surface Member")
         api.style.add_surface_style(
