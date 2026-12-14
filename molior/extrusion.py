@@ -293,12 +293,24 @@ class Extrusion(TraceClass):
                     representation=api.geometry.add_topology_representation(
                         self.file,
                         context=reference_context,
+                        # on the trace, as walls and slabs are, whatever the
+                        # xshift of the element
                         item=self.file.createIfcEdge(
                             self.file.createIfcVertexPoint(
-                                self.file.createIfcCartesianPoint(start_world)
+                                self.file.createIfcCartesianPoint(
+                                    [
+                                        *self.corner_coor(id_segment),
+                                        self.elevation + self.height,
+                                    ]
+                                )
                             ),
                             self.file.createIfcVertexPoint(
-                                self.file.createIfcCartesianPoint(end_world)
+                                self.file.createIfcCartesianPoint(
+                                    [
+                                        *self.corner_coor(id_segment + 1),
+                                        self.elevation + self.height,
+                                    ]
+                                )
                             ),
                         ),
                     ),

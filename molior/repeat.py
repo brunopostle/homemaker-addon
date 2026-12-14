@@ -92,6 +92,11 @@ class Repeat(TraceClass):
             # outside face start and end coordinates
             v_out_a = add_2d(self.corner_out(id_segment), inset)
             v_out_b = subtract_2d(self.corner_out(id_segment + 1), inset)
+            # the same span on the path itself, where structural members are drawn,
+            # as walls and slabs are, whatever the offset of the elements
+            v_path_a = add_2d(self.corner_coor(id_segment), inset)
+            v_path_b = subtract_2d(self.corner_coor(id_segment + 1), inset)
+            v_out_start = v_out_a
             # space to fill
             length = distance_2d(v_out_a, v_out_b)
             if self.spacing > 0.0 and self.spacing < length:
@@ -240,15 +245,26 @@ class Repeat(TraceClass):
                             )
                         )
                     ):
-                        start = [*location, self.elevation]
-                        end = [*location, self.elevation + self.height]
+                        # as far along the path as the element is along its offset
+                        # path, so that corners stay corners
+                        fraction = (
+                            distance_2d(v_out_start, location) / length
+                            if length
+                            else 0.0
+                        )
+                        on_path = add_2d(
+                            v_path_a,
+                            scale_2d(subtract_2d(v_path_b, v_path_a), fraction),
+                        )
+                        start = [*on_path, self.elevation]
+                        end = [*on_path, self.elevation + self.height]
                         if is_foundation:
                             # a pile or pad hangs below the trace, as a footing
                             # trace has no height, the member is the Element
                             # itself, connect_structure() supports its base
-                            start = [*location, self.elevation + self.yshift]
+                            start = [*on_path, self.elevation + self.yshift]
                             end = [
-                                *location,
+                                *on_path,
                                 self.elevation + self.yshift + type_height,
                             ]
                         structural_member = api.root.create_entity(
