@@ -110,7 +110,7 @@ def courtyard(s):
             ),
         ]
     rooms.append(
-        room(4.5, 5, 11.4, 14, 0, "sahn", s.main, 2.4, east=s.blank, north=s.blank)
+        room(4.5, 5, 11.4, 14, 0, "sahn", s.main, 3.2, east=s.blank, north=s.blank)
     )
     faces = gable_roof(0, 0, 11.4, 5, 6.4, s.main, gables=s.blank)
     return rooms, faces
@@ -142,6 +142,21 @@ def porch(s):
     return rooms, gable_roof(0, 0, 12, 6, 3.0, s.main)
 
 
+def gallery(s):
+    """A house with a two storey gallery along the back"""
+    rooms = []
+    for z in (0.0, 3.0):
+        ground = z == 0.0
+        front = {"south": s.street}
+        rooms += [
+            room(0, 0, 5, 5, z, "kitchen" if ground else "bedroom", s.main, **front),
+            room(5, 0, 7.4, 5, z, "stair", s.main, **front),
+            room(7.4, 0, 12, 5, z, "living" if ground else "bedroom", s.main, **front),
+            room(0, 5, 12, 7.5, z, "outside", s.main),
+        ]
+    return rooms, gable_roof(0, 0, 12, 5, 6.0, s.main)
+
+
 def shop(s):
     """A shop with a workshop above"""
     rooms = [
@@ -158,6 +173,7 @@ BUILDINGS = {
     "courtyard": courtyard,
     "gabled": gabled,
     "porch": porch,
+    "gallery": gallery,
     "shop": shop,
 }
 

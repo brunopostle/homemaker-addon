@@ -1,0 +1,97 @@
+---
+# Walls are 0.41m thick, 0.33m of it outside the line that was drawn so that rooms
+# are the same size as in other styles
+
+exterior:
+  class: Wall
+  ifc: IfcWall
+  typename: exterior
+  condition: external
+  offset: -0.33
+  trim: 0.22
+  do_populate_exterior_openings: 1
+# a row of arches around a patio or porch, rather than columns and beams
+arcade:
+  class: Wall
+  ifc: IfcWall
+  typename: patio wall
+  condition: open
+  offset: -0.33
+  ceiling: 0.0
+  trim: 0.22
+  do_populate_exterior_openings: 1
+column:
+  condition: noop
+external beam:
+  condition: noop
+external-open:
+  condition: noop
+eaves gutter:
+  condition: noop
+crown:
+  condition: noop
+zocalo:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: almunecar_zocalo
+  condition: bottom-backward-level
+  offset: 0.0
+  extension: 0.33
+  break_at_doors: true
+ground beam:
+  class: Extrusion
+  ifc: IfcFooting
+  typename: ground beam
+  condition: bottom-backward-level
+  offset: 0.0
+  extension: 0.33
+  structural_material: Concrete
+  structural_profile:
+    - IfcRectangleProfileDef
+    - ProfileType: AREA
+      XDim: 0.4
+      YDim: 0.4
+eaves corona:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: eaves_corona
+  condition: top-backward-up
+  offset: -0.33
+  extension: 0.33
+eaves tiles:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: eaves_tiles
+  condition: top-backward-up
+  offset: -0.33
+  extension: 0.33
+parapet:
+  class: Extrusion
+  ifc: IfcWall
+  typename: parapet
+  condition: top-backward-level
+  offset: 0.0
+  extension: 0.33
+coping:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: coping
+  condition: top-backward-level
+  offset: 0.0
+  extension: 0.33
+outside-space:
+  class: Space
+  condition: outside
+  inner: 0.33
+  predefined_type: EXTERNAL
+  psets:
+    Pset_SpaceCommon:
+      IsExternal: true
+sahn-space:
+  class: Space
+  condition: sahn
+  inner: 0.33
+  predefined_type: EXTERNAL
+  psets:
+    Pset_SpaceCommon:
+      IsExternal: true

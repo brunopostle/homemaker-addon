@@ -17,8 +17,8 @@ changed as text. They need `ifcmcp`.
    Style names have to be unique. A Type can replace one of the default style by having
    the same name.
 5. `python3 authoring/examples.py STYLE OUTPUT_DIR` builds a terrace, courtyard,
-   gabled house, porch and shop, with pictures, and lists missing Types. Run it for
-   `default` too, to compare.
+   gabled house, porch, gallery and shop, with pictures, and lists missing Types. Run
+   it for `default` too, to compare.
 
 Things to know:
 
@@ -26,5 +26,8 @@ Things to know:
   when a Type is copied to a building.
 - A Type that isn't in any library is created empty without a warning. The tests and
   `examples.py` look for these.
+- Walls thicker than the usual 0.33m need more than a Type: the `offset` of walls and
+  hulls, `extension` and `inner` of traces and the mouldings all follow the outside
+  face, see `share/almunecar/traces.yml`.
 - Extrusions need a Type with a Material Profile Set.
 - An opening is a rectangle unless the Type has a `Profile` representation.

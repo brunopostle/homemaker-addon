@@ -1,3 +1,4 @@
+import math
 from math import sqrt, pi, atan, cos, sin, hypot
 import numpy as np
 import shapely
@@ -163,6 +164,26 @@ def angle_2d(A, B):
 
 def distance_2d(A, B):
     return float(np.linalg.norm(np.array(A[:2]) - np.array(B[:2])))
+
+
+def arch_outline(width, height, rise=0.0, segments=16):
+    """2D outline of an opening with a round or segmental head, 'rise' is the height
+    of the curve, half the width is a semicircle"""
+    outline = [[0.0, 0.0], [width, 0.0]]
+    if rise <= 0.0:
+        return outline + [[width, height], [0.0, height]]
+    rise = min(rise, width / 2)
+    radius = (width * width / 4 + rise * rise) / (2 * rise)
+    angle = math.asin(min(1.0, width / 2 / radius))
+    for i in range(segments + 1):
+        a = angle * (1.0 - 2.0 * i / segments)
+        outline.append(
+            [
+                width / 2 + radius * math.sin(a),
+                height - radius + radius * math.cos(a),
+            ]
+        )
+    return outline
 
 
 def line_intersection(line_0, line_1):

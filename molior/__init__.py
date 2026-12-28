@@ -1054,7 +1054,11 @@ class Molior:
 
         # attach spaces to space boundaries
         for boundary in self.file.by_type("IfcRelSpaceBoundary2ndLevel"):
-            if get_parent_building(boundary.RelatedBuildingElement) == self.building:
+            element = boundary.RelatedBuildingElement
+            if element.is_a("IfcOpeningElement"):
+                # an arch isn't in the building itself, the wall is
+                element = element.VoidsElements[0].RelatingBuildingElement
+            if get_parent_building(element) == self.building:
                 if boundary.Description:
                     items = boundary.Description.split()
                     if len(items) == 2 and items[0] == "CellIndex":
@@ -1316,7 +1320,7 @@ class Molior:
         return results
 
     def trim_gaps(self, face):
-        """Pairs of 2D points, either side of each door in the Walls on a Face"""
+        """Pairs of 2D points, either side of each door or arch in the Walls on a Face"""
         index = face.Get("index")
         gaps = []
         for wall in self.walls:
@@ -1325,7 +1329,7 @@ class Molior:
                     continue
                 for id_opening, opening in enumerate(wall.openings[id_segment]):
                     db = wall.get_family(opening["family"])
-                    if db["type"] != "door":
+                    if not wall.is_way_through(opening):
                         continue
                     size = db["list"][opening["size"]]
                     # a door surround stands on the ground beside the door

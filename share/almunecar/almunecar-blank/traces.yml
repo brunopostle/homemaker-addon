@@ -1,0 +1,17 @@
+---
+# A party wall in the almunecar style, see the 'blank' style
+
+exterior:
+  class: Wall
+  ifc: IfcWall
+  typename: exterior
+  condition: external
+  offset: -0.33
+  party_wall: true
+arcade:
+  class: Wall
+  ifc: IfcWall
+  typename: patio wall
+  condition: open
+  offset: -0.33
+  party_wall: true

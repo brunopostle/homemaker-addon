@@ -1,0 +1,77 @@
+---
+# Larger openings face the patio, 'almunecar-street' has the small ones. There are no
+# 'sahn' rules, a sahn is the same as any other patio.
+
+house entrance:
+  family: almunecar arched door
+  type: door
+  cill: 0.02
+house entrance covered:
+  family: almunecar arched door
+  type: door
+  cill: 0.02
+house entrance single storey:
+  family: almunecar arched door
+  type: door
+  cill: 0.02
+retail entrance:
+  family: almunecar shop
+  type: door
+  cill: 0.02
+house entrance gate:
+  family: almunecar gate
+  type: door
+  cill: 0.0
+arcade:
+  family: almunecar arcade
+  type: opening
+  cill: 0.0
+arcade upstairs:
+  family: almunecar loggia
+  type: opening
+  cill: 0.95
+living outside door:
+  family: almunecar patio door
+  type: door
+  cill: 0.02
+circulation outside door:
+  family: almunecar patio door
+  type: door
+  cill: 0.02
+bedroom outside door:
+  family: almunecar patio door
+  type: door
+  cill: 0.02
+kitchen outside door:
+  family: almunecar patio door
+  type: door
+  cill: 0.02
+toilet sahn door:
+  family: almunecar patio door
+  type: door
+  cill: 0.02
+living outside window:
+  family: almunecar shutters
+  type: window
+  cill: 0.75
+  head: 0.55
+circulation outside window:
+  family: almunecar shutters
+  type: window
+  cill: 0.75
+  head: 0.55
+bedroom outside window:
+  family: almunecar shutters
+  type: window
+  cill: 0.75
+  head: 0.55
+kitchen outside window:
+  family: almunecar shutters
+  type: window
+  cill: 0.95
+  head: 0.55
+toilet outside window:
+  family: almunecar shutters
+  type: window
+  cill: 1.3
+  head: 0.55

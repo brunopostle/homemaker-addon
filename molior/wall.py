@@ -12,6 +12,7 @@ from shapely.ops import unary_union
 from topologic_core import Vertex, Edge, Face, FaceUtility
 from .baseclass import TraceClass
 from .geometry import (
+    arch_outline,
     matrix_align,
     add_2d,
     scale_2d,
@@ -444,6 +445,25 @@ class Wall(TraceClass):
                 left_2d = add_2d(left[0:2], opening_offset)
                 right_2d = add_2d(right[0:2], opening_offset)
 
+                if not db["filled"]:
+                    self.add_opening_boundaries(
+                        self.cut_arch(
+                            mywall,
+                            segment[id_opening]["family"],
+                            opening,
+                            [left_2d, right_2d],
+                            self.elevation + segment[id_opening]["up"],
+                            wall_thickness,
+                        ),
+                        [left, right],
+                        self.elevation + segment[id_opening]["up"],
+                        opening["height"],
+                        normal,
+                        cells_ordered,
+                        boundaries,
+                    )
+                    continue
+
                 if db["type"] == "window":
                     ifc_class = "IfcWindow"
                 else:
@@ -650,49 +670,103 @@ class Wall(TraceClass):
                 # associate the opening with our window
                 api.feature.add_filling(self.file, opening=myopening, element=entity)
 
-                # openings are also space boundaries
-                cill = self.elevation + segment[id_opening]["up"]
-                soffit = cill + opening["height"]
-                vertices = [
-                    [*left[0:2], cill],
-                    [*right[0:2], cill],
-                    [*right[0:2], soffit],
-                    [*left[0:2], soffit],
-                ]
-                cell_id = 0
-                for cell in cells_ordered:
-                    parent_boundary = boundaries[cell_id]
-                    cell_id += 1
-                    if cell is None:
-                        continue
-                    boundary = api.root.create_entity(
-                        self.file,
-                        ifc_class="IfcRelSpaceBoundary2ndLevel",
-                    )
-                    boundary.PhysicalOrVirtualBoundary = "PHYSICAL"
-                    boundary.InternalOrExternalBoundary = (
-                        parent_boundary.InternalOrExternalBoundary
-                    )
-                    boundary.RelatedBuildingElement = entity
-                    if cell == cells_ordered[0]:
-                        # the face points to this cell
-                        nodes_2d, matrix = map_to_2d_simple(
-                            reversed(vertices), [-v for v in normal]
-                        )
-                    else:
-                        nodes_2d, matrix = map_to_2d_simple(vertices, normal)
+                self.add_opening_boundaries(
+                    entity,
+                    [left, right],
+                    self.elevation + segment[id_opening]["up"],
+                    opening["height"],
+                    normal,
+                    cells_ordered,
+                    boundaries,
+                )
 
-                    api.boundary.assign_connection_geometry(
-                        self.file,
-                        rel_space_boundary=boundary,
-                        outer_boundary=nodes_2d,
-                        location=matrix[:, 3][0:3].tolist(),
-                        axis=matrix[:, 2][0:3].tolist(),
-                        ref_direction=matrix[:, 0][0:3].tolist(),
-                    )
-                    boundary.Description = parent_boundary.Description
-                    boundary.Name = parent_boundary.Name
-                    boundary.ParentBoundary = parent_boundary
+    def cut_arch(self, mywall, name, size, sides, cill, thickness):
+        """An opening with nothing in it, the top is an arch if the size has a 'rise'.
+        Returns the IfcOpeningElement"""
+        body_context = get_context_by_name(self.file, context_identifier="Body")
+        # drawn on the wall and extruded inwards
+        solid = self.file.createIfcExtrudedAreaSolid(
+            create_closed_profile_from_points(
+                self.file,
+                arch_outline(size["width"], size["height"], size.get("rise", 0.0)),
+            ),
+            self.file.createIfcAxis2Placement3D(
+                self.file.createIfcCartesianPoint((0.0, -0.02, 0.0)),
+                self.file.createIfcDirection((0.0, -1.0, 0.0)),
+                self.file.createIfcDirection((1.0, 0.0, 0.0)),
+            ),
+            self.file.createIfcDirection((0.0, 0.0, -1.0)),
+            thickness + 0.04,
+        )
+        opening = api.root.create_entity(
+            self.file,
+            ifc_class="IfcOpeningElement",
+            name=name,
+            predefined_type="OPENING",
+        )
+        api.geometry.assign_representation(
+            self.file,
+            product=opening,
+            representation=self.file.createIfcShapeRepresentation(
+                body_context, body_context.ContextIdentifier, "SweptSolid", [solid]
+            ),
+        )
+        api.geometry.edit_object_placement(
+            self.file,
+            product=opening,
+            matrix=matrix_align([*sides[0], cill], [*sides[1], 0.0]),
+        )
+        api.feature.add_feature(self.file, feature=opening, element=mywall)
+        return opening
+
+    def add_opening_boundaries(
+        self, entity, sides, cill, height, normal, cells_ordered, boundaries
+    ):
+        """Openings are also space boundaries, 'boundaries' are those of the wall"""
+        left, right = sides
+        soffit = cill + height
+        vertices = [
+            [*left[0:2], cill],
+            [*right[0:2], cill],
+            [*right[0:2], soffit],
+            [*left[0:2], soffit],
+        ]
+        cell_id = 0
+        for cell in cells_ordered:
+            parent_boundary = boundaries[cell_id]
+            cell_id += 1
+            if cell is None:
+                continue
+            boundary = api.root.create_entity(
+                self.file,
+                ifc_class="IfcRelSpaceBoundary2ndLevel",
+            )
+            boundary.PhysicalOrVirtualBoundary = (
+                "VIRTUAL" if entity.is_a("IfcOpeningElement") else "PHYSICAL"
+            )
+            boundary.InternalOrExternalBoundary = (
+                parent_boundary.InternalOrExternalBoundary
+            )
+            boundary.RelatedBuildingElement = entity
+            if cell == cells_ordered[0]:
+                # the face points to this cell
+                nodes_2d, matrix = map_to_2d_simple(
+                    reversed(vertices), [-v for v in normal]
+                )
+            else:
+                nodes_2d, matrix = map_to_2d_simple(vertices, normal)
+
+            api.boundary.assign_connection_geometry(
+                self.file,
+                rel_space_boundary=boundary,
+                outer_boundary=nodes_2d,
+                location=matrix[:, 3][0:3].tolist(),
+                axis=matrix[:, 2][0:3].tolist(),
+                ref_direction=matrix[:, 0][0:3].tolist(),
+            )
+            boundary.Description = parent_boundary.Description
+            boundary.Name = parent_boundary.Name
+            boundary.ParentBoundary = parent_boundary
 
     def init_openings(self):
         """We need an array for openings the same size as wall segments array"""
@@ -775,13 +849,20 @@ class Wall(TraceClass):
             width = db["list"][opening["size"]]["width"]
             opening["along"] = length - opening["along"] - width
 
+    def is_way_through(self, opening):
+        """Can somebody walk through this opening? a door, or an arch with no cill"""
+        db = self.get_family(opening["family"])
+        if db["filled"]:
+            return db["type"] == "door"
+        return opening.get("up", db["cill"]) < 0.1
+
     def close_doorless_face(self, id_segment, face):
         """Nobody can walk through a Face with no door, not even if the circulation
         Graph was expecting one that didn't fit"""
         if not self.circulation or face is None:
             return
         for opening in self.openings[id_segment]:
-            if self.get_family(opening["family"])["type"] == "door":
+            if self.is_way_through(opening):
                 return
         vertex = face.GraphVertex(self.circulation)
         if vertex is not None:
@@ -927,11 +1008,14 @@ class Wall(TraceClass):
         if interior_type == "void":
             return
         if interior_type in ("outside", "outdoor", "sahn"):
-            # a wall around a yard or carriageway
-            if self.level == 0:
-                self.openings[id_segment].append(
-                    {"family": "house entrance gate", "along": 0.5, "size": 0}
-                )
+            # a wall around a yard or carriageway, or an arcade
+            front = self.style_openings.get("house entrance", {}).get("front")
+            name = "arcade" if self.level == 0 else "arcade upstairs"
+            if name not in self.style_openings or (front and self.level == 0):
+                name = "house entrance gate"
+                if self.level != 0:
+                    return
+            self.openings[id_segment].append({"family": name, "along": 0.5, "size": 0})
             return
         room = {
             "bedroom": "bedroom",
@@ -1063,9 +1147,12 @@ class Wall(TraceClass):
         if usage in self.style_openings:
             family = self.style_openings[usage]
             if family["family"] in self.style_families:
+                # a row of plain openings is spaced like windows
+                filled = family["type"] != "opening"
                 return {
                     "list": self.style_families[family["family"]],
-                    "type": family["type"],
+                    "type": family["type"] if filled else "window",
+                    "filled": filled,
                     "cill": family["cill"],
                     "head": family.get("head"),
                 }
@@ -1101,6 +1188,7 @@ class Wall(TraceClass):
                 },
             ],
             "type": "window",
+            "filled": True,
             "cill": 1.0,
             "material": "Error",
         }

@@ -41,6 +41,12 @@ Where they go:
   Cells, but only if the style draws a Wall with openings for the `open` condition, see
   `sheffield/sheffield-street/traces.yml`.
 
+- `arcade` and `arcade upstairs` are used in the same walls, for a row of arches around
+  a patio or gallery. These come before the gate, unless it is a `front` wall. The
+  `type` is `opening`: a hole in the wall with no window or door in it. It has no Type
+  in the library, a size with a `rise` has a round or segmental head. Without a `cill`
+  people can walk through it.
+
 In `families.yml` each size can also have:
 
 - `above`: height of a lintel, arch or pediment that is drawn as part of the window or

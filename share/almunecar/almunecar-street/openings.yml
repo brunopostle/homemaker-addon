@@ -1,0 +1,33 @@
+---
+# Small windows with a reja, and the front door
+
+house entrance:
+  family: almunecar arched door
+  type: door
+  cill: 0.02
+  front: true
+living outside window:
+  family: almunecar reja
+  type: window
+  cill: 1.0
+  head: 0.7
+circulation outside window:
+  family: almunecar reja
+  type: window
+  cill: 1.0
+  head: 0.7
+bedroom outside window:
+  family: almunecar reja
+  type: window
+  cill: 1.0
+  head: 0.7
+kitchen outside window:
+  family: almunecar reja
+  type: window
+  cill: 1.0
+  head: 0.7
+toilet outside window:
+  family: almunecar reja
+  type: window
+  cill: 1.4
+  head: 0.7
