@@ -8,9 +8,9 @@ with a parapet.
 - `almunecar` is for the building as a whole, including walls around a patio. A patio,
   porch or gallery is an `outside` Cell, its open sides are a row of arches. Upstairs
   there is a wall below the arches, so nobody falls out.
+  A patio is open to the sky if there are rooms or walls on every side.
   Nothing is drawn between two `outside` or `sahn` Cells, so for arches between a
   gallery and a patio draw the gallery, but leave the patio as empty space.
-  At the moment a patio Cell also gets a roof, as in every style.
 - `almunecar-street` is for walls on the street: small windows with a *reja*. The front
   door goes in one of these walls. A patio that meets the street has a gate.
 - `almunecar-blank` is for party walls.

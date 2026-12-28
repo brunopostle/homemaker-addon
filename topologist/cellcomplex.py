@@ -55,6 +55,37 @@ def AllocateCells(self, widgets):
         face.BadNormal(self)
 
 
+def TagYards(self, is_enclosing):
+    """Find 'outside' Cells that are open to the sky. This is a yard or patio if it
+    has a wall or a room on every side. Any other has columns or arches in the open
+    sides, so it is a porch or gallery and they carry a roof. So is one beside a
+    'sahn', but two 'outside' Cells side by side are one yard.
+
+    'is_enclosing' is a function that is given a stylename, and says if this style
+    draws a solid wall on the open side of an 'outside' Cell"""
+    cells_ptr = []
+    self.Cells(None, cells_ptr)
+    for cell in cells_ptr:
+        if not cell.IsOutside():
+            continue
+        yard = True
+        faces_ptr = []
+        cell.Faces(None, faces_ptr)
+        for face in faces_ptr:
+            if not face.IsVertical():
+                continue
+            if face.IsWorld(self):
+                if not is_enclosing(face.Get("stylename")):
+                    yard = False
+            elif any(
+                other.Usage() == "sahn" and not other.IsSame(cell)
+                for other in face.Cells_Cached(self)
+            ):
+                # a gallery beside a courtyard
+                yard = False
+        cell.Set("yard", yard)
+
+
 def Adjacency(self):
     """Returns a Topologic adjacency Graph that has nodes for Cells, and nodes for Faces that connect them"""
     # a graph where each cell and face between them has a vertex
@@ -167,8 +198,8 @@ def GetTraces(self):
                         )
                 elevations[elevation] = 0
 
-                if face.IsWorld(self):
-                    normal = face.Normal()
+                # the top of a wall facing a yard has a parapet or eaves too
+                if face.IsWorld(self) or face.IsExternal(self):
                     for condition in face.TopLevelConditions(self):
                         edge = condition[0]
                         axis = [edge.EndVertex(), edge.StartVertex()]
@@ -188,6 +219,7 @@ def GetTraces(self):
                         )
                         elevations[el(elevation + height)] = 0
 
+                if face.IsWorld(self):
                     for condition in face.BottomLevelConditions(self):
                         edge = condition[0]
                         axis = [edge.StartVertex(), edge.EndVertex()]
@@ -293,7 +325,10 @@ def GetHulls(self):
                     )
         elif face.IsHorizontal():
             cell_above = face.CellAbove(self)
-            # collect flat roof areas (not outside spaces)
+            # nothing is drawn over a yard, or between the storeys of a tall one
+            if face.IsYardTop(self):
+                continue
+            # collect flat roof areas
             if face.IsUpward() and face.IsWorld(self):
                 myhulls.add_face(
                     "flat",
@@ -376,6 +411,7 @@ def FootPrint(self):
 
 setattr(topologic_core.CellComplex, "IndexTopology", IndexTopology)
 setattr(topologic_core.CellComplex, "AllocateCells", AllocateCells)
+setattr(topologic_core.CellComplex, "TagYards", TagYards)
 setattr(topologic_core.CellComplex, "Adjacency", Adjacency)
 setattr(topologic_core.CellComplex, "GetTraces", GetTraces)
 setattr(topologic_core.CellComplex, "GetHulls", GetHulls)

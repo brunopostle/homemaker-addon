@@ -166,6 +166,7 @@ class Molior:
         # Traces are 2D paths that define walls, extrusions and rooms
         # Hulls are 3D shells that define pitched roofs and soffits
         # Collect unique elevations and assign storey numbers
+        cellcomplex.TagYards(Style({"share_dir": share_dir}).is_enclosing)
         traces, normals, elevations = cellcomplex.GetTraces()
         hulls = cellcomplex.GetHulls()
 

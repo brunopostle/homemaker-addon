@@ -357,13 +357,29 @@ def IsCoplanar(self, face, k=0.01):
     return False
 
 
+def IsYardTop(self, host_topology):
+    """Is there nothing here as this is the top of a yard? or part way up"""
+    if not self.IsHorizontal():
+        return False
+    below = self.CellBelow(host_topology)
+    if below is None or not below.IsYard():
+        return False
+    above = self.CellAbove(host_topology)
+    return above is None or above.IsOutside()
+
+
 def TopLevelConditions(self, host_topology):
-    """Assuming this is a vertical external wall, how do the top edges continue?"""
+    """Assuming this is a vertical external wall, how do the top edges continue?
+    The open top of a yard isn't a Face as far as this is concerned"""
     result = []
     edges_ptr = []
     self.EdgesTop(edges_ptr)
     for edge in edges_ptr:
-        faces_ptr = edge.FacesWorld(host_topology)
+        faces_world = edge.FacesWorld(host_topology)
+        faces_ptr = [face for face in faces_world if not face.IsYardTop(host_topology)]
+        if not self.IsWorld(host_topology) and len(faces_ptr) == len(faces_world):
+            # this wall faces a porch, the roof continues over it
+            continue
         for (
             face
         ) in faces_ptr:  # there should only be one external face (not including self)
@@ -548,6 +564,7 @@ setattr(topologic_core.Face, "HorizontalFacesSideways", HorizontalFacesSideways)
 setattr(topologic_core.Face, "Normal", Normal)
 setattr(topologic_core.Face, "Plane", Plane)
 setattr(topologic_core.Face, "IsCoplanar", IsCoplanar)
+setattr(topologic_core.Face, "IsYardTop", IsYardTop)
 setattr(topologic_core.Face, "TopLevelConditions", TopLevelConditions)
 setattr(topologic_core.Face, "BottomLevelConditions", BottomLevelConditions)
 setattr(topologic_core.Face, "EdgesTop", EdgesTop)

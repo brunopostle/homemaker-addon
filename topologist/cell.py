@@ -79,6 +79,23 @@ def IsOutside(self):
     return False
 
 
+def IsYard(self):
+    """Is this Cell open to the sky? A 'sahn' always is, an 'outside' Cell is if
+    TagYards() found that it is enclosed, otherwise it is a porch or gallery"""
+    if not self.IsOutside():
+        return False
+    return self.Usage() == "sahn" or self.Get("yard") == "True"
+
+
+def IsAir(self, topology):
+    """Is this the upper part of a yard? it has no floor"""
+    if not self.IsOutside():
+        return False
+    cells_ptr = []
+    self.CellsBelow(topology, cells_ptr)
+    return any(cell.IsYard() for cell in cells_ptr)
+
+
 def IsSupported(self, topology):
     """Is there something to stand on? False if any part of this Cell is above an
     outside Cell, as the upper part of a courtyard is just air"""
@@ -264,6 +281,8 @@ setattr(topologic_core.Cell, "CellsAbove", CellsAbove)
 setattr(topologic_core.Cell, "CellsBelow", CellsBelow)
 setattr(topologic_core.Cell, "Usage", Usage)
 setattr(topologic_core.Cell, "IsOutside", IsOutside)
+setattr(topologic_core.Cell, "IsYard", IsYard)
+setattr(topologic_core.Cell, "IsAir", IsAir)
 setattr(topologic_core.Cell, "IsSupported", IsSupported)
 setattr(topologic_core.Cell, "PlanArea", PlanArea)
 setattr(topologic_core.Cell, "Volume", Volume)

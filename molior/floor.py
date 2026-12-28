@@ -49,6 +49,14 @@ class Floor(TraceClass):
                 if cell_below.Usage() == "stair":
                     return
 
+        # the upper part of a yard is just air
+        if (
+            type(cell) == Cell
+            and type(self.cellcomplex) == CellComplex
+            and cell.IsAir(self.cellcomplex)
+        ):
+            return
+
         # create an element
 
         element = api.root.create_entity(

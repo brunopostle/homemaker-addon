@@ -59,6 +59,14 @@ In `traces.yml`:
   openings and what is `above` them are kept clear of it.
 - `break_at_doors: true` leaves a gap in an Extrusion, such as a plinth, at each door.
 
+## Yards, porches and galleries
+
+- A `sahn` Cell is a courtyard, it is always open to the sky.
+- An `outside` Cell is a yard or patio, and also open to the sky, if every side has a
+  room or a solid wall: a party wall such as `blank`, or a `front` wall with a gate.
+- An `outside` Cell with columns or arches in any side is a porch or gallery, and has a
+  roof. So does one beside a `sahn`. To leave out the roof make it a `sahn`.
+
 ## New styles
 
 The scripts in `authoring/` draw the library of a style, see `authoring/README.md`.
