@@ -8,7 +8,8 @@
  * vertex handles let the user drag any corner to create non-orthogonal plans.
  *
  * Cell data model:
- *   vertices  — [[x,z],[x,z],[x,z],[x,z]]  in Three.js XZ plane (CCW from above)
+ *   vertices  — [[x,z],[x,z],[x,z],[x,z]]  in Three.js XZ plane, z points south
+ *               (saved and posted as IFC [x,y], see rooms-document.js)
  *   elevation — Y of the floor
  *   height    — room height
  *   face_styles — [floor, ceiling, wall0..walln-1]  (n+2 entries for n-vertex room)
@@ -40,6 +41,7 @@ import {
     snapToFaces, snapVertexToWallPlanes, snapVertexToVertices, computeFaceDrag,
     SNAP_THRESHOLD, GRID_SNAP, MIN_DIM,
 } from "./editor-utils.js";
+import { roomsToDocument, documentToRooms } from "./rooms-document.js";
 import { getModel, setHover, peekMobile } from "./preview.js";
 
 // ---------------------------------------------------------------------------
@@ -513,17 +515,7 @@ function _selectFace(handleMesh) {
 // Geometry serialisation
 // ---------------------------------------------------------------------------
 window.__hmGetGeometry = function () {
-    return {
-        name: "My Building",
-        rooms: _rooms.map((r) => ({
-            vertices:    r.vertices,
-            elevation:   r.elevation,
-            height:      r.height,
-            face_styles: r.face_styles,
-            stylename:   r.stylename,
-            usage:       r.usage,
-        })),
-    };
+    return roomsToDocument(_rooms);
 };
 
 function _emitEdit() {
@@ -1255,7 +1247,8 @@ _animate();
 // Load geometry  (called by regenerate.js to restore saved state)
 // ---------------------------------------------------------------------------
 window.__hmLoadGeometry = function (data) {
-    if (!Array.isArray(data?.rooms)) return;
+    const loaded = documentToRooms(data);
+    if (!loaded) return;
     for (const r of [..._rooms]) _removeRoomGroup(r);
     _rooms  = [];
     _nextId = 1;
@@ -1263,12 +1256,11 @@ window.__hmLoadGeometry = function (data) {
     _redoStack = [];
     _setSelected(null);
 
-    for (const r of data.rooms) {
-        if (!r.vertices || r.vertices.length < 3 || r.vertices[0]?.length !== 2) continue;
+    for (const r of loaded) {
         const stylename = r.stylename || "default";
         const room = {
             id: `r${_nextId++}`,
-            vertices:    r.vertices.map(v => [...v]),
+            vertices:    r.vertices,
             elevation:   r.elevation ?? 0,
             height:      r.height    ?? DEFAULT_H,
             stylename,

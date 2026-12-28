@@ -7,18 +7,17 @@ to the web server, and read by rooms2ifc.py.
 
 Coordinate conventions
 ----------------------
-Three.js uses Y-up:  X = east, Y = up (elevation), Z = north-south (depth)
-IFC / homemaker uses Z-up: X = east, Y = north-south (depth), Z = up (elevation)
+Everything in a rooms document is in IFC / homemaker coordinates, Z-up:
+X = east, Y = north, Z = up (elevation).
 
-All rooms are sent as quad cells:
-  room["vertices"]  — [[three_x, three_z], ...]  in Three.js XZ plane
-  room["elevation"] — Three.js Y (floor height)
+  room["vertices"]  — [[x, y], ...]  plan polygon, in either direction
+  room["elevation"] — Z of the floor
   room["height"]    — room height
 
-IFC coordinates:
-  IFC X  = three_x       (east, unchanged)
-  IFC Y  = three_z       (depth, Three.js Z → IFC Y)
-  IFC Z  = elevation     (Three.js Y elevation → IFC Z)
+Three.js is Y-up with Z = south, the web editor converts its rooms when it reads
+and writes a document (y = -z, see web/static/src/rooms-document.js). Documents
+saved by the editor before it did this have no "format" and are mirrored here,
+loading and saving them in the editor corrects them.
 
 face_styles index: 0=floor, 1=ceiling, 2..n+1=walls in vertex order.
 """
@@ -109,7 +108,7 @@ def site_from_json(site_data: dict) -> dict:
 def rooms_to_faces_and_widgets(rooms: list) -> tuple:
     """Convert a list of room dicts (editor format) to faces and widgets.
 
-    Every room must have "vertices" (list of [three_x, three_z] pairs),
+    Every room must have "vertices" (list of [x, y] pairs),
     "elevation", and "height".  Returns (faces, widgets) ready for
     Molior.from_faces_and_widgets().
     """
@@ -124,10 +123,10 @@ def rooms_to_faces_and_widgets(rooms: list) -> tuple:
 def _room(room: dict) -> tuple:
     """Convert a quad-cell room dict to (faces, widget).
 
-    room["vertices"] is [[three_x, three_z], ...] in Three.js XZ coords.
+    room["vertices"] is [[x, y], ...] in IFC plan coordinates.
     face_styles index: 0=floor, 1=ceiling, 2..n+1=walls in vertex order.
     """
-    vertices_2d = room["vertices"]  # [[three_x, three_z], ...]
+    vertices_2d = room["vertices"]  # [[x, y], ...]
     elevation = round(float(room.get("elevation", 0)), 3)
     height = round(float(room.get("height", 3)), 3)
     n = len(vertices_2d)
@@ -136,7 +135,6 @@ def _room(room: dict) -> tuple:
     ifc_floor_z = elevation
     ifc_ceil_z = elevation + height
 
-    # IFC X = three_x, IFC Y = three_z (depth), IFC Z = elevation
     floor_verts = [
         Vertex.ByCoordinates(*_coords([v[0], v[1], ifc_floor_z])) for v in vertices_2d
     ]

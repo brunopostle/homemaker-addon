@@ -233,11 +233,9 @@ export async function loadIfc(arrayBuffer) {
         return;
     }
 
-    // molior/rooms.py uses IFC Y = Three.js Z (toward camera / south).
-    // @thatopen applies the standard IFC Z-up→Y-up transform: Three.js Z = -IFC Y,
-    // so the model ends up mirrored on Z relative to the editor.  Undo that here.
-    // The scale flip inverts face normals, so force DoubleSide on all materials.
-    newModel.scale.set(1, 1, -1);
+    // @thatopen applies the standard IFC Z-up→Y-up transform, Three.js Z = -IFC Y,
+    // and rooms-document.js does the opposite, so the model fits the editor's rooms.
+    // Don't scale it to fit: a mirrored preview hides a mirrored IFC file.
     newModel.traverse((obj) => {
         if (!obj.isMesh) return;
         // Clone materials so each loaded model owns its opacity state independently.

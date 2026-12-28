@@ -10,6 +10,7 @@
  *
  * Each room (object, defaults omitted):
  *   p  — flat vertex array [x1,z1, x2,z2, ...]  (required, coords rounded to 2dp)
+ *        Three.js coordinates, not the [x,y] of a rooms document
  *   e  — elevation  (omit if 0)
  *   h  — height     (omit if 3)
  *   u  — usage char (omit if "l")  l b k c t s v o

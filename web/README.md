@@ -247,6 +247,7 @@ web/
     src/
       editor.js          Three.js quad-cell room editor
       editor-utils.js    Pure geometry helpers (snap, face drag)
+      rooms-document.js  Rooms document <-> editor rooms (coordinate conversion)
       preview.js         @thatopen/components IFC loader (shared scene)
       regenerate.js      Background regeneration loop (debounce + rate-limit)
     package.json         npm metadata; Three.js loaded from CDN (no build needed)
@@ -260,6 +261,8 @@ Generate an IFC file from a set of rooms.  Returns `application/octet-stream`.
 
 ```json
 {
+  "format": "homemaker-rooms",
+  "version": 1,
   "name": "My Building",
   "rooms": [
     {
@@ -274,7 +277,9 @@ Generate an IFC file from a set of rooms.  Returns `application/octet-stream`.
 }
 ```
 
-`vertices` is a list of `[x, z]` pairs in Three.js XZ plane (Three.js Y-up, so `x` = east, `z` = depth).  At least 3 vertices, at most 64.  `elevation` is the floor height (Three.js Y).  `height` is the room height.
+`vertices` is a list of `[x, y]` pairs in plan, in IFC coordinates (`x` = east, `y` = north).  At least 3 vertices, at most 64.  `elevation` is the floor height (IFC Z).  `height` is the room height.
+
+`format` tells the editor that the vertices are `[x, y]`, always include it in files that will be loaded there.  The server and `rooms2ifc.py` ignore it.  Files saved by older versions of the editor have no `format` and have Three.js `[x, z]` vertices, so they build a mirrored IFC with `rooms2ifc.py`: load them in the editor, where they look as they were drawn, and save them again.
 
 `face_styles` is an array of stylenames in face-index order:
 
@@ -352,13 +357,15 @@ The IFC model regenerates automatically in the background:
 
 ### Coordinate systems
 
-Three.js uses Y-up (`Y` = elevation).  IFC and homemaker use Z-up (`Z` = elevation).  The conversion happens in `molior/rooms.py`:
+Three.js uses Y-up (`Y` = elevation).  IFC and homemaker use Z-up (`Z` = elevation).  A rooms document is in IFC coordinates, the editor converts its rooms in `rooms-document.js` when loading, saving and posting:
 
 ```
-IFC X = Three.js vertex x   (east,  unchanged)
-IFC Y = Three.js vertex z   (depth, Three.js XZ plane second component)
-IFC Z = elevation           (Three.js Y elevation)
+IFC X =  Three.js X   (east)
+IFC Y = -Three.js Z   (north, Three.js Z points south)
+IFC Z =  Three.js Y   (elevation)
 ```
+
+Without the change of sign the building is mirrored.  Share links (`#v1:`) keep the Three.js coordinates.
 
 ### IFC viewer integration
 
@@ -381,7 +388,7 @@ cd tests
 python -m pytest
 ```
 
-`test_rooms.py` covers the coordinate axis swap, per-face style assignment, face plane geometry, and widget centroid placement.  `test_server_validation.py` covers all Pydantic input validators (vertex bounds, height/elevation ranges, stylename sanitisation, usage whitelist, face edge lengths) without requiring topologic_core or a running server.  `tests/pytest.ini` prevents pytest from traversing up to the Blender addon `__init__.py`.
+`test_rooms.py` covers room coordinates, per-face style assignment, face plane geometry, and widget centroid placement.  `test_server_validation.py` covers all Pydantic input validators (vertex bounds, height/elevation ranges, stylename sanitisation, usage whitelist, face edge lengths) without requiring topologic_core or a running server.  `tests/pytest.ini` prevents pytest from traversing up to the Blender addon `__init__.py`.
 
 JavaScript unit tests use [Vitest](https://vitest.dev/) and run in Node — no browser required.
 
@@ -395,3 +402,5 @@ npm test
 - `snapToFaces` — Y-axis snap to floor/ceiling of adjacent rooms, threshold boundary, self-exclusion
 - `computeFaceDrag` — ceiling drag (floor fixed) and floor drag (ceiling fixed), minimum-dimension guard, opposite-face invariant across multiple drag frames
 - `snapVertexToWallPlanes` — snaps a vertex to the infinite wall planes of adjacent rooms; handles axis-aligned, diagonal, and non-rectangular walls; picks nearest plane when multiple are within threshold
+
+`rooms-document.test.js` covers the conversion between the editor's rooms and a rooms document, so the IFC isn't mirrored, and loading of older files.

@@ -1,7 +1,7 @@
 """Tests for molior/rooms.py.
 
 Key things verified:
-- Three.js Y-up → IFC Z-up coordinate axis swap
+- Room vertices are IFC plan coordinates, not mirrored
 - All n+2 faces generated per room (floor + ceiling + n walls)
 - Widget centroid placed correctly in IFC space
 - Per-face style assignment
@@ -44,7 +44,7 @@ def _face_vertices(face):
 
 def _quad(px=0, pz=0, w=4, d=4, elevation=0, height=3,
           stylename="default", usage="living", face_styles=None):
-    """Build a rectangular quad-cell room dict (Three.js format)."""
+    """Build a rectangular quad-cell room dict (vertices are plan [x, y])."""
     r = {
         "vertices":  [[px, pz], [px+w, pz], [px+w, pz+d], [px, pz+d]],
         "elevation": elevation,
@@ -202,8 +202,8 @@ class TestFaceCount:
 
 class TestCoordinateConversion:
     """
-    Three.js: vertices are [[three_x, three_z], ...], elevation = Three.js Y
-    IFC:      IFC X = three_x, IFC Y = three_z (depth), IFC Z = elevation
+    vertices are plan [[x, y], ...] and elevation is z, all in IFC coordinates.
+    The web editor converts from Three.js, see web/static/src/rooms-document.js
     """
 
     def test_ifc_z_equals_elevation(self):
@@ -213,15 +213,15 @@ class TestCoordinateConversion:
         assert min(all_z) == pytest.approx(5.0)
         assert max(all_z) == pytest.approx(8.0)
 
-    def test_ifc_y_equals_three_z_depth(self):
-        # vertices with three_z in [0, 4] → IFC Y in [0, 4]
+    def test_ifc_y_is_unchanged(self):
+        # vertices with y in [2, 6] → IFC Y in [2, 6]
         faces, _ = rooms_to_faces_and_widgets([_quad(pz=2, d=4)])
         all_y = [y for face in faces for (x, y, z) in _face_vertices(face)]
         assert min(all_y) == pytest.approx(2.0)
         assert max(all_y) == pytest.approx(6.0)
 
-    def test_ifc_x_equals_three_x_unchanged(self):
-        # vertices with three_x in [3, 7] → IFC X in [3, 7]
+    def test_ifc_x_is_unchanged(self):
+        # vertices with x in [3, 7] → IFC X in [3, 7]
         faces, _ = rooms_to_faces_and_widgets([_quad(px=3, w=4)])
         all_x = [x for face in faces for (x, y, z) in _face_vertices(face)]
         assert min(all_x) == pytest.approx(3.0)

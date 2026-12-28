@@ -14,6 +14,7 @@
 
 import { loadIfc, setOpacity } from "./preview.js";
 import { encodeFragment, decodeFragment } from "./fragment.js";
+import { documentToRooms } from "./rooms-document.js";
 
 const DEBOUNCE_MS    = 2_000;
 const MIN_INTERVAL_MS = 10_000;
@@ -87,7 +88,7 @@ window.addEventListener("hm:edit", () => {
     const data = window.__hmGetGeometry?.();
     if (!data?.rooms?.length) return;
     try {
-      const frag = await encodeFragment(data.rooms);
+      const frag = await encodeFragment(documentToRooms(data));
       history.replaceState(null, "", "#" + frag);
     } catch (_) {}
   }, 500);
@@ -185,6 +186,7 @@ async function _restoreSavedLayout() {
   // Hash fragment takes priority — it represents an explicitly shared design.
   const rooms = await decodeFragment(location.hash);
   if (rooms?.length) {
+    // no "format", links have the editor's [x, z] coordinates
     window.__hmLoadGeometry?.({ rooms });
     return;
   }
