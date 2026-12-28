@@ -3,6 +3,10 @@ house entrance:
   family: tunis entry
   type: door
   cill: 0.02
+house entrance covered:
+  family: tunis entry no roof
+  type: door
+  cill: 0.02
 house entrance single storey:
   family: tunis entry no roof
   type: door
@@ -91,26 +95,6 @@ toilet outside window:
   family: shuttered window
   type: window
   cill: 0.75
-kitchen street window:
-  family: tiny window
-  type: window
-  cill: 2.0
-living street window:
-  family: tiny window
-  type: window
-  cill: 2.0
-circulation street window:
-  family: tiny window
-  type: window
-  cill: 2.0
-bedroom street window:
-  family: tiny window
-  type: window
-  cill: 2.0
-toilet street window:
-  family: tiny window
-  type: window
-  cill: 2.0
 kitchen sahn window:
   family: shuttered window
   type: window

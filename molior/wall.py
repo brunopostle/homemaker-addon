@@ -58,6 +58,13 @@ def door_cell(back_cell, front_cell):
     return back_cell
 
 
+def is_covered(cell, cellcomplex):
+    """Is there a room above any part of this Cell? a roof space isn't a room"""
+    cells_ptr = []
+    cell.CellsAbove(cellcomplex, cells_ptr)
+    return any(not other.IsOutside() and other.Usage() != "void" for other in cells_ptr)
+
+
 class Wall(TraceClass):
     """A vertical wall, internal or external"""
 
@@ -687,20 +694,27 @@ class Wall(TraceClass):
             edges = self.chain.edges()
             for id_segment in range(len(self.openings)):
                 edge = self.chain.graph[edges[id_segment][0]]
-                try:
-                    interior_type = edge[1]["back_cell"].Usage()
-                except AttributeError:
-                    interior_type = "living"
-                try:
-                    exterior_type = edge[1]["front_cell"].Usage()
-                except AttributeError:
-                    exterior_type = None
+                back_cell = edge[1].get("back_cell")
+                front_cell = edge[1].get("front_cell")
+                interior_type = "living"
+                if back_cell is not None:
+                    interior_type = back_cell.Usage()
+                exterior_type = "outside"
                 access = 0
-                if exterior_type == "outside":
-                    access = 1
+                if front_cell is not None:
+                    if front_cell.Usage() == "sahn":
+                        exterior_type = "sahn"
+                    if front_cell.IsOutside() and front_cell.IsSupported(
+                        self.cellcomplex
+                    ):
+                        access = 1
                 target = self.door_target(edge[1].get("face"))
                 self.populate_exterior_openings(
-                    id_segment, interior_type, access, entrance=target is not False
+                    id_segment,
+                    interior_type,
+                    access,
+                    exterior_type=exterior_type,
+                    entrance=self.entrance(back_cell, front_cell, target),
                 )
                 self.fix_heights(id_segment)
                 self.fix_segment(id_segment)
@@ -888,45 +902,77 @@ class Wall(TraceClass):
         return [A[0], A[1], bottom], [B[0], B[1], top]
 
     def populate_exterior_openings(
-        self, id_segment, interior_type, access, entrance=True
+        self,
+        id_segment,
+        interior_type,
+        access,
+        exterior_type="outside",
+        entrance="house entrance",
     ):
-        """Add initial windows and doors to a segment"""
-        if interior_type is None:
-            self.openings[id_segment].append(
-                {"family": "undefined outside window", "along": 0.5, "size": 0}
-            )
-        if interior_type in ("living", "retail"):
-            self.openings[id_segment].append(
-                {"family": "living outside window", "along": 0.5, "size": 0}
-            )
-        if interior_type == "toilet":
-            self.openings[id_segment].append(
-                {"family": "toilet outside window", "along": 0.5, "size": 0}
-            )
-        if interior_type in ("kitchen", "utility"):
-            self.openings[id_segment].append(
-                {"family": "kitchen outside window", "along": 0.5, "size": 0}
-            )
-        if interior_type == "bedroom":
-            self.openings[id_segment].append(
-                {"family": "bedroom outside window", "along": 0.5, "size": 0}
-            )
-        if interior_type in ("circulation", "stair"):
-            self.openings[id_segment].append(
-                {"family": "circulation outside window", "along": 0.5, "size": 0}
-            )
-        if interior_type == "retail" and self.level == 0:
-            self.openings[id_segment].append(
-                {"family": "retail entrance", "along": 0.5, "size": 0}
-            )
-        if interior_type in ("circulation", "stair") and self.level == 0 and entrance:
-            self.openings[id_segment].append(
-                {"family": "house entrance", "along": 0.5, "size": 0}
-            )
-        if interior_type != "toilet" and access == 1:
-            self.openings[id_segment].append(
-                {"family": "living outside door", "along": 0.5, "size": 0}
-            )
+        """Add initial windows and doors to a segment. 'exterior_type' is 'outside'
+        or 'sahn', 'access' is 1 if there is somewhere to walk to, 'entrance' is the
+        opening rule for a front door, or None"""
+        if interior_type == "void":
+            return
+        room = {
+            "bedroom": "bedroom",
+            "circulation": "circulation",
+            "kitchen": "kitchen",
+            "stair": "circulation",
+            "toilet": "toilet",
+            "utility": "kitchen",
+        }.get(interior_type, "living")
+        names = [f"{room} {exterior_type} window"]
+        # only one door is kept, the first
+        if self.level == 0 and exterior_type != "sahn":
+            if interior_type == "retail":
+                names.append("retail entrance")
+            if room == "circulation" and entrance:
+                names.append(entrance)
+        if access == 1 and (room != "toilet" or exterior_type == "sahn"):
+            names.append(f"{room} {exterior_type} door")
+        for name in names:
+            self.openings[id_segment].append({"family": name, "along": 0.5, "size": 0})
+
+    def entrance(self, back_cell, front_cell, target):
+        """Name of the opening rule for a front door in a ground floor circulation
+        wall, None if it isn't to have one"""
+        if target is False:
+            return None
+        if back_cell is None or not self.cellcomplex:
+            return "house entrance"
+        if front_cell is not None and self.has_street_entrance(back_cell):
+            # this is the back door
+            return None
+        if not is_covered(back_cell, self.cellcomplex):
+            return "house entrance single storey"
+        if front_cell is not None and is_covered(front_cell, self.cellcomplex):
+            return "house entrance covered"
+        return "house entrance"
+
+    def has_street_entrance(self, cell, length=1.8):
+        """Can this Cell have an entrance in a wall at the edge of the model?"""
+        graph = cell.Perimeter(self.cellcomplex).graph
+        for node in graph:
+            edge = graph[node][1]
+            if edge["front_cell"] is not None:
+                continue
+            if self.door_target(edge["face"]) is False:
+                continue
+            start = edge["start_vertex"].Coordinates()[0:2]
+            end = edge["end_vertex"].Coordinates()[0:2]
+            if distance_2d(start, end) < length:
+                continue
+            # a party wall has no openings
+            stylename = edge["face"].Get("stylename") or "default"
+            traces = self.style_object.get(stylename)["traces"]
+            if any(
+                trace.get("condition") == "external"
+                and "do_populate_exterior_openings" in trace
+                for trace in traces.values()
+            ):
+                return True
+        return False
 
     def door_target(self, face):
         """Has a place been chosen for a door in this Face? returns a 2D point,
@@ -997,7 +1043,10 @@ class Wall(TraceClass):
         )
 
     def get_family(self, usage):
-        """Retrieve an family definition via the style"""
+        """Retrieve an family definition via the style, a style that has no rule for
+        a sahn uses the rule for outside"""
+        if usage not in self.style_openings:
+            usage = usage.replace(" sahn ", " outside ")
         if usage in self.style_openings:
             family = self.style_openings[usage]
             if family["family"] in self.style_families:

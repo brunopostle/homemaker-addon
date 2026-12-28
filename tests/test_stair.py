@@ -495,7 +495,7 @@ def test_one_entrance_to_a_circulation_cell():
     entrances = [
         door
         for door in molior_object.file.by_type("IfcDoor")
-        if door.Name == "house entrance"
+        if door.Name.startswith("house entrance")
     ]
     assert len(entrances) == 1
     # in the longest outside wall

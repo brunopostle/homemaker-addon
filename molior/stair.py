@@ -758,7 +758,10 @@ def door_targets(cellcomplex, circulation, elevations):
                     if elevations.get(stack_cell.Elevation()) != 0:
                         continue
                     optional = True
-                elif other.Usage() == "outside":
+                elif other.IsOutside():
+                    # a terrace or courtyard, but not a door into thin air
+                    if not other.IsSupported(cellcomplex):
+                        continue
                     optional = False
                 elif face.GraphVertex(circulation) is not None:
                     optional = False

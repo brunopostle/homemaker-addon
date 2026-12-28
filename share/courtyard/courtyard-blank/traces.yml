@@ -1,0 +1,24 @@
+---
+# A party wall in the courtyard style, see the 'blank' style. This is built like
+# the other outside walls, but has no windows or doors.
+
+exterior:
+  class: Wall
+  ifc: IfcWall
+  typename: exterior
+  offset: -0.25
+  condition: external
+  party_wall: true
+column:
+  condition: noop
+external beam:
+  condition: noop
+external-open:
+  condition: noop
+openwall:
+  class: Wall
+  ifc: IfcWall
+  typename: exterior
+  offset: -0.25
+  condition: open
+  party_wall: true

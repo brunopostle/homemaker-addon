@@ -5,6 +5,13 @@ import topologic_core
 from topologic_core import VertexUtility
 
 
+def is_accessible(cell, cellcomplex):
+    """Can anybody be in this Cell? not if it is a void, or outside with no floor"""
+    if cell.Usage() == "void":
+        return False
+    return not cell.IsOutside() or cell.IsSupported(cellcomplex)
+
+
 def Circulation(self, cellcomplex):
     """Reduce an adjacency Graph to a circulation Graph.
     Uses heuristics for connecting rooms and floors between stair cells"""
@@ -26,7 +33,7 @@ def Circulation(self, cellcomplex):
                     vertices_ptr.append(vertex)
                 else:
                     usages = [cells[0].Usage(), cells[1].Usage()]
-                    if "void" in usages:
+                    if not all(is_accessible(cell, cellcomplex) for cell in cells):
                         vertices_ptr.append(vertex)
                     else:
                         doors.append([vertex, cells, usages])
@@ -62,13 +69,12 @@ def Circulation(self, cellcomplex):
             usages[1] in private and usages[0] not in public
         ):
             vertices_ptr.append(vertex)
-    # nobody goes to a 'void', an unreachable Cell would make the Graph disconnected
+    # nobody goes to a 'void' or thin air, an unreachable Cell would make the Graph disconnected
     all_vertices_ptr = []
     self.Vertices(all_vertices_ptr)
     for vertex in all_vertices_ptr:
-        if (
-            vertex.Get("class") == "Cell"
-            and self.GetEntity(cellcomplex, vertex).Usage() == "void"
+        if vertex.Get("class") == "Cell" and not is_accessible(
+            self.GetEntity(cellcomplex, vertex), cellcomplex
         ):
             vertices_ptr.append(vertex)
     self.RemoveVertices(vertices_ptr)

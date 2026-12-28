@@ -27,22 +27,6 @@ bedroom outside door:
   family: back door
   type: door
   cill: 0.02
-kitchen sahn door:
-  family: back door
-  type: door
-  cill: 0.02
-living sahn door:
-  family: wider back door
-  type: door
-  cill: 0.02
-circulation sahn door:
-  family: back door
-  type: door
-  cill: 0.02
-bedroom sahn door:
-  family: back door
-  type: door
-  cill: 0.02
 toilet sahn door:
   family: back door
   type: door
@@ -96,46 +80,6 @@ bedroom outside window:
   type: window
   cill: 0.75
 toilet outside window:
-  family: sash window
-  type: window
-  cill: 0.75
-kitchen street window:
-  family: sash window
-  type: window
-  cill: 1.05
-living street window:
-  family: sash window
-  type: window
-  cill: 0.75
-circulation street window:
-  family: sash window
-  type: window
-  cill: 0.75
-bedroom street window:
-  family: sash window
-  type: window
-  cill: 0.75
-toilet street window:
-  family: sash window
-  type: window
-  cill: 0.75
-kitchen sahn window:
-  family: sash window
-  type: window
-  cill: 1.05
-living sahn window:
-  family: sash window
-  type: window
-  cill: 0.75
-circulation sahn window:
-  family: sash window
-  type: window
-  cill: 0.75
-bedroom sahn window:
-  family: sash window
-  type: window
-  cill: 0.75
-toilet sahn window:
   family: sash window
   type: window
   cill: 0.75

@@ -77,4 +77,4 @@ def test_utility_windows_are_kitchen_style_and_it_may_have_an_outside_door():
     Wall.populate_exterior_openings(fake, 0, "utility", 1)
     families = [o["family"] for o in fake.openings[0]]
     assert "kitchen outside window" in families
-    assert "living outside door" in families
+    assert "kitchen outside door" in families

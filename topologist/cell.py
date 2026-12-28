@@ -1,5 +1,7 @@
 """Overloads domain-specific methods onto topologic_core.Cell"""
 
+import re
+
 import topologic_core
 from topologic_core import Edge, Face, FaceUtility, CellUtility, Vertex
 from topologic_core import CellContainmentState
@@ -77,6 +79,14 @@ def IsOutside(self):
     return False
 
 
+def IsSupported(self, topology):
+    """Is there something to stand on? False if any part of this Cell is above an
+    outside Cell, as the upper part of a courtyard is just air"""
+    cells_ptr = []
+    self.CellsBelow(topology, cells_ptr)
+    return not any(cell.IsOutside() for cell in cells_ptr)
+
+
 def PlanArea(self):
     """Surface area of horizontal Faces at the bottom of this Cell"""
     result = 0.0
@@ -99,7 +109,7 @@ def ExternalWallArea(self, cellcomplex):
     self.FacesVerticalExternal(cellcomplex, faces_ptr)
     for face in faces_ptr:
         # FIXME 'blank' stylename shouldn't be magic like this
-        if face.Get("stylename") == "blank":
+        if re.search("(^|-)blank$", face.Get("stylename") or ""):
             continue
         result += FaceUtility.Area(face)
     return result
@@ -254,6 +264,7 @@ setattr(topologic_core.Cell, "CellsAbove", CellsAbove)
 setattr(topologic_core.Cell, "CellsBelow", CellsBelow)
 setattr(topologic_core.Cell, "Usage", Usage)
 setattr(topologic_core.Cell, "IsOutside", IsOutside)
+setattr(topologic_core.Cell, "IsSupported", IsSupported)
 setattr(topologic_core.Cell, "PlanArea", PlanArea)
 setattr(topologic_core.Cell, "Volume", Volume)
 setattr(topologic_core.Cell, "ExternalWallArea", ExternalWallArea)

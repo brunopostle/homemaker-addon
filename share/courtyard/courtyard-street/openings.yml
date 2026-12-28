@@ -1,0 +1,23 @@
+---
+# A wall on the street has tiny high windows. These replace the 'outside' rules
+# of the parent style, everything else is the same.
+kitchen outside window:
+  family: tiny window
+  type: window
+  cill: 2.0
+living outside window:
+  family: tiny window
+  type: window
+  cill: 2.0
+circulation outside window:
+  family: tiny window
+  type: window
+  cill: 2.0
+bedroom outside window:
+  family: tiny window
+  type: window
+  cill: 2.0
+toilet outside window:
+  family: tiny window
+  type: window
+  cill: 2.0
