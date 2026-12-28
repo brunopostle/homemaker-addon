@@ -154,8 +154,9 @@ def step(width):
 
 def patio_door(name, width, height, leaves):
     """Half glazed leaves"""
-    hole = rectangle(FRAME, 0.0, width - FRAME, height - FRAME)
-    items = [solid(rectangle(0.0, 0.0, width, height), REVEAL, 0.08, timber, [hole])]
+    outline = rectangle(0.0, 0.0, width, height)
+    outline = doorway(outline, FRAME, width - FRAME, height - FRAME)
+    items = [solid(outline, REVEAL, 0.08, timber)]
     items += [step(width), lintel(width, height)]
     pitch = (width - 2 * FRAME) / leaves
     y = REVEAL + 0.02
@@ -244,9 +245,9 @@ for width in (2.6, 1.9):
     spring = height - rise
     leaves = 4 if width > 2 else 2
     hole = arched(width, height, rise)
-    opening = rectangle(FRAME, 0.0, width - FRAME, spring - FRAME)
+    outline = doorway(hole, FRAME, width - FRAME, spring - FRAME)
     items = [step(width), arch_surround(width, height, rise)]
-    items.append(solid(hole, REVEAL, 0.08, timber, [opening]))
+    items.append(solid(outline, REVEAL, 0.08, timber))
     pitch = (width - 2 * FRAME) / leaves
     for i in range(leaves):
         x0 = FRAME + i * pitch + 0.002

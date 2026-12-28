@@ -25,6 +25,7 @@ import ifcopenshell.api.root
 import ifcopenshell.api.style
 import ifcopenshell.api.unit
 from ifcopenshell.util.shape_builder import ShapeBuilder
+from shapely import Polygon
 
 api = ifcopenshell.api
 types = []
@@ -139,8 +140,19 @@ def arched(width, height, rise, x0=0.0, z0=0.0):
     return [(x0, z0), (x0 + width, z0)] + head[::-1]
 
 
+def doorway(outline, x0, x1, top):
+    """Outline of a door frame, open at the bottom. The outline of the opening starts
+    with the two corners on the ground, from left to right"""
+    left, right = outline[0], outline[1]
+    return [left, (x0, 0.0), (x0, top), (x1, top), (x1, 0.0), right] + outline[2:]
+
+
 def solid(outline, y0, depth, material, holes=()):
-    """Extrude an outline inwards from y0"""
+    """Extrude an outline inwards from y0. Holes have to be clear of the outline, if
+    they touch then some viewers fill them in, see doorway()"""
+    for hole in holes:
+        if not Polygon(outline).contains_properly(Polygon(hole)):
+            raise ValueError(f"Hole touches the outline: {hole}")
 
     def curve(points):
         return build.polyline([tuple(point) for point in points], closed=True)

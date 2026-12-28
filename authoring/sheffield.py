@@ -239,8 +239,9 @@ def plank_leaf(x0, x1, top, material, y=REVEAL + 0.03):
 
 def door_frame(width, height, top):
     """Frame, and a light over the door if there is room"""
-    hole = rectangle(FRAME, 0.0, width - FRAME, height - FRAME)
-    items = [frame(rectangle(0.0, 0.0, width, height), hole)]
+    outline = rectangle(0.0, 0.0, width, height)
+    outline = doorway(outline, FRAME, width - FRAME, height - FRAME)
+    items = [solid(outline, REVEAL, 0.1, white)]
     if height - top > 0.2:
         outline = rectangle(FRAME, top, width - FRAME, top + 0.06)
         items.append(solid(outline, REVEAL, 0.1, white))
