@@ -515,6 +515,65 @@ def get_structural_analysis_model_by_name(
     return model
 
 
+def connect_curve_member(
+    self: ifcopenshell.file,
+    member: ifcopenshell.entity_instance,
+    connection: ifcopenshell.entity_instance,
+) -> ifcopenshell.entity_instance:
+    """Relate a structural curve member to a point connection.
+
+    A member that stops short of the connection is related to it with an
+    eccentricity, otherwise the gap looks like a mistake. Both are expected to be
+    in the same placement.
+
+    Args:
+        self: The IFC file.
+        member: An IfcStructuralCurveMember with a straight Edge.
+        connection: An IfcStructuralPointConnection.
+
+    Returns:
+        The IfcRelConnectsStructuralMember, or IfcRelConnectsWithEccentricity.
+    """
+    for relation in connection.ConnectsStructuralMembers:
+        if relation.RelatingStructuralMember == member:
+            return relation
+    edge = member.Representation.Representations[0].Items[0]
+    start = np.array(edge.EdgeStart.VertexGeometry.Coordinates)
+    end = np.array(edge.EdgeEnd.VertexGeometry.Coordinates)
+    vertex = connection.Representation.Representations[0].Items[0]
+    joint = np.array(vertex.VertexGeometry.Coordinates)
+    length = np.linalg.norm(end - start)
+    x_axis = (end - start) / length
+    along = (joint - start) @ x_axis
+    # nearest point on the member
+    distance = min(max(along, 0.0), length)
+    offset = start + distance * x_axis - joint
+    if np.linalg.norm(offset) < 0.001:
+        return api.structural.add_structural_member_connection(
+            self,
+            relating_structural_member=member,
+            related_structural_connection=connection,
+        )
+    # local axes of the member, the origin is its start
+    z_axis = np.array(member.Axis.DirectionRatios)
+    z_axis = z_axis - (z_axis @ x_axis) * x_axis
+    z_axis = z_axis / np.linalg.norm(z_axis)
+    y_axis = np.cross(z_axis, x_axis)
+    relation = api.root.create_entity(self, ifc_class="IfcRelConnectsWithEccentricity")
+    relation.RelatingStructuralMember = member
+    relation.RelatedStructuralConnection = connection
+    relation.ConnectionConstraint = self.createIfcConnectionPointEccentricity(
+        self.createIfcVertexPoint(
+            self.createIfcCartesianPoint([float(distance), 0.0, 0.0])
+        ),
+        self.createIfcVertexPoint(
+            self.createIfcCartesianPoint([float(value) for value in joint])
+        ),
+        *[float(offset @ axis) for axis in (x_axis, y_axis, z_axis)],
+    )
+    return relation
+
+
 def add_gravity_load(
     self: ifcopenshell.file,
     model: ifcopenshell.entity_instance,

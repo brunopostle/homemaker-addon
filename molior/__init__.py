@@ -38,7 +38,9 @@ from .geometry import (
     scale_3d,
     matrix_align,
     point_on_segment,
+    distance_3d,
     distance_to_line_2d,
+    line_crossing_2d,
 )
 from .ifc import (
     init,
@@ -50,6 +52,7 @@ from .ifc import (
     add_cell_topology_epsets,
     assign_space_byindex,
     assign_storey_byindex,
+    connect_curve_member,
     get_context_by_name,
     get_parent_building,
     get_placement,
@@ -89,6 +92,9 @@ except ImportError:
     from ..topologist.helpers import string_to_coor
 
 api = ifcopenshell.api
+
+# a member that stops further than this from an edge isn't connected to it, metres
+MAX_JOINT_GAP = 0.5
 
 
 class Molior:
@@ -730,16 +736,23 @@ class Molior:
 
                         # one end coincides with this horizontal connection
                         elif at_start or at_end:
-                            # a horizontal member across the connection, the end nearer it
+                            # a horizontal member across the connection, it can stop
+                            # short of it, as a joist hung from the face of a wall
                             if at_start and at_end:
-                                point_connection_name = "Beam connection"
-                                point_coordinates = min(
-                                    start_coors,
-                                    end_coors,
-                                    key=lambda coors: distance_to_line_2d(
-                                        coors, start, end
-                                    ),
+                                crossing = line_crossing_2d(
+                                    start_coors, end_coors, start, end
                                 )
+                                if crossing is None:
+                                    continue
+                                point_connection_name = "Beam connection"
+                                point_coordinates = [*crossing, connection_elevation]
+                                if not point_on_segment(
+                                    point_coordinates, start_coors, end_coors
+                                ) and MAX_JOINT_GAP < min(
+                                    distance_3d(point_coordinates, coors)
+                                    for coors in (start_coors, end_coors)
+                                ):
+                                    continue
 
                             # start point of non-horizontal curve member coincides with this horizontal connection
                             elif at_start:
@@ -754,10 +767,8 @@ class Molior:
                             point_connection = point_connection_at(
                                 point_coordinates, point_connection_name
                             )
-                            api.structural.add_structural_member_connection(
-                                self.file,
-                                relating_structural_member=curve_member,
-                                related_structural_connection=point_connection,
+                            connect_curve_member(
+                                self.file, curve_member, point_connection
                             )
                             point_list.append([point_connection, curve_connection])
 

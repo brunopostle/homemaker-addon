@@ -1,4 +1,4 @@
-from math import sqrt, pi, atan, cos, sin
+from math import sqrt, pi, atan, cos, sin, hypot
 import numpy as np
 import shapely
 from ifcopenshell.util.placement import a2p
@@ -254,6 +254,22 @@ def point_on_segment(point, start, end, tolerance=0.001):
     along = max(0.0, min(length, along))
     nearest = add_3d(start, scale_3d(vector, along / length))
     return distance_3d(point, nearest) < tolerance
+
+
+def line_crossing_2d(start, end, edge_start, edge_end, tolerance=0.001):
+    """Point in plan where the line through start and end crosses an edge, None if
+    they are parallel or it misses the edge"""
+    vector = subtract_2d(end[0:2], start[0:2])
+    edge = subtract_2d(edge_end[0:2], edge_start[0:2])
+    offset = subtract_2d(edge_start[0:2], start[0:2])
+    length = hypot(*edge)
+    denominator = vector[0] * edge[1] - vector[1] * edge[0]
+    if abs(denominator) < 1e-6 * length * hypot(*vector):
+        return None
+    along = (offset[0] * vector[1] - offset[1] * vector[0]) / denominator
+    if not -tolerance < along * length < length + tolerance:
+        return None
+    return add_2d(edge_start[0:2], scale_2d(along, edge))
 
 
 def distance_to_line_2d(point, start, end):

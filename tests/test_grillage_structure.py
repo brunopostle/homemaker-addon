@@ -283,6 +283,40 @@ def test_imposed_load_on_joists(ifc):
     )
 
 
+def test_joists_are_connected_to_the_walls_they_bear_on(ifc):
+    """joists of the flat roof stop short of the walls at each end, the walls they
+    are parallel to don't carry them"""
+    gaps = {"IfcRelConnectsStructuralMember": 0, "IfcRelConnectsWithEccentricity": 0}
+    for joist in ifc.by_type("IfcStructuralCurveMember"):
+        if joist.Name != "framing/joist" or abs(ends(joist)[0][2] - 3.0) > 0.001:
+            continue
+        start, end = ends(joist)
+        if abs(start[2] - end[2]) > 0.001:
+            continue
+        joints = {}
+        for relation in joist.ConnectedBy:
+            connection = relation.RelatedStructuralConnection
+            vertex = connection.Representation.Representations[0].Items[0]
+            point = np.array(vertex.VertexGeometry.Coordinates)
+            joints[round(point[1], 3)] = relation
+            assert point[0] == pytest.approx(start[0], abs=0.001)
+            assert point[2] == pytest.approx(3.0)
+            # the stated offset goes from the connection to the end of the joist
+            nearest = min((start, end), key=lambda end: np.linalg.norm(end - point))
+            constraint = relation.ConnectionConstraint
+            direction = (end - start) / np.linalg.norm(end - start)
+            along = constraint.PointOnRelatingElement.VertexGeometry.Coordinates[0]
+            assert start + along * direction == pytest.approx(nearest)
+            offset = point + constraint.EccentricityInX * direction
+            assert offset == pytest.approx(nearest)
+            assert constraint.EccentricityInY == pytest.approx(0.0)
+            assert constraint.EccentricityInZ == pytest.approx(0.0)
+            gaps[relation.is_a()] += 1
+        assert sorted(joints) == pytest.approx([0.0, 4.0])
+    assert gaps["IfcRelConnectsWithEccentricity"] >= 16
+    assert not gaps["IfcRelConnectsStructuralMember"]
+
+
 def test_framing_can_be_analysed(framing, tmp_path):
     pytest.importorskip("ifc_structural_mechanics")
     if not shutil.which("ccx"):
