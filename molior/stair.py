@@ -695,7 +695,7 @@ def plan_doors(ring, faces, slot=1.2):
     return result
 
 
-def door_targets(cellcomplex, circulation, elevations):
+def door_targets(cellcomplex, circulation, elevations, style):
     """Where doors ought to go in the walls around each stack of stair cells.
 
     Returns a dictionary keyed by Face index: a 2D point for the centre of
@@ -704,7 +704,8 @@ def door_targets(cellcomplex, circulation, elevations):
 
     The wall code puts an entrance in every outside wall of a ground floor
     stair or circulation cell, one is enough: other circulation cells keep
-    the entrance in their longest outside wall.
+    the entrance in their longest outside wall. A party wall can't have one,
+    'style' is the Style object that knows which walls these are.
     """
     targets = {}
     planned = []
@@ -753,6 +754,10 @@ def door_targets(cellcomplex, circulation, elevations):
                 if key is None:
                     continue
                 other = edge["front_cell"]
+                if (other is None or other.IsOutside()) and not style.has_openings(
+                    face.Get("stylename")
+                ):
+                    continue
                 if other is None:
                     # the wall code puts an entrance in every ground floor wall
                     if elevations.get(stack_cell.Elevation()) != 0:
@@ -803,6 +808,8 @@ def door_targets(cellcomplex, circulation, elevations):
             edge = graph[node][1]
             key = edge["face"].Get("index")
             if edge["front_cell"] is not None or key is None:
+                continue
+            if not style.has_openings(edge["face"].Get("stylename")):
                 continue
             start = edge["start_vertex"].Coordinates()[0:2]
             end = edge["end_vertex"].Coordinates()[0:2]

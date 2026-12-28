@@ -964,13 +964,7 @@ class Wall(TraceClass):
             if distance_2d(start, end) < length:
                 continue
             # a party wall has no openings
-            stylename = edge["face"].Get("stylename") or "default"
-            traces = self.style_object.get(stylename)["traces"]
-            if any(
-                trace.get("condition") == "external"
-                and "do_populate_exterior_openings" in trace
-                for trace in traces.values()
-            ):
+            if self.style_object.has_openings(edge["face"].Get("stylename")):
                 return True
         return False
 

@@ -110,6 +110,15 @@ class Style:
                     ancestor[key].update(mydata[key])
         return ancestor
 
+    def has_openings(self, stylename):
+        """Do outside walls in this style have windows and doors? a party wall
+        doesn't"""
+        return any(
+            trace.get("condition") == "external"
+            and "do_populate_exterior_openings" in trace
+            for trace in self.get(stylename or "default")["traces"].values()
+        )
+
     def get_from_library(self, stylename, ifc_class, name):
         """retrieves from Project Libraries in stylename folder or ancestors as necessary"""
         if stylename not in self.libraries:

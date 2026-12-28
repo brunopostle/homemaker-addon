@@ -9,6 +9,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 
 from molior import Molior  # noqa: E402
+from molior.ifc import get_placement  # noqa: E402
 from molior.rooms import rooms_to_faces_and_widgets  # noqa: E402
 from molior.style import Style  # noqa: E402
 
@@ -140,6 +141,29 @@ def test_back_door():
     model = build([hall, room(4, 8, "outside")])
     names = families(model, "circulation", "outside")
     assert "house entrance single storey" in names
+
+
+@pytest.mark.parametrize("blank", ["blank", "courtyard-blank"])
+@pytest.mark.parametrize("usage", ["circulation", "stair"])
+@pytest.mark.parametrize("storeys", [1, 2])
+def test_entrance_is_not_in_a_party_wall(blank, usage, storeys):
+    # the longest wall of this hall is a party wall, so is the back
+    rooms = []
+    for storey in range(storeys):
+        hall = room(0, 2.5, usage, storey * 3.0, 0, 8)
+        hall["face_styles"] = ["", "", "", "", blank, blank]
+        rooms += [hall, room(2.5, 7, "living", storey * 3.0, 0, 8)]
+    model = build(rooms)
+    entrances = [
+        door
+        for door in model.file.by_type("IfcDoor")
+        if door.Name.startswith("house entrance")
+    ]
+    assert len(entrances) == 1
+    # in the front wall
+    matrix = get_placement(entrances[0].ObjectPlacement)
+    assert abs(matrix[0][0]) == pytest.approx(1.0)
+    assert matrix[1][3] < 1.0
 
 
 def test_street_and_party_walls_are_styles():

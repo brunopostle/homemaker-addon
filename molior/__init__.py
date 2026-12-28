@@ -306,7 +306,7 @@ class Molior:
         self.door_targets = {}
         if self.cellcomplex and self.circulation:
             self.door_targets = door_targets(
-                self.cellcomplex, self.circulation, self.elevations
+                self.cellcomplex, self.circulation, self.elevations, Molior.style
             )
         vertices_before = self.circulation_vertices()
         queued = []
