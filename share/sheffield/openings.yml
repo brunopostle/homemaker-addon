@@ -1,0 +1,70 @@
+---
+# Windows have a 'head', so that they line up whatever their height: the tops are
+# this far below the top of the wall. The 'cill' is then the lowest that the bottom
+# of a window can be, the tallest window that fits between them is used.
+
+house entrance:
+  family: sheffield lintel door
+  type: door
+  cill: 0.02
+house entrance covered:
+  family: sheffield lintel door
+  type: door
+  cill: 0.02
+house entrance single storey:
+  family: sheffield lintel door
+  type: door
+  cill: 0.02
+retail entrance:
+  family: sheffield shopfront
+  type: door
+  cill: 0.02
+house entrance gate:
+  family: sheffield archway
+  type: door
+  cill: 0.0
+kitchen outside door:
+  family: sheffield plank door
+  type: door
+  cill: 0.02
+circulation outside door:
+  family: sheffield plank door
+  type: door
+  cill: 0.02
+bedroom outside door:
+  family: sheffield plank door
+  type: door
+  cill: 0.02
+living outside door:
+  family: sheffield double plank door
+  type: door
+  cill: 0.02
+toilet sahn door:
+  family: sheffield plank door
+  type: door
+  cill: 0.02
+living outside window:
+  family: sheffield sash brick
+  type: window
+  cill: 0.55
+  head: 0.6
+circulation outside window:
+  family: sheffield sash brick
+  type: window
+  cill: 0.55
+  head: 0.6
+bedroom outside window:
+  family: sheffield sash brick
+  type: window
+  cill: 0.55
+  head: 0.6
+kitchen outside window:
+  family: sheffield sash brick
+  type: window
+  cill: 0.9
+  head: 0.6
+toilet outside window:
+  family: sheffield sash brick
+  type: window
+  cill: 1.15
+  head: 0.6

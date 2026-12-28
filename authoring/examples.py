@@ -1,0 +1,213 @@
+#!/usr/bin/python3
+"""Build and draw the same few buildings in any style, to compare styles
+
+  python3 authoring/examples.py STYLE OUTPUT_DIR [BUILDING..] [--share DIR]
+
+The front of a building is the 'STYLE-street' style if there is one, party walls are
+'STYLE-blank' or 'blank', a workshop is 'STYLE-works' or the style itself. Writes an
+IFC file and pictures for each building, and reports anything that is missing.
+"""
+
+import argparse
+import os
+import sys
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, ROOT)
+
+from molior import Molior  # noqa: E402
+from molior.rooms import document_to_faces_and_widgets  # noqa: E402
+from molior.style import Style  # noqa: E402
+
+
+class Styles:
+    def __init__(self, name, share_dir):
+        known = Style({"share_dir": share_dir}).data
+        self.main = name
+        self.street = name + "-street" if name + "-street" in known else name
+        self.blank = name + "-blank" if name + "-blank" in known else "blank"
+        self.works = name + "-works" if name + "-works" in known else name
+
+
+def room(x0, y0, x1, y1, z, usage, style, height=3.0, **walls):
+    """A box, 'walls' are the styles of the 'south', 'east', 'north' or 'west'"""
+    return {
+        "vertices": [[x0, y0], [x1, y0], [x1, y1], [x0, y1]],
+        "elevation": z,
+        "height": height,
+        "usage": usage,
+        "stylename": style,
+        "face_styles": ["", ""]
+        + [walls.get(side, "") for side in ("south", "east", "north", "west")],
+    }
+
+
+def gable_roof(x0, y0, x1, y1, z, style, rise=None, gables=None):
+    """Two slopes with a ridge along x, 'gables' is the style of the ends"""
+    middle = (y0 + y1) / 2
+    top = z + (rise or (y1 - y0) * 0.35)
+    gables = gables or style
+    faces = [
+        ([[x0, y0, z], [x1, y0, z], [x1, middle, top], [x0, middle, top]], style),
+        ([[x1, y1, z], [x0, y1, z], [x0, middle, top], [x1, middle, top]], style),
+        ([[x1, y0, z], [x1, y1, z], [x1, middle, top]], gables),
+        ([[x0, y1, z], [x0, y0, z], [x0, middle, top]], gables),
+    ]
+    return [{"vertices": vertices, "stylename": name} for vertices, name in faces]
+
+
+def terrace(s):
+    """A house between two others, three storeys of different heights"""
+    rooms = []
+    z = 0.0
+    for height, front, back in (
+        (3.4, "living", "kitchen"),
+        (3.2, "living", "bedroom"),
+        (2.8, "bedroom", "bedroom"),
+    ):
+        front_wall = {"south": s.street}
+        rooms += [
+            room(0, 0, 2.2, 9, z, "stair", s.main, height, west=s.blank, **front_wall),
+            room(2.2, 0, 6.5, 5, z, front, s.main, height, east=s.blank, **front_wall),
+            room(2.2, 5, 6.5, 9, z, back, s.main, height, east=s.blank),
+        ]
+        z += height
+    return rooms, gable_roof(0, 0, 6.5, 9, z, s.main, gables=s.blank)
+
+
+def courtyard(s):
+    """A house on the street, with a carriageway to a yard and workshops"""
+    rooms = []
+    for z in (0.0, 3.2):
+        ground = z == 0.0
+        front = {"south": s.street}
+        rooms += [
+            room(0, 0, 5, 5, z, "living", s.main, 3.2, west=s.blank, **front),
+            room(5, 0, 7.4, 5, z, "stair", s.main, 3.2, **front),
+            room(
+                7.4,
+                0,
+                11.4,
+                5,
+                z,
+                "outside" if ground else "bedroom",
+                s.main,
+                3.2,
+                east=s.blank,
+                **front,
+            ),
+            room(
+                0,
+                5,
+                4.5,
+                14,
+                z,
+                "kitchen" if ground else "living",
+                s.works,
+                3.2,
+                west=s.blank,
+                north=s.blank,
+            ),
+        ]
+    rooms.append(
+        room(4.5, 5, 11.4, 14, 0, "sahn", s.main, 2.4, east=s.blank, north=s.blank)
+    )
+    faces = gable_roof(0, 0, 11.4, 5, 6.4, s.main, gables=s.blank)
+    return rooms, faces
+
+
+def gabled(s):
+    """A detached house, two storeys"""
+    rooms = []
+    for z in (0.0, 3.0):
+        ground = z == 0.0
+        front = {"south": s.street}
+        rooms += [
+            room(0, 0, 5, 7, z, "living" if ground else "bedroom", s.main, **front),
+            room(5, 0, 7.4, 7, z, "stair", s.main, **front),
+            room(7.4, 0, 12, 4, z, "living" if ground else "bedroom", s.main, **front),
+            room(7.4, 4, 12, 7, z, "kitchen" if ground else "toilet", s.main),
+        ]
+    return rooms, gable_roof(0, 0, 12, 7, 6.0, s.main)
+
+
+def porch(s):
+    """A single storey house with a porch"""
+    rooms = [
+        room(0, 0, 5, 6, 0, "living", s.main),
+        room(5, 2, 8, 6, 0, "circulation", s.main),
+        room(5, 0, 8, 2, 0, "outside", s.main),
+        room(8, 0, 12, 6, 0, "bedroom", s.main),
+    ]
+    return rooms, gable_roof(0, 0, 12, 6, 3.0, s.main)
+
+
+def shop(s):
+    """A shop with a workshop above"""
+    rooms = [
+        room(0, 0, 7, 8, 0, "retail", s.main, 3.3, south=s.street),
+        room(7, 0, 9.4, 8, 0, "stair", s.main, 3.3, south=s.street),
+        room(0, 0, 7, 8, 3.3, "living", s.works, 3.0),
+        room(7, 0, 9.4, 8, 3.3, "stair", s.works, 3.0),
+    ]
+    return rooms, gable_roof(0, 0, 9.4, 8, 6.3, s.main)
+
+
+BUILDINGS = {
+    "terrace": terrace,
+    "courtyard": courtyard,
+    "gabled": gabled,
+    "porch": porch,
+    "shop": shop,
+}
+
+
+def build(building, stylename, share_dir=os.path.join(ROOT, "share")):
+    """A Molior object that has been executed"""
+    rooms, faces = BUILDINGS[building](Styles(stylename, share_dir))
+    faces, widgets = document_to_faces_and_widgets({"rooms": rooms, "faces": faces})
+    molior_object = Molior.from_faces_and_widgets(
+        faces=faces,
+        widgets=widgets,
+        name=f"{building} {stylename}",
+        share_dir=share_dir,
+    )
+    molior_object.execute()
+    return molior_object
+
+
+def missing_types(ifc_file):
+    """Types that aren't in any library are created empty"""
+    return sorted(
+        f"{element_type.is_a()} {element_type.Name}"
+        for element_type in ifc_file.by_type("IfcElementType")
+        if element_type.Name == "error"
+        or not (element_type.RepresentationMaps or element_type.HasAssociations)
+    )
+
+
+def draw(path, prefix):
+    from ifcmcp.core import IfcSession
+
+    session = IfcSession()
+    session.ifc_load(path)
+    # the 'north' picture is the south front
+    for view, name in (("north", "front"), ("iso", "back")):
+        with open(f"{prefix}-{name}.png", "wb") as handle:
+            handle.write(session.ifc_render(view=view))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("style")
+    parser.add_argument("output")
+    parser.add_argument("buildings", nargs="*", default=[])
+    parser.add_argument("--share", default=os.path.join(ROOT, "share"))
+    options = parser.parse_args()
+    os.makedirs(options.output, exist_ok=True)
+    for name in options.buildings or BUILDINGS:
+        molior_object = build(name, options.style, os.path.abspath(options.share))
+        prefix = os.path.join(options.output, f"{options.style}-{name}")
+        molior_object.file.write(prefix + ".ifc")
+        print(name, "missing:", missing_types(molior_object.file) or "nothing")
+        draw(prefix + ".ifc", prefix)

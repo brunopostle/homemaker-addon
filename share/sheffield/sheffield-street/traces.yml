@@ -1,0 +1,17 @@
+---
+# Where a carriageway or yard meets the street there is a wall with an archway
+
+column:
+  condition: noop
+external beam:
+  condition: noop
+external-open:
+  condition: noop
+yard wall:
+  class: Wall
+  ifc: IfcWall
+  typename: yard wall
+  condition: open
+  offset: -0.25
+  ceiling: 0.0
+  do_populate_exterior_openings: 1

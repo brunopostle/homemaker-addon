@@ -1,0 +1,41 @@
+---
+# The front of the house, stone lintels and a Classical doorcase
+
+house entrance:
+  family: sheffield doorcase
+  type: door
+  cill: 0.02
+  front: true
+house entrance covered:
+  family: sheffield doorcase
+  type: door
+  cill: 0.02
+house entrance single storey:
+  family: sheffield single storey doorcase
+  type: door
+  cill: 0.02
+living outside window:
+  family: sheffield sash lintel
+  type: window
+  cill: 0.55
+  head: 0.6
+circulation outside window:
+  family: sheffield sash lintel
+  type: window
+  cill: 0.55
+  head: 0.6
+bedroom outside window:
+  family: sheffield sash lintel
+  type: window
+  cill: 0.55
+  head: 0.6
+kitchen outside window:
+  family: sheffield sash lintel
+  type: window
+  cill: 0.9
+  head: 0.6
+toilet outside window:
+  family: sheffield sash lintel
+  type: window
+  cill: 1.15
+  head: 0.6

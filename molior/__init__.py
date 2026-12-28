@@ -31,6 +31,8 @@ from .grillage import Grillage
 
 from .style import Style
 from .geometry import (
+    add_2d,
+    scale_2d,
     subtract_3d,
     x_product_3d,
     dot_product_3d,
@@ -1290,6 +1292,7 @@ class Molior:
                     "style_families": myconfig["families"],
                     "style_object": Molior.style,
                     "door_targets": getattr(self, "door_targets", {}),
+                    "trim_gaps": self.trim_gaps,
                 }
                 vals.update(config)
                 modules = {
@@ -1311,6 +1314,31 @@ class Molior:
                 # results are only used by test suite
                 results.append(part)
         return results
+
+    def trim_gaps(self, face):
+        """Pairs of 2D points, either side of each door in the Walls on a Face"""
+        index = face.Get("index")
+        gaps = []
+        for wall in self.walls:
+            for id_segment, segment in enumerate(wall.chain.edges()):
+                if wall.chain.graph[segment[0]][1]["face"].Get("index") != index:
+                    continue
+                for id_opening, opening in enumerate(wall.openings[id_segment]):
+                    db = wall.get_family(opening["family"])
+                    if db["type"] != "door":
+                        continue
+                    size = db["list"][opening["size"]]
+                    # a door surround stands on the ground beside the door
+                    beside = size.get("beside", 0.0)
+                    direction = wall.direction_segment(id_segment)
+                    left, right = wall.opening_coor(id_segment, id_opening)
+                    gaps.append(
+                        [
+                            add_2d(left[0:2], scale_2d(-beside, direction)),
+                            add_2d(right[0:2], scale_2d(beside, direction)),
+                        ]
+                    )
+        return gaps
 
     def opening_holes(self, face, vertices, thickness):
         """Loops for the windows and doors of a Wall in a structural face on the

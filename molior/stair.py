@@ -702,6 +702,9 @@ def door_targets(cellcomplex, circulation, elevations, style):
     the door, or None if this wall shouldn't be given an entrance door. Walls
     that aren't mentioned can do as they please.
 
+    An entrance goes in a wall at the front of the building if there is one, see
+    Style.is_front().
+
     The wall code puts an entrance in every outside wall of a ground floor
     stair or circulation cell, one is enough: other circulation cells keep
     the entrance in their longest outside wall. A party wall can't have one,
@@ -775,6 +778,7 @@ def door_targets(cellcomplex, circulation, elevations, style):
                 start = edge["start_vertex"].Coordinates()[0:2]
                 end = edge["end_vertex"].Coordinates()[0:2]
                 length = float(np.linalg.norm(np.subtract(end, start)))
+                front = other is None and style.is_front(face.Get("stylename"))
                 # doors can't go right into the corner
                 margin = min(0.25, length / 4)
                 lo = ring.station(start)
@@ -784,11 +788,18 @@ def door_targets(cellcomplex, circulation, elevations, style):
                         "lo": lo + margin,
                         "hi": lo + length - margin,
                         "optional": optional,
+                        "front": front,
                     }
                 )
         if ring is None or not faces:
             continue
         planned.extend(stack)
+        if any(face["front"] for face in faces):
+            # the other outside walls don't need an entrance
+            for face in faces:
+                if face["optional"] and not face["front"]:
+                    targets[face["key"]] = None
+            faces = [face for face in faces if face["front"] or not face["optional"]]
         for key, station in plan_doors(ring, faces).items():
             if station is None:
                 targets[key] = None
@@ -813,9 +824,11 @@ def door_targets(cellcomplex, circulation, elevations, style):
                 continue
             start = edge["start_vertex"].Coordinates()[0:2]
             end = edge["end_vertex"].Coordinates()[0:2]
-            outside.append([float(np.linalg.norm(np.subtract(end, start))), key])
-        outside.sort(key=lambda item: item[0], reverse=True)
-        for _, key in outside[1:]:
+            front = style.is_front(edge["face"].Get("stylename"))
+            length = float(np.linalg.norm(np.subtract(end, start)))
+            outside.append([front, length, key])
+        outside.sort(key=lambda item: item[0:2], reverse=True)
+        for _, _, key in outside[1:]:
             targets[key] = None
     return targets
 

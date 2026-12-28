@@ -1,0 +1,40 @@
+---
+# Workshops have wide windows, close together
+
+house entrance:
+  family: sheffield plank door
+  type: door
+  cill: 0.02
+house entrance covered:
+  family: sheffield plank door
+  type: door
+  cill: 0.02
+house entrance single storey:
+  family: sheffield plank door
+  type: door
+  cill: 0.02
+living outside window:
+  family: sheffield casement
+  type: window
+  cill: 0.75
+  head: 0.6
+circulation outside window:
+  family: sheffield casement
+  type: window
+  cill: 0.75
+  head: 0.6
+bedroom outside window:
+  family: sheffield casement
+  type: window
+  cill: 0.75
+  head: 0.6
+kitchen outside window:
+  family: sheffield casement
+  type: window
+  cill: 0.9
+  head: 0.6
+toilet outside window:
+  family: sheffield casement
+  type: window
+  cill: 1.15
+  head: 0.6

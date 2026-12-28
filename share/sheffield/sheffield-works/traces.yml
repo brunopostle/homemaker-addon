@@ -1,0 +1,9 @@
+---
+exterior:
+  class: Wall
+  ifc: IfcWall
+  typename: works exterior
+  condition: external
+  offset: -0.25
+  trim: 0.21
+  do_populate_exterior_openings: 1

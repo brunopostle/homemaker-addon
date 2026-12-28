@@ -28,3 +28,31 @@ listed here), `circulation` (and stairs), `bedroom` and `toilet`:
   storey` when there is no room above the hall. `retail entrance` is a shopfront.
 - `living inside door` is used for all interior doors, the other `inside` rules
   aren't used yet.
+
+Where they go:
+
+- `cill` is the height of the bottom of the opening above the floor. The tallest size
+  of the family that fits is used.
+- `head`, if given, is the distance from the top of the wall to the top of the opening,
+  so windows of different heights line up. `cill` is then the lowest the bottom can be.
+- `front: true` in the `house entrance` rule is for a style that is only used at the
+  front of a building: the entrance goes in one of these walls.
+- `house entrance gate` is used in the ground floor walls of `outside` and `sahn`
+  Cells, but only if the style draws a Wall with openings for the `open` condition, see
+  `sheffield/sheffield-street/traces.yml`.
+
+In `families.yml` each size can also have:
+
+- `above`: height of a lintel, arch or pediment that is drawn as part of the window or
+  door. It is kept below any `trim`, the top of the wall and the roof line.
+- `beside`: width of a door surround, a plinth stops here.
+
+In `traces.yml`:
+
+- `trim` of a Wall is the depth of the eaves or cornice below the top of the wall, the
+  openings and what is `above` them are kept clear of it.
+- `break_at_doors: true` leaves a gap in an Extrusion, such as a plinth, at each door.
+
+## New styles
+
+The scripts in `authoring/` draw the library of a style, see `authoring/README.md`.

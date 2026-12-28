@@ -27,6 +27,7 @@ from .ifc import (
     create_extruded_area_solid,
     clip_solid,
     create_face_surface,
+    assign_layer_style,
     assign_storey_byindex,
     get_type_object,
     get_context_by_name,
@@ -72,6 +73,8 @@ class Wall(TraceClass):
         args = args or {}
         super().__init__(args)
         self.ceiling = 0.35
+        # depth of eaves etc. below the top of the wall, that lintels keep clear of
+        self.trim = 0.0
         self.ifc = "IfcWall"
         self.party_wall = False
         # None to take them from the Type, see get_structural_layer()
@@ -400,6 +403,7 @@ class Wall(TraceClass):
                 representationtype = "Clipping"
 
             if thickness > 0:
+                assign_layer_style(self.file, solid, product_type)
                 shape = self.file.createIfcShapeRepresentation(
                     body_context,
                     body_context.ContextIdentifier,
@@ -477,7 +481,11 @@ class Wall(TraceClass):
                     self.file,
                     product=entity,
                     matrix=matrix_align(
-                        [start_2d[0], start_2d[1], self.elevation + db["cill"]],
+                        [
+                            start_2d[0],
+                            start_2d[1],
+                            self.elevation + segment[id_opening]["up"],
+                        ],
                         [end_2d[0], end_2d[1], 0.0],
                     ),
                 )
@@ -629,7 +637,11 @@ class Wall(TraceClass):
                     self.file,
                     product=myopening,
                     matrix=matrix_align(
-                        [left_2d[0], left_2d[1], self.elevation + db["cill"]],
+                        [
+                            left_2d[0],
+                            left_2d[1],
+                            self.elevation + segment[id_opening]["up"],
+                        ],
                         [right_2d[0], right_2d[1], 0.0],
                     ),
                 )
@@ -639,7 +651,7 @@ class Wall(TraceClass):
                 api.feature.add_filling(self.file, opening=myopening, element=entity)
 
                 # openings are also space boundaries
-                cill = self.elevation + db["cill"]
+                cill = self.elevation + segment[id_opening]["up"]
                 soffit = cill + opening["height"]
                 vertices = [
                     [*left[0:2], cill],
@@ -862,7 +874,7 @@ class Wall(TraceClass):
         for opening in self.openings[id_segment]:
             db = self.get_family(opening["family"])
             size = db["list"][opening["size"]]
-            cill = self.elevation + db["cill"]
+            cill = self.elevation + opening["up"]
             cuts.append(
                 box(
                     opening["along"],
@@ -913,6 +925,13 @@ class Wall(TraceClass):
         or 'sahn', 'access' is 1 if there is somewhere to walk to, 'entrance' is the
         opening rule for a front door, or None"""
         if interior_type == "void":
+            return
+        if interior_type in ("outside", "outdoor", "sahn"):
+            # a wall around a yard or carriageway
+            if self.level == 0:
+                self.openings[id_segment].append(
+                    {"family": "house entrance gate", "along": 0.5, "size": 0}
+                )
             return
         room = {
             "bedroom": "bedroom",
@@ -1048,6 +1067,7 @@ class Wall(TraceClass):
                     "list": self.style_families[family["family"]],
                     "type": family["type"],
                     "cill": family["cill"],
+                    "head": family.get("head"),
                 }
         return {
             "list": [
@@ -1085,47 +1105,58 @@ class Wall(TraceClass):
             "material": "Error",
         }
 
-    def fix_heights(self, id_segment):
-        """Top of openings need to be lower than ceiling soffit"""
-        soffit = self.height - self.ceiling
+    def head_limit(self, size):
+        """Highest the top of an opening can be above the floor. It is lower than
+        the ceiling, and leaves room for anything 'above' it, a lintel or an arch
+        that is part of the window, below the trim at the top of the wall"""
+        return min(
+            self.height - self.ceiling,
+            self.height - self.trim - size.get("above", 0.0),
+        )
 
-        openings = self.openings[id_segment]
+    def fix_heights(self, id_segment):
+        """Top of openings need to be lower than ceiling soffit. They are placed by
+        'cill', or if the opening rule has a 'head' the tops are all this far below
+        the top of the wall, and 'cill' is the lowest that the bottom can be"""
         openings_new = []
 
-        for opening in openings:
+        for opening in self.openings[id_segment]:
             db = self.get_family(opening["family"])
             mylist = db["list"]
-            opening["up"] = db["cill"]
+            cill = db["cill"]
             width_original = mylist[opening["size"]]["width"]
 
-            # list heights of possible openings
-            heights = []
-            for index in range(len(mylist)):
-                if not mylist[index]["width"] == width_original:
-                    continue
-                heights.append(mylist[index]["height"])
+            def fits(size, up):
+                return up + size["height"] <= self.head_limit(size) + 1e-6
+
+            def place(size):
+                if db.get("head") is None:
+                    return cill
+                top = min(self.height - db["head"], self.head_limit(size))
+                return top - size["height"]
 
             # find the tallest height that fits, or shortest that doesn't fit
-            heights.sort(reverse=True)
-            for height in heights:
-                best_height = height
-                if best_height + opening["up"] <= soffit:
+            sizes = [size for size in mylist if size["width"] == width_original]
+            sizes.sort(key=lambda size: size["height"], reverse=True)
+            for size in sizes:
+                best = size
+                up = place(size)
+                if fits(size, up) and up > cill - 1e-6:
                     break
 
             # figure out which opening this is
             for index in range(len(mylist)):
-                if mylist[index]["height"] == best_height:
+                if mylist[index]["height"] == best["height"]:
                     opening["size"] = index
+            size = mylist[opening["size"]]
+            opening["up"] = place(size)
 
             # lower if we can if the top don't fit
-            while (
-                opening["up"] + mylist[opening["size"]]["height"] >= soffit
-                and opening["up"] >= 0.15
-            ):
+            while not fits(size, opening["up"]) and opening["up"] >= 0.15:
                 opening["up"] -= 0.15
 
             # put it in wall segment if top fits
-            if opening["up"] + mylist[opening["size"]]["height"] <= soffit:
+            if fits(size, opening["up"]) and opening["up"] > -0.1:
                 openings_new.append(opening)
 
         self.openings[id_segment] = openings_new
@@ -1446,8 +1477,11 @@ class Wall(TraceClass):
     def under_roofline(self, id_segment, id_opening, face):
         """Are both top corners of an opening inside the face?"""
         coors = self.opening_coor(id_segment, id_opening)
-        left_top = Vertex.ByCoordinates(*coors[0][0:2], coors[1][2])
-        right_top = Vertex.ByCoordinates(*coors[1])
+        opening = self.openings[id_segment][id_opening]
+        size = self.get_family(opening["family"])["list"][opening["size"]]
+        top = coors[1][2] + size.get("above", 0.0)
+        left_top = Vertex.ByCoordinates(*coors[0][0:2], top)
+        right_top = Vertex.ByCoordinates(*coors[1][0:2], top)
         return FaceUtility.IsInside(face, left_top, 0.001) and FaceUtility.IsInside(
             face, right_top, 0.001
         )

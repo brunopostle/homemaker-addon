@@ -1,0 +1,424 @@
+---
+# 'above' is the height of the lintel or arch over an opening, which is part of the
+# window or door. 'beside' is the width of a door surround, the plinth stops at it.
+
+sheffield sash lintel:
+  -
+    typename: sheffield_sash_lintel_950x1800
+    height: 1.8
+    width: 0.95
+    side: 0.9
+    end: 0.35
+    above: 0.25
+  -
+    typename: sheffield_sash_lintel_700x1800
+    height: 1.8
+    width: 0.7
+    side: 0.9
+    end: 0.35
+    above: 0.25
+  -
+    typename: sheffield_sash_lintel_950x2400
+    height: 2.4
+    width: 0.95
+    side: 0.9
+    end: 0.35
+    above: 0.25
+  -
+    typename: sheffield_sash_lintel_700x2400
+    height: 2.4
+    width: 0.7
+    side: 0.9
+    end: 0.35
+    above: 0.25
+  -
+    typename: sheffield_sash_lintel_950x2100
+    height: 2.1
+    width: 0.95
+    side: 0.9
+    end: 0.35
+    above: 0.25
+  -
+    typename: sheffield_sash_lintel_700x2100
+    height: 2.1
+    width: 0.7
+    side: 0.9
+    end: 0.35
+    above: 0.25
+  -
+    typename: sheffield_sash_lintel_950x1500
+    height: 1.5
+    width: 0.95
+    side: 0.9
+    end: 0.35
+    above: 0.25
+  -
+    typename: sheffield_sash_lintel_700x1500
+    height: 1.5
+    width: 0.7
+    side: 0.9
+    end: 0.35
+    above: 0.25
+  -
+    typename: sheffield_sash_lintel_950x1200
+    height: 1.2
+    width: 0.95
+    side: 0.9
+    end: 0.35
+    above: 0.25
+  -
+    typename: sheffield_sash_lintel_700x1200
+    height: 1.2
+    width: 0.7
+    side: 0.9
+    end: 0.35
+    above: 0.25
+  -
+    typename: sheffield_sash_lintel_950x900
+    height: 0.9
+    width: 0.95
+    side: 0.9
+    end: 0.35
+    above: 0.25
+  -
+    typename: sheffield_sash_lintel_700x900
+    height: 0.9
+    width: 0.7
+    side: 0.9
+    end: 0.35
+    above: 0.25
+sheffield sash brick:
+  -
+    typename: sheffield_sash_brick_950x1800
+    height: 1.8
+    width: 0.95
+    side: 0.7
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_sash_brick_700x1800
+    height: 1.8
+    width: 0.7
+    side: 0.7
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_sash_brick_950x2400
+    height: 2.4
+    width: 0.95
+    side: 0.7
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_sash_brick_700x2400
+    height: 2.4
+    width: 0.7
+    side: 0.7
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_sash_brick_950x2100
+    height: 2.1
+    width: 0.95
+    side: 0.7
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_sash_brick_700x2100
+    height: 2.1
+    width: 0.7
+    side: 0.7
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_sash_brick_950x1500
+    height: 1.5
+    width: 0.95
+    side: 0.7
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_sash_brick_700x1500
+    height: 1.5
+    width: 0.7
+    side: 0.7
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_sash_brick_950x1200
+    height: 1.2
+    width: 0.95
+    side: 0.7
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_sash_brick_700x1200
+    height: 1.2
+    width: 0.7
+    side: 0.7
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_sash_brick_950x900
+    height: 0.9
+    width: 0.95
+    side: 0.7
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_sash_brick_700x900
+    height: 0.9
+    width: 0.7
+    side: 0.7
+    end: 0.3
+    above: 0.23
+sheffield casement:
+  -
+    typename: sheffield_casement_1600x1800
+    height: 1.8
+    width: 1.6
+    side: 0.45
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_casement_1100x1800
+    height: 1.8
+    width: 1.1
+    side: 0.45
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_casement_1600x2100
+    height: 2.1
+    width: 1.6
+    side: 0.45
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_casement_1100x2100
+    height: 2.1
+    width: 1.1
+    side: 0.45
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_casement_1600x1500
+    height: 1.5
+    width: 1.6
+    side: 0.45
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_casement_1100x1500
+    height: 1.5
+    width: 1.1
+    side: 0.45
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_casement_1600x1200
+    height: 1.2
+    width: 1.6
+    side: 0.45
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_casement_1100x1200
+    height: 1.2
+    width: 1.1
+    side: 0.45
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_casement_1600x900
+    height: 0.9
+    width: 1.6
+    side: 0.45
+    end: 0.3
+    above: 0.23
+  -
+    typename: sheffield_casement_1100x900
+    height: 0.9
+    width: 1.1
+    side: 0.45
+    end: 0.3
+    above: 0.23
+sheffield doorcase:
+  -
+    typename: sheffield_door_case_2550_pediment
+    height: 2.55
+    width: 0.95
+    side: 0.7
+    end: 0.35
+    above: 0.51
+    beside: 0.22
+  -
+    typename: sheffield_door_case_2400
+    height: 2.4
+    width: 0.95
+    side: 0.7
+    end: 0.35
+    above: 0.23
+    beside: 0.22
+  -
+    typename: sheffield_door_case_2100
+    height: 2.1
+    width: 0.95
+    side: 0.7
+    end: 0.35
+    above: 0.23
+    beside: 0.22
+sheffield single storey doorcase:
+  -
+    typename: sheffield_door_case_2100_pediment
+    height: 2.1
+    width: 0.95
+    side: 0.7
+    end: 0.35
+    above: 0.51
+    beside: 0.22
+  -
+    typename: sheffield_door_case_2100
+    height: 2.1
+    width: 0.95
+    side: 0.7
+    end: 0.35
+    above: 0.23
+    beside: 0.22
+sheffield lintel door:
+  -
+    typename: sheffield_door_lintel_2400
+    height: 2.4
+    width: 0.95
+    side: 0.7
+    end: 0.35
+    above: 0.25
+  -
+    typename: sheffield_door_lintel_2100
+    height: 2.1
+    width: 0.95
+    side: 0.7
+    end: 0.35
+    above: 0.25
+sheffield plank door:
+  -
+    typename: sheffield_door_plank_2400
+    height: 2.4
+    width: 0.95
+    side: 0.7
+    end: 0.35
+    above: 0.23
+  -
+    typename: sheffield_door_plank_2100
+    height: 2.1
+    width: 0.95
+    side: 0.7
+    end: 0.35
+    above: 0.23
+sheffield double plank door:
+  -
+    typename: sheffield_door_plank_2400
+    height: 2.4
+    width: 0.95
+    side: 0.7
+    end: 0.35
+    above: 0.23
+  -
+    typename: sheffield_door_plank_double_2400
+    height: 2.4
+    width: 1.5
+    side: 0.7
+    end: 0.35
+    above: 0.23
+  -
+    typename: sheffield_door_plank_2100
+    height: 2.1
+    width: 0.95
+    side: 0.7
+    end: 0.35
+    above: 0.23
+  -
+    typename: sheffield_door_plank_double_2100
+    height: 2.1
+    width: 1.5
+    side: 0.7
+    end: 0.35
+    above: 0.23
+sheffield archway:
+  -
+    typename: sheffield_archway_2700x2650
+    height: 2.65
+    width: 2.7
+    side: 0.9
+    end: 0.5
+    above: 0.33
+    beside: 0.4
+  -
+    typename: sheffield_archway_2100x2650
+    height: 2.65
+    width: 2.1
+    side: 0.9
+    end: 0.5
+    above: 0.33
+    beside: 0.4
+  -
+    typename: sheffield_archway_1200x2650
+    height: 2.65
+    width: 1.2
+    side: 0.9
+    end: 0.5
+    above: 0.33
+    beside: 0.4
+  -
+    typename: sheffield_archway_2700x2300
+    height: 2.3
+    width: 2.7
+    side: 0.9
+    end: 0.5
+    above: 0.33
+    beside: 0.4
+  -
+    typename: sheffield_archway_2100x2300
+    height: 2.3
+    width: 2.1
+    side: 0.9
+    end: 0.5
+    above: 0.33
+    beside: 0.4
+  -
+    typename: sheffield_archway_1200x2300
+    height: 2.3
+    width: 1.2
+    side: 0.9
+    end: 0.5
+    above: 0.33
+    beside: 0.4
+sheffield shopfront:
+  -
+    typename: sheffield_shopfront_5000
+    height: 2.5
+    width: 5.0
+    side: 0.8
+    end: 0.35
+    above: 0.0
+  -
+    typename: sheffield_shopfront_3980
+    height: 2.5
+    width: 3.98
+    side: 0.8
+    end: 0.35
+    above: 0.0
+  -
+    typename: sheffield_shopfront_2960
+    height: 2.5
+    width: 2.96
+    side: 0.8
+    end: 0.35
+    above: 0.0
+  -
+    typename: sheffield_door_lintel_2400
+    height: 2.4
+    width: 0.95
+    side: 0.7
+    end: 0.35
+    above: 0.25

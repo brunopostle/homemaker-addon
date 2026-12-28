@@ -119,6 +119,13 @@ class Style:
             for trace in self.get(stylename or "default")["traces"].values()
         )
 
+    def is_front(self, stylename):
+        """Are walls in this style the front of the building? The entrance goes
+        here rather than in other outside walls, if the 'house entrance' rule has
+        'front: true'"""
+        rule = self.get(stylename or "default")["openings"].get("house entrance", {})
+        return bool(rule.get("front")) and self.has_openings(stylename)
+
     def get_from_library(self, stylename, ifc_class, name):
         """retrieves from Project Libraries in stylename folder or ancestors as necessary"""
         if stylename not in self.libraries:

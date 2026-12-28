@@ -16,6 +16,7 @@ from .ifc import (
     assign_storey_byindex,
     get_type_object,
     get_thickness,
+    assign_layer_style,
     get_context_by_name,
     get_structural_layer,
     get_site_altitude,
@@ -353,18 +354,21 @@ class Shell(BaseClass):
                 continue
 
             # TODO use geometry.add_slab_representation
+            solid = create_extruded_area_solid(
+                self.file,
+                points,
+                extrude_height,
+                direction=extrude_direction,
+            )
+            # the layers of a roof start inside, others start with what is seen
+            assign_layer_style(
+                self.file, solid, product_type, -1 if element.is_a("IfcRoof") else 0
+            )
             shape = self.file.createIfcShapeRepresentation(
                 body_context,
                 body_context.ContextIdentifier,
                 "SweptSolid",
-                [
-                    create_extruded_area_solid(
-                        self.file,
-                        points,
-                        extrude_height,
-                        direction=extrude_direction,
-                    )
-                ],
+                [solid],
             )
             api.geometry.assign_representation(
                 self.file,

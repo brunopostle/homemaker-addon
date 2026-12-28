@@ -1,4 +1,5 @@
 import numpy as np
+import ifcopenshell.api.feature
 import ifcopenshell.api.geometry
 import ifcopenshell.api.root
 import ifcopenshell.api.structural
@@ -9,10 +10,13 @@ from .geometry import (
     normalise_3d,
     subtract_3d,
     magnitude_3d,
+    distance_2d,
+    matrix_align,
 )
 from .ifc import (
     add_face_topology_epsets,
     assign_structural_profile,
+    create_extruded_area_solid,
     is_load_bearing,
     assign_storey_byindex,
     get_context_by_name,
@@ -33,6 +37,9 @@ class Extrusion(TraceClass):
         self.xshift = 0.0
         self.yshift = 0.0
         self.ref_direction = None
+        # a plinth has a gap at each door, see Molior.trim_gaps()
+        self.break_at_doors = False
+        self.trim_gaps = None
         # None to take them from the Type, see assign_structural_profile()
         self.structural_material = None
         self.structural_profile = None
@@ -250,6 +257,13 @@ class Extrusion(TraceClass):
                 matrix=matrix @ shift_matrix,
             )
 
+            # doors interrupt a plinth
+
+            if self.break_at_doors and self.trim_gaps is not None:
+                node = self.chain.edges()[id_segment][0]
+                for start, end in self.trim_gaps(self.chain.graph[node][1]["face"]):
+                    self.cut_gap(linear_element, start, end)
+
             # structural stuff
 
             if (
@@ -345,3 +359,38 @@ class Extrusion(TraceClass):
             assign_storey_byindex(self.file, top_object, self.building, self.level)
 
         return top_object
+
+    def cut_gap(self, element, start, end, depth=1.0, height=4.0):
+        """Cut the element from bottom to top between two 2D points on the trace"""
+        body_context = get_context_by_name(self.file, context_identifier="Body")
+        width = distance_2d(start, end)
+        opening = api.root.create_entity(
+            self.file,
+            ifc_class="IfcOpeningElement",
+            name=self.name,
+            predefined_type="OPENING",
+        )
+        api.geometry.assign_representation(
+            self.file,
+            product=opening,
+            representation=self.file.createIfcShapeRepresentation(
+                body_context,
+                body_context.ContextIdentifier,
+                "SweptSolid",
+                [
+                    create_extruded_area_solid(
+                        self.file,
+                        [[0.0, -depth], [width, -depth], [width, depth], [0.0, depth]],
+                        height,
+                    )
+                ],
+            ),
+        )
+        api.geometry.edit_object_placement(
+            self.file,
+            product=opening,
+            matrix=matrix_align(
+                [*start, self.elevation + self.height - height / 2], [*end, 0.0]
+            ),
+        )
+        api.feature.add_feature(self.file, feature=opening, element=element)

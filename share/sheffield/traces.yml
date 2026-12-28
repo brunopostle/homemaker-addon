@@ -1,0 +1,18 @@
+---
+# 'trim' is the depth of the eaves, lintels are kept below it
+
+exterior:
+  class: Wall
+  ifc: IfcWall
+  typename: exterior
+  condition: external
+  offset: -0.25
+  trim: 0.21
+  do_populate_exterior_openings: 1
+plinth:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: sheffield_plinth
+  condition: bottom-backward-level
+  extension: 0.25
+  break_at_doors: true

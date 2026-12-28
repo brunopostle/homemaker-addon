@@ -1334,6 +1334,37 @@ def assign_space_byindex(
         )
 
 
+def assign_layer_style(
+    self: ifcopenshell.file,
+    item: ifcopenshell.entity_instance,
+    type_product: ifcopenshell.entity_instance,
+    outermost: int = 0,
+) -> None:
+    """Give a representation item the surface style of a layer of its Type.
+
+    Viewers and the IfcOpenShell geometry kernel find no colour for an Element
+    with several material layers, unless the item has a style of its own.
+
+    Args:
+        self: The IFC file.
+        item: The solid that represents the Element.
+        type_product: A Type with a Material Layer Set, otherwise nothing is done.
+        outermost: Index of the layer that is seen.
+    """
+    layer_set = ifcopenshell.util.element.get_material(type_product)
+    if layer_set is None or not layer_set.is_a("IfcMaterialLayerSet"):
+        return
+    material = layer_set.MaterialLayers[outermost].Material
+    if material is None:
+        return
+    for definition in material.HasRepresentation:
+        for representation in definition.Representations:
+            for styled_item in representation.Items:
+                if styled_item.is_a("IfcStyledItem") and styled_item.Styles:
+                    self.createIfcStyledItem(item, styled_item.Styles, None)
+                    return
+
+
 def get_type_object(
     self: ifcopenshell.file,
     style_object: Any,

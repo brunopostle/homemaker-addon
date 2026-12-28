@@ -169,7 +169,9 @@ def line_intersection(line_0, line_1):
     if line_0["a"] == line_1["a"]:
         return None
     x = (line_1["b"] - line_0["b"]) / (line_0["a"] - line_1["a"])
-    y = (line_0["a"] * x) + line_0["b"]
+    # an almost vertical line has a huge gradient, the other is more accurate
+    flatter = min(line_0, line_1, key=lambda line: abs(line["a"]))
+    y = (flatter["a"] * x) + flatter["b"]
     return [x, y]
 
 
