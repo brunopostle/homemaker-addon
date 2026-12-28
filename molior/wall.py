@@ -727,6 +727,7 @@ class Wall(TraceClass):
         )
         self.fix_heights(0)
         self.fix_segment(0)
+        self.settle_door(0)
         self.steer_door(0, self.door_target(face))
         self.slide_door(0)
         self.fix_gable(0)
@@ -734,6 +735,19 @@ class Wall(TraceClass):
             if self.get_family(opening["family"])["type"] == "door":
                 return True
         return False
+
+    def settle_door(self, id_segment):
+        """Put an interior door at the west end of the wall, or the south end if
+        it runs north-south. The direction of an interior wall is arbitrary, it can
+        change when some other room is added, and the door shouldn't move"""
+        direction = self.direction_segment(id_segment)
+        if direction[0] > 0.001 or (abs(direction[0]) <= 0.001 and direction[1] > 0.0):
+            return
+        length = self.length_segment(id_segment)
+        for opening in self.openings[id_segment]:
+            db = self.get_family(opening["family"])
+            width = db["list"][opening["size"]]["width"]
+            opening["along"] = length - opening["along"] - width
 
     def close_doorless_face(self, id_segment, face):
         """Nobody can walk through a Face with no door, not even if the circulation
