@@ -66,6 +66,9 @@ In `traces.yml`:
   room or a solid wall: a party wall such as `blank`, or a `front` wall with a gate.
 - An `outside` Cell with columns or arches in any side is a porch or gallery, and has a
   roof. So does one beside a `sahn`. To leave out the roof make it a `sahn`.
+- Between a gallery and a yard there are columns or arches, as in any other open side.
+  Two galleries, or two yards, are open to each other. So are a yard and a carriageway
+  that has a gate to the street.
 
 ## New styles
 

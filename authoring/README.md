@@ -17,7 +17,7 @@ changed as text. They need `ifcmcp`.
    Style names have to be unique. A Type can replace one of the default style by having
    the same name.
 5. `python3 authoring/examples.py STYLE OUTPUT_DIR` builds a terrace, courtyard,
-   gabled house, porch, gallery and shop, with pictures, and lists missing Types. Run
+   gabled house, porch, gallery, patio and shop, with pictures, and lists missing Types. Run
    it for `default` too, to compare.
 
 Things to know:

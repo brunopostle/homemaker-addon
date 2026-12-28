@@ -116,3 +116,72 @@ def test_tall_yard_has_no_floor_in_the_middle():
         box for box in boxes(model, "IfcCovering") if box[1][2] - box[0][2] < 0.1
     ]
     assert not [low for low, high in slabs if low[0] < 7 < high[0] and 1 < low[2] < 5]
+
+
+def test_columns_between_a_gallery_and_a_sahn():
+    walls = {"south": "blank", "north": "blank"}
+    rooms = [room(0, 5, "living"), room(5, 7, "outside", **walls)]
+    model = build(rooms + [room(7, 12, "sahn", **BLANK)])
+    columns = boxes(model, "IfcColumn")
+    assert columns
+    assert all(6.5 < low[0] and high[0] < 7.5 for low, high in columns)
+    assert len(boxes(model, "IfcBeam", "external beam")) == 1
+    # they stand on something, and the gallery roof has a parapet above them
+    footings = boxes(model, "IfcFooting", "internal ground beam")
+    assert any(low[0] < 7 < high[0] for low, high in footings)
+    parapets = boxes(model, "IfcWall", "parapet")
+    assert any(6.5 < low[0] and high[0] < 7.5 for low, high in parapets)
+
+
+@pytest.mark.parametrize("swap", [False, True])
+def test_arches_face_the_patio(swap):
+    """Whichever way round it is, the outside of the arcade is in the patio"""
+    walls = {"south": "almunecar-blank", "north": "almunecar-blank"}
+    style = {"style": "almunecar"}
+    end = "west" if swap else "east"
+    gallery, sahn = (5, 7), (7, 12)
+    living = (0, 5)
+    if swap:
+        living, gallery, sahn = (7, 12), (5, 7), (0, 5)
+    model = build(
+        [
+            room(*living, "living", **style),
+            room(*gallery, "outside", **style, **walls),
+            room(*sahn, "sahn", **style, **walls, **{end: "almunecar-blank"}),
+        ]
+    )
+    x = 5 if swap else 7
+    arcades = [
+        box
+        for box in boxes(model, "IfcWall", "arcade")
+        if box[1][0] - box[0][0] < 0.5 and abs(box[0][0] + box[1][0] - 2 * x) < 0.5
+    ]
+    assert len(arcades) == 1
+    low, high = arcades[0]
+    if swap:
+        assert low[0] == pytest.approx(x - 0.33)
+    else:
+        assert high[0] == pytest.approx(x + 0.33)
+    arches = [
+        opening
+        for opening in model.file.by_type("IfcOpeningElement")
+        if opening.Name == "arcade"
+    ]
+    assert len(arches) > 1
+
+
+def test_carriageway_is_clear():
+    walls = {"south": "sheffield-street", "east": "sheffield-blank"}
+    model = build(
+        [
+            room(0, 4, "outside", west="sheffield-blank", style="sheffield", **walls),
+            room(0, 4, "bedroom", 3.0, style="sheffield"),
+            room(0, 4, "sahn", y0=6.0, y1=12.0, style="sheffield"),
+        ]
+    )
+    # the other sides of the sahn have columns, but not this one
+    assert not [
+        low
+        for low, high in boxes(model, "IfcColumn")
+        if 5.5 < low[1] < 6.5 and 0.5 < low[0] < 3.5
+    ]

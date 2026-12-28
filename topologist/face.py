@@ -229,9 +229,11 @@ def IsWorld(self, host_topology):
     return False
 
 
-@lru_cache(maxsize=256)
 def IsOpen(self, host_topology):
-    """Is this Face on the outside of the mesh and adjoining an 'outside' Cell?"""
+    """Is this Face on the outside of the mesh and adjoining an 'outside' Cell? or
+    between a gallery and a yard, as found by CellComplex.TagYards()"""
+    if self.Get("arcade") == "True":
+        return True
     cells_ptr = self.Cells_Cached(host_topology)
     if len(cells_ptr) == 1:
         for cell in cells_ptr:

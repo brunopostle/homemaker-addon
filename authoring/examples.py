@@ -157,6 +157,25 @@ def gallery(s):
     return rooms, gable_roof(0, 0, 12, 5, 6.0, s.main)
 
 
+def patio(s):
+    """Rooms around a patio, with a two storey gallery on one side of it"""
+    rooms = []
+    for z in (0.0, 3.0):
+        ground = z == 0.0
+        front = {"south": s.street}
+        rooms += [
+            room(0, 0, 8, 5, z, "living" if ground else "bedroom", s.main, **front),
+            room(8, 0, 10.4, 5, z, "stair", s.main, **front),
+            room(0, 5, 10.4, 7, z, "outside", s.main, west=s.blank, east=s.blank),
+        ]
+    walls = {"north": s.blank, "east": s.blank}
+    rooms += [
+        room(0, 7, 4, 13, 0, "kitchen", s.main, west=s.blank, north=s.blank),
+        room(4, 7, 10.4, 13, 0, "sahn", s.main, **walls),
+    ]
+    return rooms, gable_roof(0, 0, 10.4, 5, 6.0, s.main)
+
+
 def shop(s):
     """A shop with a workshop above"""
     rooms = [
@@ -174,6 +193,7 @@ BUILDINGS = {
     "gabled": gabled,
     "porch": porch,
     "gallery": gallery,
+    "patio": patio,
     "shop": shop,
 }
 
