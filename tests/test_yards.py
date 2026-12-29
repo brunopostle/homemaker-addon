@@ -246,3 +246,25 @@ def test_balcony_only_reached_from_bedrooms():
         == ["bedroom", "outside"]
     ]
     assert len(balcony_faces) == 1
+
+
+def test_walls_in_different_styles_meet_at_a_corner():
+    """An archway beside a party wall, there is no notch in the corner"""
+    walls = {**BLANK, "south": "sheffield-street"}
+    model = build([room(0, 5, "living"), room(5, 10, "outside", **walls)])
+    (low, high), *others = boxes(model, "IfcWall", "yard wall")
+    assert not others
+    assert (low[1], high[0]) == pytest.approx((-0.25, 10.25))
+    # it is square where it carries on from the wall of the house
+    assert low[0] == pytest.approx(5.0)
+    party = boxes(model, "IfcWall", "openwall")
+    assert min(low[1] for low, high in party) == pytest.approx(-0.25)
+
+
+def test_wall_beside_columns_has_a_square_end():
+    """There is no other wall to meet at the corner of a porch"""
+    model = build([room(0, 5, "living"), room(5, 10, "outside", east="blank")])
+    assert model.file.by_type("IfcColumn")
+    (low, high), *others = boxes(model, "IfcWall", "openwall")
+    assert not others
+    assert (low[1], high[1]) == pytest.approx((0.0, 6.0))

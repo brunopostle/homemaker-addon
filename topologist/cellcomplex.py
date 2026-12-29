@@ -55,7 +55,7 @@ def AllocateCells(self, widgets):
         face.BadNormal(self)
 
 
-def TagYards(self, is_enclosing, is_front):
+def TagYards(self, is_enclosing, is_front, is_walled):
     """Find 'outside' Cells that are open to the sky. This is a yard or patio if it
     has a wall or a room on every side. Any other has columns or arches in the open
     sides, so it is a porch or gallery and they carry a roof. So is one beside a
@@ -66,7 +66,8 @@ def TagYards(self, is_enclosing, is_front):
 
     'is_enclosing' is a function that is given a stylename, and says if this style
     draws a solid wall on the open side of an 'outside' Cell. 'is_front' says if this
-    is a style for walls on the street"""
+    is a style for walls on the street. 'is_walled' says if it draws any wall there,
+    solid or with arches, and not just columns, see Face.IsWalled()"""
     cells_ptr = []
     self.Cells(None, cells_ptr)
     for cell in cells_ptr:
@@ -108,6 +109,7 @@ def TagYards(self, is_enclosing, is_front):
             )
         )
         face.Set("arcade", arcade)
+        face.Set("walled", is_walled(face.Get("stylename")))
         if arcade:
             # these can point either way, turn them to face the yard
             front_cell, back_cell = face.CellsOrdered(self)
@@ -147,6 +149,21 @@ def GetTraces(self):
             height = face.Height()
 
             axis = face.AxisOuter()
+            # 'open' walls are mitred with whatever wall is around the corner
+            if face.IsWorld(self):
+                for label, edges_method in (
+                    ("open-top", face.EdgesTop),
+                    ("open-bottom", face.EdgesBottom),
+                ):
+                    edges_ptr = []
+                    edges_method(edges_ptr)
+                    for edge in edges_ptr:
+                        for vertex in (edge.StartVertex(), edge.EndVertex()):
+                            if face.IsOpen(self) and not face.IsWalled():
+                                mynormals.block(label, vertex)
+                            else:
+                                mynormals.add_vector(label, vertex, face.Normal())
+
             # wall face may be triangular and not have a bottom edge
             if axis:
                 if face.IsOpen(self):

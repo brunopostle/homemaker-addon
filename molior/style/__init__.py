@@ -126,15 +126,26 @@ class Style:
         rule = self.get(stylename or "default")["openings"].get("house entrance", {})
         return bool(rule.get("front")) and self.has_openings(stylename)
 
+    def open_walls(self, stylename):
+        """Traces that draw a wall in the open side of an 'outside' Cell"""
+        return [
+            trace
+            for trace in self.get(stylename or "default")["traces"].values()
+            if trace.get("condition") == "open"
+            and trace.get("class") == "Wall"
+            and trace.get("ifc") != "IfcVirtualElement"
+        ]
+
+    def is_walled(self, stylename):
+        """Is there a wall in the open side of an 'outside' Cell? it may have arches"""
+        return bool(self.open_walls(stylename))
+
     def is_enclosing(self, stylename):
         """Is there a solid wall in the open side of an 'outside' Cell? as with a party
         wall, or a wall on the street, rather than columns or arches"""
         return any(
-            trace.get("condition") == "open"
-            and trace.get("class") == "Wall"
-            and trace.get("ifc") != "IfcVirtualElement"
-            and (trace.get("party_wall") or self.is_front(stylename))
-            for trace in self.get(stylename or "default")["traces"].values()
+            trace.get("party_wall") or self.is_front(stylename)
+            for trace in self.open_walls(stylename)
         )
 
     def get_from_library(self, stylename, ifc_class, name):

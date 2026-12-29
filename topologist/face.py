@@ -242,6 +242,12 @@ def IsOpen(self, host_topology):
     return False
 
 
+def IsWalled(self):
+    """Would there be a wall here if this Face IsOpen()? rather than columns, as found
+    by CellComplex.TagYards()"""
+    return self.Get("walled") == "True"
+
+
 # FIXME doesn't appear to be in use
 def FaceAbove(self, host_topology):
     """Is there a vertical Face attached above to a horizontal top Edge? Returns None or a single Face"""
@@ -557,6 +563,7 @@ setattr(topologic_core.Face, "IsInternal", IsInternal)
 setattr(topologic_core.Face, "IsExternal", IsExternal)
 setattr(topologic_core.Face, "IsWorld", IsWorld)
 setattr(topologic_core.Face, "IsOpen", IsOpen)
+setattr(topologic_core.Face, "IsWalled", IsWalled)
 setattr(topologic_core.Face, "FaceAbove", FaceAbove)
 setattr(topologic_core.Face, "FacesBelow", FacesBelow)
 setattr(topologic_core.Face, "CellsBelow", CellsBelow)

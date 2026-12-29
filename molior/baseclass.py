@@ -94,6 +94,24 @@ class TraceClass(BaseClass):
             [0.0, 0.0, 0.0, 1.0],
         ]
 
+    def mitre_set(self, index):
+        """Which normals say how to mitre this end of an open path? None if it is square.
+        An arcade between a gallery and a yard ends against the side of another wall,
+        so an 'open' wall is only mitred if it is on the outside of the mesh"""
+        if self.condition == "external":
+            return self.normal_set
+        chain = self.__dict__.get("chain")
+        if (
+            self.condition != "open"
+            or chain is None
+            or not self.__dict__.get("cellcomplex")
+        ):
+            return None
+        node = list(chain.graph)[0 if index == 0 else -1]
+        if chain.graph[node][1]["face"].IsWorld(self.cellcomplex):
+            return "open-" + self.normal_set
+        return None
+
     def corner_offset(self, index, distance):
         """2D coordinates of a corner offset by an arbitrary distance"""
         offset_a = scale_2d(distance, self.normal_segment(index - 1))
@@ -113,9 +131,10 @@ class TraceClass(BaseClass):
         if not self.closed and index in (len(self.path) - 1, 0):
             coor = self.corner_coor(index)
             string = str(coor[0]) + "__" + str(coor[1]) + "__" + str(self.elevation)
-            if self.normal_set in self.normals:
-                normal_map = self.normals[self.normal_set]
-                if self.condition == "external" and string in normal_map:
+            normal_set = self.mitre_set(index)
+            if normal_set in self.normals:
+                normal_map = self.normals[normal_set]
+                if string in normal_map:
                     # we have a stashed normal for this corner
                     line_mitre = points_2line(coor, add_2d(coor, normal_map[string]))
                     if index == len(self.path) - 1:

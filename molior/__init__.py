@@ -159,7 +159,7 @@ class Molior:
         cellcomplex.IndexTopology()
         # Find yards first, only a yard has no floor upstairs
         style = Style({"share_dir": share_dir})
-        cellcomplex.TagYards(style.is_enclosing, style.is_front)
+        cellcomplex.TagYards(style.is_enclosing, style.is_front, style.is_walled)
         # Generate a circulation Graph
         circulation = cellcomplex.Adjacency()
         circulation.Circulation(cellcomplex)
