@@ -104,6 +104,18 @@ api = ifcopenshell.api
 MAX_JOINT_GAP = 0.5
 
 
+def stashed_stylename(item):
+    """The style of Faces stored by stash_topology(), this is the name of the
+    surface style, IfcOpenShell doesn't name the IfcStyledItem"""
+    for styled_item in item.StyledByItem:
+        for style in styled_item.Styles:
+            if style.Name:
+                return style.Name
+        if styled_item.Name:
+            return styled_item.Name
+    return "default"
+
+
 class Molior:
     """A Builder, has resources to build"""
 
@@ -242,7 +254,7 @@ class Molior:
             ):
                 for item in representation.Items:
                     if item.is_a("IfcPolygonalFaceSet"):
-                        stylename = item.StyledByItem[0].Name
+                        stylename = stashed_stylename(item)
                         coordinates = item.Coordinates.CoordList
                         vertices = [Vertex.ByCoordinates(*v) for v in coordinates]
                         for face in item.Faces:

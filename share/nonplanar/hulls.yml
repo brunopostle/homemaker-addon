@@ -1,2 +1,3 @@
 ---
-some: dictionary
+# no rules of its own, everything is inherited from the default style
+{}

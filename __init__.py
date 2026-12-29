@@ -491,6 +491,15 @@ def _calculate_centroid(obj) -> List[float]:
     return [centre[0] / total, centre[1] / total, centre[2] / total]
 
 
+def is_planar(face) -> bool:
+    """Are all vertices of a bmesh face in the same plane?"""
+    face.normal_update()
+    centre = face.calc_center_median()
+    return all(
+        abs((vert.co - centre).dot(face.normal)) < EPSILON for vert in face.verts
+    )
+
+
 def triangulate_nonplanar(blender_object):
     """Triangulate non-planar faces and assign a special material to them"""
     # Select only this object
@@ -514,7 +523,13 @@ def triangulate_nonplanar(blender_object):
     md = bmesh.from_edit_mesh(blender_object.data)
 
     # Connect non-planar vertices
-    output = bmesh.ops.connect_verts_nonplanar(md, angle_limit=0.001, faces=md.faces)
+    # only faces that aren't flat, or this can split a flat face that has several
+    # vertices in a line, such as eaves where walls meet the roof
+    output = bmesh.ops.connect_verts_nonplanar(
+        md,
+        angle_limit=0.001,
+        faces=[face for face in md.faces if not is_planar(face)],
+    )
     faces = output["faces"]
 
     if faces:
