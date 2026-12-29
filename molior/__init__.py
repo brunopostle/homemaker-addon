@@ -334,6 +334,7 @@ class Molior:
     def execute(self):
         """Iterate through 'traces' and 'hulls' and populate an ifc 'file' object"""
         self.init_building()
+        self.warn_unknown_styles()
         # doors around stairs want to be where they leave room for the stair
         self.door_targets = {}
         if self.cellcomplex and self.circulation:
@@ -468,6 +469,24 @@ class Molior:
                 wall.openings[0] = []
             else:
                 return
+
+    def warn_unknown_styles(self):
+        """Report names that aren't a style, these are built in the default style"""
+        stylenames = set()
+        for condition in self.traces.values():
+            for elevation in condition.values():
+                for height in elevation.values():
+                    stylenames.update(height)
+        for condition in self.hulls.values():
+            stylenames.update(condition)
+        for stylename in sorted(stylenames - set(Molior.style.data)):
+            self.warn(
+                "Style '"
+                + stylename
+                + "' not found, using 'default' for these parts of building '"
+                + self.name
+                + "'"
+            )
 
     def warn_unreachable_cells(self):
         """Report rooms that the circulation Graph doesn't connect to the rest of
