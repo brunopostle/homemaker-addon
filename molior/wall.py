@@ -829,6 +829,7 @@ class Wall(TraceClass):
                 self.fix_heights(id_segment)
                 self.fix_segment(id_segment)
                 self.steer_door(id_segment, target)
+                self.alternate_windows(id_segment)
                 self.fix_gable(id_segment)
                 self.close_doorless_face(id_segment, edge[1].get("face"))
         elif "do_populate_interior_openings" in self.__dict__:
@@ -1172,6 +1173,7 @@ class Wall(TraceClass):
                     "filled": filled,
                     "cill": family["cill"],
                     "head": family.get("head"),
+                    "alternate": family.get("alternate"),
                 }
         return {
             "list": [
@@ -1265,6 +1267,39 @@ class Wall(TraceClass):
                 openings_new.append(opening)
 
         self.openings[id_segment] = openings_new
+
+    def alternate_windows(self, id_segment):
+        """The rule for a window can have an 'alternate', another rule that is used for
+        every second one. There has to be a size with the same width that fits"""
+        windows = [
+            opening
+            for opening in self.openings[id_segment]
+            if self.get_family(opening["family"])["type"] == "window"
+        ]
+        windows.sort(key=lambda opening: opening["along"])
+        for opening in windows[1::2]:
+            db = self.get_family(opening["family"])
+            name = db.get("alternate")
+            if name not in self.style_openings:
+                continue
+            width = db["list"][opening["size"]]["width"]
+            other = self.get_family(name)
+            sizes = sorted(
+                (
+                    (size["height"], index)
+                    for index, size in enumerate(other["list"])
+                    if abs(size["width"] - width) < 0.001
+                ),
+                reverse=True,
+            )
+            for height, index in sizes:
+                limit = self.head_limit(other["list"][index])
+                up = other["cill"]
+                if other.get("head") is not None:
+                    up = min(self.height - other["head"], limit) - height
+                if up > other["cill"] - 1e-6 and up + height <= limit + 1e-6:
+                    opening.update({"family": name, "size": index, "up": up})
+                    break
 
     def fix_overlaps(self, id_segment):
         """openings don't want to overlap with each other"""

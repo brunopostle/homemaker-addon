@@ -15,6 +15,7 @@ rubbed_brick = Material("Sheffield rubbed brick", (0.74, 0.34, 0.21))
 mortar = Material("Sheffield lime mortar", (0.80, 0.76, 0.68))
 gritstone = Material("Sheffield gritstone", (0.68, 0.62, 0.49), **STONE)
 ashlar = Material("Sheffield ashlar", (0.80, 0.75, 0.61), **STONE)
+terracotta = Material("Sheffield terracotta", (0.72, 0.45, 0.30), density=1900)
 flags = Material("Sheffield York stone flags", (0.64, 0.60, 0.51), density=2300)
 setts = Material("Sheffield sandstone setts", (0.52, 0.49, 0.43), density=2300)
 slate = Material("Welsh slate", (0.33, 0.37, 0.44), density=2700)
@@ -545,6 +546,82 @@ def post(name, height):
 
 for size in range(210, 350, 10):
     post(f"column_{size}", size / 100)
+
+# R6 stacks, on a gable. The origin is the top of the gable on the outside face of the
+# wall. The tall one is held by iron straps, as at Russell Works
+
+
+def chimney(name, width, height, brick, pots=0, straps=0):
+    y0, y1 = 0.03, 0.555
+    middle = (y0 + y1) / 2
+    x = width / 2
+    items = [
+        upright(rectangle(-x, y0, x, y1), -0.7, height + 0.7, brick),
+        # oversailing courses
+        upright(
+            rectangle(-x - 0.03, y0 - 0.03, x + 0.03, y1 + 0.03), height, 0.075, brick
+        ),
+        upright(
+            rectangle(-x - 0.06, y0 - 0.06, x + 0.06, y1 + 0.06),
+            height + 0.075,
+            0.15,
+            brick,
+        ),
+    ]
+    top = height + 0.225
+    for i in range(pots):
+        at = width * ((i + 0.5) / pots - 0.5)
+        items.append(
+            upright(
+                polygon(at, middle, 0.13, 8, 0.5),
+                top,
+                0.4,
+                terracotta,
+                hole=polygon(at, middle, 0.095, 8, 0.5),
+            )
+        )
+    for i in range(straps):
+        z = height * (0.45 + 0.5 * i / max(1, straps - 1)) - 0.1
+        outer = rectangle(-x - 0.012, y0 - 0.012, x + 0.012, y1 + 0.012)
+        items.append(upright(outer, z, 0.06, iron))
+    add_body(add_type("IfcChimneyType", name, brick), items)
+
+
+chimney("sheffield_chimney", 1.35, 1.2, red_brick, pots=4)
+chimney("sheffield_chimney_workshop", 0.8, 3.6, common_brick, straps=3)
+
+# O8 round-headed windows, alternately taller and shorter, metal bars in a wooden frame
+
+
+def round_headed(name, width, height):
+    outline = arched(width, height, width / 2)
+    spring = height - width / 2
+    inner = [
+        (x, max(z, FRAME))
+        for x, z in arched(
+            width - 2 * FRAME, height - 2 * FRAME, width / 2 - FRAME, FRAME, FRAME
+        )
+    ]
+    items = [frame(outline, inner), solid(inner, REVEAL + 0.05, 0.006, glass)]
+    y, size = REVEAL + 0.04, 0.018
+    for i in range(1, 4):
+        x = FRAME + (width - 2 * FRAME) * i / 4
+        offset = abs(x - width / 2)
+        top = spring + math.sqrt((width / 2 - FRAME) ** 2 - offset**2)
+        items.append(
+            solid(rectangle(x - size / 2, FRAME, x + size / 2, top), y, 0.03, iron)
+        )
+    rows = max(2, round((spring - FRAME) / 0.32))
+    for i in range(1, rows + 1):
+        z = FRAME + (spring - FRAME) * i / rows
+        bar = rectangle(FRAME, z - size / 2, width - FRAME, z + size / 2)
+        items.append(solid(bar, y, 0.03, iron))
+    items += [cill(width)] + segmental_arch(width, height, width / 2)
+    add_opening_type("IfcWindowType", name, white, items, hole=outline)
+
+
+for height in (2.2, 1.9, 1.6, 1.3):
+    round_headed(f"sheffield_round_headed_1100x{int(height * 1000)}", 1.1, height)
 
 # a beam as thick as the wall that stands on it, over the way from a carriageway to a yard
 

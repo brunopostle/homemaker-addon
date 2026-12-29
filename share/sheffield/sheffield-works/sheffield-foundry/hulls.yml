@@ -1,0 +1,14 @@
+---
+# a stack on each gable that is wide enough, whether or not there is a roof space
+gable chimney:
+  class: Chimney
+  ifc: IfcChimney
+  typename: sheffield_chimney_workshop
+  condition: external-panel
+  offset: -0.25
+gable wall chimney:
+  class: Chimney
+  ifc: IfcChimney
+  typename: sheffield_chimney_workshop
+  condition: external
+  offset: -0.25

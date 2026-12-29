@@ -21,3 +21,6 @@ openwall:
   offset: -0.36
   condition: open
   party_wall: true
+# plain corners
+quoins:
+  condition: noop

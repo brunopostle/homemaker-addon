@@ -11,6 +11,8 @@ Welsh slate, houses have sashes and workshops have rows of small-paned casements
   The front door goes in one of these walls.
 - `sheffield-works` is for workshop walls: common brick with wide casements close
   together, under segmental arches.
+- `sheffield-foundry` is a workshop with round-headed windows, alternately taller and
+  shorter, and tall stacks held by iron straps.
 - `sheffield-blank` is for party walls.
 
 The library is drawn by `authoring/sheffield.py`, edit this rather than the IFC file.
@@ -37,8 +39,13 @@ Codes are those of the form language, see Sources.
 | O10 plank door | `sheffield plank door` families |
 | O12 shop window | `sheffield shopfront` family |
 | T5 timber gallery | `column_*` and `external beam` |
+| R6 gable stacks | `gable chimney` hull, `sheffield_chimney` |
+| R6 tall stack with iron straps | `sheffield_chimney_workshop`, in `sheffield-foundry` |
+| O8 round-headed windows, alternately taller and shorter | `sheffield-foundry` |
 | T8 covered carriageway | an `outside` Cell with rooms over it |
 | M1 iron corner straps | part of `sheffield_casement_*` |
+
+Corners are plain brick, the form language only has large quoins on stone houses (OP2).
 
 These don't come from the form language, they are needed to finish a building: brick
 eaves with an iron gutter, a parapet and lead for flat roofs (which it rules out for a
@@ -49,9 +56,8 @@ Not expressed yet:
 | Element | Why |
 |---|---|
 | R3 kneelers and gable copings | nothing is drawn along a sloping verge |
-| R6 chimneys | no rule places them |
-| O8 alternating window heads | a wall has one family for each kind of room |
-| W6 quoins and jambs | nothing is drawn at the corners of a building |
+| R6 side wall stacks, and stacks in a yard | stacks are only placed on gables |
+| W6 stone jambs | windows have a stone lintel and cill, but brick sides |
 | Joisted floors | floors are the concrete slabs of the default style |
 | Stair finishes | stairs have no Type, they are the same in every style |
 

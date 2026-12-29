@@ -20,12 +20,14 @@ import re
 import numpy as np
 import ifcopenshell.util
 from topologic_core import CellComplex, Vertex, Edge, Face, Topology
+from .chimney import Chimney
 from .extrusion import Extrusion
 from .floor import Floor
 from .shell import Shell
 from .space import Space
 from .stair import Stair, door_targets
 from .wall import Wall, door_cell
+from .quoin import Quoin
 from .repeat import Repeat
 from .grillage import Grillage
 
@@ -1309,6 +1311,7 @@ class Molior:
                     "Stair": Stair,
                     "Wall": Wall,
                     "Repeat": Repeat,
+                    "Quoin": Quoin,
                 }
                 part = modules[config["class"]](vals)
 
@@ -1382,7 +1385,11 @@ class Molior:
                     "opening_holes": self.opening_holes,
                 }
                 vals.update(config)
-                modules = {"Shell": Shell, "Grillage": Grillage}
+                modules = {
+                    "Shell": Shell,
+                    "Grillage": Grillage,
+                    "Chimney": Chimney,
+                }
                 part = modules[config["class"]](vals)
 
                 part.execute()

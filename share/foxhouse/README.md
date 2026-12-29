@@ -25,6 +25,8 @@ and the script cuts down the lower lights to get windows that aren't as high.
 | Cross mullioned windows of 3, 4 and 5 lights | listing | `mullioned window` family, 1 to 4 lights |
 | Leaded diamond panes | photograph | part of `foxhouse_window_*` |
 | Parapet of the bay window | listing | `parapet` and `coping`, around any flat roof |
+| Quoins | listing | `quoins` trace, `foxhouse_quoin`, not on party walls |
+| Gable stacks, with diagonal shafts | listing | `gable chimney` hull, `foxhouse_chimney` |
 | Plank door | listing | `foxhouse door` and `foxhouse double door` families |
 
 These are guesses, neither source shows them: long and short stones and a hood mould
@@ -37,8 +39,7 @@ Not expressed yet:
 | Element | Why |
 |---|---|
 | Coped gables with kneelers and finials | nothing is drawn along a sloping verge |
-| Tall stone stacks, some set diagonally | no rule places them |
-| Quoins | nothing is drawn at the corners of a building |
+| Stacks on the ridge and side wall | stacks are only placed on gables |
 | Two storey bay window, gabled porch | draw them as rooms |
 | Mullioned windows without a transom | the hand made windows all have one |
 

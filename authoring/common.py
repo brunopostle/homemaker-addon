@@ -170,6 +170,32 @@ def solid(outline, y0, depth, material, holes=()):
     return item
 
 
+def upright(outline, z0, height, material, hole=None):
+    """Extrude a plan upwards from z0"""
+
+    def curve(points):
+        return build.polyline([tuple(point) for point in points], closed=True)
+
+    item = build.extrude(
+        build.profile(curve(outline), inner_curves=[curve(hole)] if hole else []),
+        height,
+        position=(0.0, 0.0, z0),
+    )
+    api.style.assign_item_style(model, item=item, style=material.style)
+    return item
+
+
+def polygon(x, y, radius, sides, turn=0.0):
+    """A regular polygon, 'turn' is in parts of a side"""
+    return [
+        (
+            x + radius * math.cos(2 * math.pi * (i + turn) / sides),
+            y + radius * math.sin(2 * math.pi * (i + turn) / sides),
+        )
+        for i in range(sides)
+    ]
+
+
 def between(points, t):
     """A point part way along some equally spaced points"""
     position = max(0.0, min(1.0, t)) * (len(points) - 1)

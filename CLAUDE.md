@@ -63,7 +63,7 @@ The codebase is organized into three libraries that are designed to be platform-
 2. **molior** - Builds IFC models from topologist traces and hulls
    - Consumes traces and hulls from topologist
    - Uses IfcOpenShell to generate IFC building models
-   - Implements building component modules: `Wall`, `Floor`, `Shell`, `Space`, `Stair`, `Extrusion`, `Repeat`, `Grillage`
+   - Implements building component modules: `Wall`, `Floor`, `Shell`, `Space`, `Stair`, `Extrusion`, `Repeat`, `Grillage`, `Quoin`, `Chimney`
    - Style system reads YAML configurations from `share/` directory
    - Handles structural analysis models and space boundaries
    - Main entry point: `Molior` class with factory methods `from_faces_and_widgets()`, `from_cellcomplex()`, `from_topology()`
@@ -112,6 +112,7 @@ Traces and hulls have "condition" attributes that determine their purpose:
 - `external` - exterior walls facing outside
 - `internal` - interior partition walls
 - `open` - open edges (no solid wall, but may have columns/beams)
+- `corner` - an outside corner between two `external` walls, for quoins
 - `covered` - a gap between two outside spaces with a wall above it, this needs a beam
 - `top-*` - roof/ceiling elements
 - `bottom-*` - floor/foundation elements

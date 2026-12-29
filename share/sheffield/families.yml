@@ -422,3 +422,47 @@ sheffield shopfront:
     side: 0.7
     end: 0.35
     above: 0.25
+sheffield round headed:
+  -
+    typename: sheffield_round_headed_1100x2200
+    height: 2.2
+    width: 1.1
+    side: 0.6
+    end: 0.35
+    above: 0.23
+  -
+    typename: sheffield_round_headed_1100x1900
+    height: 1.9
+    width: 1.1
+    side: 0.6
+    end: 0.35
+    above: 0.23
+  -
+    typename: sheffield_round_headed_1100x1600
+    height: 1.6
+    width: 1.1
+    side: 0.6
+    end: 0.35
+    above: 0.23
+  -
+    typename: sheffield_round_headed_1100x1300
+    height: 1.3
+    width: 1.1
+    side: 0.6
+    end: 0.35
+    above: 0.23
+sheffield round headed short:
+  -
+    typename: sheffield_round_headed_1100x1600
+    height: 1.6
+    width: 1.1
+    side: 0.6
+    end: 0.35
+    above: 0.23
+  -
+    typename: sheffield_round_headed_1100x1300
+    height: 1.3
+    width: 1.1
+    side: 0.6
+    end: 0.35
+    above: 0.23

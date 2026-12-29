@@ -1,0 +1,38 @@
+---
+# O8 round-headed windows, alternately taller and shorter, as at Russell Works
+
+living outside window:
+  family: sheffield round headed
+  type: window
+  cill: 0.75
+  head: 0.8
+  alternate: round headed short
+circulation outside window:
+  family: sheffield round headed
+  type: window
+  cill: 0.75
+  head: 0.8
+  alternate: round headed short
+bedroom outside window:
+  family: sheffield round headed
+  type: window
+  cill: 0.75
+  head: 0.8
+  alternate: round headed short
+kitchen outside window:
+  family: sheffield round headed
+  type: window
+  cill: 0.75
+  head: 0.8
+  alternate: round headed short
+toilet outside window:
+  family: sheffield round headed
+  type: window
+  cill: 0.75
+  head: 0.8
+  alternate: round headed short
+round headed short:
+  family: sheffield round headed short
+  type: window
+  cill: 0.75
+  head: 1.1

@@ -377,6 +377,43 @@ def post(name, height):
 for size in range(210, 350, 10):
     post(f"column_{size}", size / 100)
 
+# quoins, these are drawn by the 'quoins' rule
+
+add_type("IfcCoveringType", "foxhouse_quoin", ashlar, "CLADDING")
+
+# a stack on a gable, the shafts are set diagonally. The origin is the top of the gable
+# on the outside face of the wall
+
+
+def chimney():
+    y0, y1 = 0.03, 0.63
+    middle = (y0 + y1) / 2
+    items = [
+        upright(rectangle(-0.98, y0, 0.98, y1), -0.75, 1.15, gritstone),
+        upright(rectangle(-1.03, y0 - 0.05, 1.03, y1 + 0.05), 0.4, 0.12, ashlar),
+    ]
+    for x in (-0.72, -0.24, 0.24, 0.72):
+        items += [
+            upright(
+                polygon(x, middle, 0.225, 4),
+                0.52,
+                1.3,
+                ashlar,
+                hole=polygon(x, middle, 0.13, 4),
+            ),
+            upright(
+                polygon(x, middle, 0.27, 4),
+                1.82,
+                0.1,
+                ashlar,
+                hole=polygon(x, middle, 0.13, 4),
+            ),
+        ]
+    add_body(add_type("IfcChimneyType", "foxhouse_chimney", gritstone), items)
+
+
+chimney()
+
 # a beam as thick as the wall that stands on it, over the way from a carriageway to a yard
 
 add_moulding(

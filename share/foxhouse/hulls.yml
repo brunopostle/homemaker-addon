@@ -5,3 +5,16 @@ wall-panel:
   typename: wall-panel
   condition: external-panel
   offset: -0.36
+# a stack on each gable that is wide enough, whether or not there is a roof space
+gable chimney:
+  class: Chimney
+  ifc: IfcChimney
+  typename: foxhouse_chimney
+  condition: external-panel
+  offset: -0.36
+gable wall chimney:
+  class: Chimney
+  ifc: IfcChimney
+  typename: foxhouse_chimney
+  condition: external
+  offset: -0.36

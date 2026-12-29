@@ -6,6 +6,7 @@ from .helpers import el
 from . import traces
 from . import hulls
 from . import normals
+from . import ugraph
 
 
 def IndexTopology(self):
@@ -128,6 +129,28 @@ def Adjacency(self):
 # TODO non-horizontal details (gables, arches, ridges and valleys)
 
 
+def outside_corners(walls):
+    """Pairs of 'external' walls, in order, that meet at an outside corner. They have to
+    be the same height, and nothing else can be attached here"""
+    starts, ends = {}, {}
+    for wall in walls:
+        starts.setdefault(wall["start_vertex"].CoorAsString(), []).append(wall)
+        ends.setdefault(wall["end_vertex"].CoorAsString(), []).append(wall)
+    result = []
+    for node, before in ends.items():
+        after = starts.get(node, [])
+        if len(before) != 1 or len(after) != 1:
+            continue
+        a, b = before[0]["face"].Normal(), after[0]["face"].Normal()
+        # walls go anti-clockwise around a building, so this turns left
+        if a[0] * b[1] - a[1] * b[0] < 0.1:
+            continue
+        if abs(before[0]["face"].Height() - after[0]["face"].Height()) > 0.001:
+            continue
+        result.append((before[0], after[0]))
+    return result
+
+
 def GetTraces(self):
     """Returns 'traces', 'normals' and 'elevations' dictionaries.
     Traces are 2D ugraph paths that define walls, extrusions and rooms.
@@ -136,6 +159,7 @@ def GetTraces(self):
     mytraces = traces.Traces()
     mynormals = normals.Normals()
     elevations = {}
+    external = []
 
     faces_ptr = []
     self.Faces(None, faces_ptr)
@@ -190,6 +214,15 @@ def GetTraces(self):
                         face=face,
                         front_cell=front_cell,
                         back_cell=back_cell,
+                    )
+                    external.append(
+                        {
+                            "start_vertex": axis[0],
+                            "end_vertex": axis[1],
+                            "face": face,
+                            "front_cell": front_cell,
+                            "back_cell": back_cell,
+                        }
                     )
                     # build normal map
                     normal = face.Normal()
@@ -302,6 +335,26 @@ def GetTraces(self):
                             front_cell=front_cell,
                             back_cell=back_cell,
                         )
+
+    for before, after in outside_corners(external):
+        face = before["face"]
+        graph = ugraph.graph()
+        for edge in before, after:
+            graph.add_edge(
+                {
+                    edge["start_vertex"].CoorAsString(): [
+                        edge["end_vertex"].CoorAsString(),
+                        edge,
+                    ]
+                }
+            )
+        mytraces.add_trace(
+            "corner",
+            face.Elevation(),
+            face.Height(),
+            face.Get("stylename") or "default",
+            graph=graph,
+        )
 
     cells_ptr = []
     self.Cells(None, cells_ptr)

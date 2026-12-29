@@ -99,3 +99,10 @@ covered beam:
   condition: covered
   offset: 0.0
   extension: 0.0
+# only where the wall around the corner has these too
+quoins:
+  class: Quoin
+  ifc: IfcCovering
+  typename: foxhouse_quoin
+  condition: corner
+  offset: -0.36

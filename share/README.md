@@ -38,6 +38,8 @@ Where they go:
   of the family that fits is used.
 - `head`, if given, is the distance from the top of the wall to the top of the opening,
   so windows of different heights line up. `cill` is then the lowest the bottom can be.
+- `alternate`, if given, is the name of another rule that is used for every second window
+  in a wall, such as a shorter one. Its family needs a size with the same width.
 - `front: true` in the `house entrance` rule is for a style that is only used at the
   front of a building: the entrance goes in one of these walls.
 - `house entrance gate` is used in the ground floor walls of `outside` and `sahn`
@@ -61,6 +63,19 @@ In `traces.yml`:
 - `trim` of a Wall is the depth of the eaves or cornice below the top of the wall, the
   openings and what is `above` them are kept clear of it.
 - `break_at_doors: true` leaves a gap in an Extrusion, such as a plinth, at each door.
+
+## Chimneys and quoins
+
+These are only drawn if a style has a rule for them, the default style doesn't.
+
+- `class: Chimney` in `hulls.yml` puts a stack on each gable at least `min_width` wide,
+  4m if this isn't given. Use the `external-panel` condition for a gable that is a
+  separate triangle, and `external` for one that is part of the wall below. The origin of
+  the Type is the top of the gable, on the outside face of the wall.
+- `class: Quoin` with `condition: corner` in `traces.yml` draws stones up each outside
+  corner, `long` and `short` in turn, about `course` high and standing out by
+  `projection`. Only where the style of the wall around the corner has a rule too, so
+  disable it with `condition: noop` in the style of a party wall.
 
 ## Yards, porches and galleries
 
