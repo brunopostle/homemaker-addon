@@ -67,6 +67,30 @@ def is_covered(cell, cellcomplex):
     return any(not other.IsOutside() and other.Usage() != "void" for other in cells_ptr)
 
 
+# rooms that have rules in openings.yml, any other is the same as 'living'
+ROOMS = {
+    "bedroom": "bedroom",
+    "circulation": "circulation",
+    "kitchen": "kitchen",
+    "stair": "circulation",
+    "toilet": "toilet",
+    "utility": "kitchen",
+}
+
+
+def inside_door(type_a, type_b):
+    """Opening rule for a door between two rooms. The most private room decides, so
+    there isn't an open arch to a bedroom, and circulation only has its own rule when
+    it is on both sides"""
+    if {type_a, type_b} == {"kitchen", "living"}:
+        return "kitchen living inside door"
+    rooms = [ROOMS.get(usage, "living") for usage in (type_a, type_b)]
+    for room in ("toilet", "bedroom", "kitchen", "living"):
+        if room in rooms:
+            return f"{room} inside door"
+    return "circulation inside door"
+
+
 class Wall(TraceClass):
     """A vertical wall, internal or external"""
 
@@ -1017,14 +1041,7 @@ class Wall(TraceClass):
                     return
             self.openings[id_segment].append({"family": name, "along": 0.5, "size": 0})
             return
-        room = {
-            "bedroom": "bedroom",
-            "circulation": "circulation",
-            "kitchen": "kitchen",
-            "stair": "circulation",
-            "toilet": "toilet",
-            "utility": "kitchen",
-        }.get(interior_type, "living")
+        room = ROOMS.get(interior_type, "living")
         names = [f"{room} {exterior_type} window"]
         # only one door is kept, the first
         if self.level == 0 and exterior_type != "sahn":
@@ -1136,7 +1153,7 @@ class Wall(TraceClass):
     def populate_interior_openings(self, id_segment, type_a, type_b, access):
         """Add an initial door to an interior segment"""
         self.openings[id_segment].append(
-            {"family": "living inside door", "along": 0.5, "size": 0}
+            {"family": inside_door(type_a, type_b), "along": 0.5, "size": 0}
         )
 
     def get_family(self, usage):
@@ -1576,7 +1593,8 @@ class Wall(TraceClass):
 
     def slide_door(self, id_segment, step=0.1):
         """Move an interior door the shortest distance that gets it under the
-        roofline, removing it is a last resort as it may be the only way in"""
+        roofline, or use a smaller one, removing it is a last resort as it may be the only way in
+        """
         openings = self.openings[id_segment]
         if len(openings) == 0:
             return
@@ -1589,22 +1607,36 @@ class Wall(TraceClass):
             return
 
         door = openings[0]
-        db = self.get_family(door["family"])
-        size = db["list"][door["size"]]
+        mylist = self.get_family(door["family"])["list"]
+        original = dict(door)
         border = self.border(id_segment)
-        first = border[0] + size["end"]
-        last = self.length_segment(id_segment) - border[1] - size["end"] - size["width"]
-        original = door["along"]
-
-        positions = [last]
-        while positions[-1] - step > first:
-            positions.append(positions[-1] - step)
-        positions.append(first)
-        for along in sorted(positions, key=lambda along: abs(along - original)):
-            door["along"] = along
-            if self.under_roofline(id_segment, 0, face):
-                return
-        door["along"] = original
+        length = self.length_segment(id_segment) - border[1]
+        # a door that isn't as wide, or as tall, is better than none
+        width, height = [mylist[door["size"]][key] for key in ("width", "height")]
+        sizes = [
+            index
+            for index, size in enumerate(mylist)
+            if size["width"] <= width and size["height"] <= height
+        ]
+        sizes.sort(
+            key=lambda index: (-mylist[index]["width"], -mylist[index]["height"])
+        )
+        for index in sizes:
+            size = mylist[index]
+            door["size"] = index
+            # keep the middle of the door in the same place
+            middle = original["along"] + (width - size["width"]) / 2
+            first = border[0] + size["end"]
+            last = length - size["end"] - size["width"]
+            positions = [last]
+            while positions[-1] - step > first:
+                positions.append(positions[-1] - step)
+            positions.append(first)
+            for along in sorted(positions, key=lambda along: abs(along - middle)):
+                door["along"] = along
+                if self.under_roofline(id_segment, 0, face):
+                    return
+        door.update(original)
 
     def fix_gable(self, id_segment):
         """Shorten or delete openings that project above roofline"""

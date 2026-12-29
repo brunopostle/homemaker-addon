@@ -26,8 +26,11 @@ listed here), `circulation` (and stairs), `bedroom` and `toilet`:
 - `house entrance` is the front door of ground floor circulation, `house entrance
   covered` when there is a room above the doorstep, and `house entrance single
   storey` when there is no room above the hall. `retail entrance` is a shopfront.
-- `living inside door` is used for all interior doors, the other `inside` rules
-  aren't used yet.
+- `<room> inside door` is a door between two rooms. The most private room decides
+  which: `toilet`, then `bedroom`, `kitchen` and `living`. `circulation inside door`
+  is only used with circulation on both sides.
+- `kitchen living inside door` is between a kitchen and a living room, this can be
+  wider.
 
 Where they go:
 
