@@ -17,7 +17,13 @@ from .geometry import (
     transform,
     x_product_3d,
 )
+from .eaves import Lift, eaves_of_outline, join_eaves
 from .ifc import add_pset
+
+try:
+    from topologist.helpers import string_to_coor
+except ImportError:
+    from ..topologist.helpers import string_to_coor
 
 
 class BaseClass:
@@ -61,6 +67,11 @@ class HullClass(BaseClass):
         # a gable, the same if this isn't given
         self.overhang = 0.0
         self.verge = None
+        # height that the eaves go up at a corner, for each metre past the wall, and
+        # the distance from the corner that this starts, see eaves.py
+        self.rise = 0.0
+        self.curve = 3.0
+        self.eaves = None
         # floors to draw, some of 'ground', 'upper' and 'yard'. None for all of them
         self.where = None
         super().__init__(args)
@@ -86,15 +97,8 @@ class HullClass(BaseClass):
             end = nodes[(index + 1) % len(nodes)]
             middle = [(a + b) / 2 for a, b in zip(start, end)]
             distance = 0.0
-            for edge in edges_ptr:
-                offset = subtract_3d(edge.Centroid().Coordinates(), middle)
-                if max(abs(value) for value in offset) > 0.001:
-                    continue
-                wall = face.WallBelowEdge(edge, self.cellcomplex)
-                if wall is None or self.style_object.is_party_wall(
-                    wall.Get("stylename")
-                ):
-                    continue
+            edge = self.edge_at(edges_ptr, middle)
+            if edge is not None and self.is_over_wall(face, edge):
                 distance = self.overhang if edge.IsHorizontal() else verge
                 # these are distances on plan, the outline is on the slope
                 along = normalise_3d(subtract_3d(end, start))
@@ -103,6 +107,45 @@ class HullClass(BaseClass):
                 distance /= max(0.1, hypot(outwards[0], outwards[1]))
             distances.append(distance)
         return offset_edges([list(node[0:2]) for node in nodes_2d], distances)
+
+    def edge_at(self, edges_ptr, middle):
+        """The Edge with this centre, if there is one"""
+        for edge in edges_ptr:
+            offset = subtract_3d(edge.Centroid().Coordinates(), middle)
+            if max(abs(value) for value in offset) < 0.001:
+                return edge
+        return None
+
+    def is_over_wall(self, face, edge):
+        """Is there a wall under this Edge of a roof that the roof goes past? False if it
+        belongs to the building next door, None if there isn't a wall"""
+        wall = face.WallBelowEdge(edge, self.cellcomplex)
+        if wall is None:
+            return None
+        return not self.style_object.is_party_wall(wall.Get("stylename"))
+
+    def get_lift(self, vertices, matrix):
+        """How the eaves of a Face go up towards the corners, None if they don't.
+        'matrix' puts the 2D outline of the Face in place"""
+        if not self.rise or not self.__dict__.get("cellcomplex"):
+            return None
+        if self.eaves is None:
+            eaves = []
+            for nodes, data in [item[0:2] for item in self.hull.faces]:
+                outline = [string_to_coor(node) for node in nodes]
+                edges_ptr = []
+                data["face"].Edges(None, edges_ptr)
+                walls = []
+                for start, end in zip(outline, outline[1:] + outline[:1]):
+                    middle = [(a + b) / 2 for a, b in zip(start, end)]
+                    edge = self.edge_at(edges_ptr, middle)
+                    walls.append(
+                        None if edge is None else self.is_over_wall(data["face"], edge)
+                    )
+                eaves.extend(eaves_of_outline(outline, walls))
+            self.eaves = join_eaves(eaves)
+        lift = Lift(self.eaves, vertices, matrix, self.rise, self.curve)
+        return lift if lift.eaves else None
 
 
 class TraceClass(BaseClass):

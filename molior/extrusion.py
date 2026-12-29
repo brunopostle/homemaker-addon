@@ -6,6 +6,7 @@ import ifcopenshell.api.structural
 from ifcopenshell.util.placement import a2p
 
 from .baseclass import TraceClass
+from .eaves import ridge_sections, ridge_solid
 from .geometry import (
     normalise_3d,
     subtract_3d,
@@ -17,6 +18,8 @@ from .ifc import (
     add_face_topology_epsets,
     assign_structural_profile,
     create_extruded_area_solid,
+    create_tessellation_from_mesh,
+    get_profile_points,
     is_load_bearing,
     assign_storey_byindex,
     get_context_by_name,
@@ -46,6 +49,12 @@ class Extrusion(TraceClass):
         self.built_over = False
         # how far a ridge carries on over a gable, but not over a hip or a party wall
         self.verge = 0.0
+        # how much higher a ridge is at a gable or hip, and the distance from there that
+        # it starts to go up
+        self.rise = 0.0
+        self.curve = 3.0
+        # pairs of distance and vector where a rafter bends, see Lift.bends()
+        self.bends = None
         # None to take them from the Type, see assign_structural_profile()
         self.structural_material = None
         self.structural_profile = None
@@ -232,17 +241,50 @@ class Extrusion(TraceClass):
                     f" '{self.typename}' with a Profile Set"
                 )
 
-            shape_representation = api.geometry.add_profile_representation(
-                self.file,
-                context=body_context,
-                profile=material_profiles[0].Profile,
-                depth=length + start_extension + end_extension,
-                clippings=clippings,
-            )
+            rises = [False, False]
+            if self.rise and not self.closed:
+                rises = [
+                    id_segment == 0 and self.is_free_end(0),
+                    id_segment == segments - 1 and self.is_free_end(segments),
+                ]
+            if any(rises):
+                shape_representation = self.curved_representation(
+                    body_context,
+                    material_profiles[0].Profile,
+                    length + start_extension + end_extension,
+                    rises,
+                    [
+                        (
+                            inverse @ clipping_matrix_start
+                            if self.closed or id_segment > 0
+                            else None
+                        ),
+                        (
+                            inverse @ clipping_matrix_end
+                            if self.closed or id_segment < segments - 1
+                            else None
+                        ),
+                    ],
+                )
+            elif self.bends:
+                shape_representation = self.bent_representation(
+                    body_context,
+                    material_profiles[0].Profile,
+                    length + end_extension,
+                    np.array(to_x_axis)[0:3, 0:3].T,
+                )
+            else:
+                shape_representation = api.geometry.add_profile_representation(
+                    self.file,
+                    context=body_context,
+                    profile=material_profiles[0].Profile,
+                    depth=length + start_extension + end_extension,
+                    clippings=clippings,
+                )
 
             # rotate extrusion profile on axis
 
-            if self.ref_direction:
+            if self.ref_direction and not self.bends:
                 shape_representation.Items[0].Position.RefDirection = (
                     self.file.createIfcDirection(self.ref_direction)
                 )
@@ -381,6 +423,88 @@ class Extrusion(TraceClass):
             assign_storey_byindex(self.file, top_object, self.building, self.level)
 
         return top_object
+
+    def bent_representation(self, context, profile, length, rotation):
+        """The same profile, in a piece for each part of a line that bends. The pieces
+        have parallel ends so there isn't a gap between them"""
+        items = []
+        for before, after in zip(self.bends, self.bends[1:]):
+            # an extrusion starts at the end of the path
+            base = np.array([0.0, 0.0, length - after[0]]) + rotation @ after[1]
+            top = np.array([0.0, 0.0, length - before[0]]) + rotation @ before[1]
+            x_axis = np.array([*(self.ref_direction or [1.0, 0.0]), 0.0])
+            y_axis = np.cross([0.0, 0.0, 1.0], x_axis)
+            vector = top - base
+            depth = float(np.linalg.norm(vector))
+            direction = [
+                float(vector @ x_axis) / depth,
+                float(vector @ y_axis) / depth,
+                float(vector[2]) / depth,
+            ]
+            items.append(
+                self.file.createIfcExtrudedAreaSolid(
+                    profile,
+                    self.file.createIfcAxis2Placement3D(
+                        self.file.createIfcCartesianPoint(base.tolist()),
+                        self.file.createIfcDirection([0.0, 0.0, 1.0]),
+                        self.file.createIfcDirection(x_axis.tolist()),
+                    ),
+                    self.file.createIfcDirection(direction),
+                    depth,
+                )
+            )
+        return self.file.createIfcShapeRepresentation(
+            context, context.ContextIdentifier, "SweptSolid", items
+        )
+
+    def curved_representation(self, context, profile, depth, rises, planes):
+        """A ridge that is higher towards the ends. 'rises' says which of the start and
+        end go up, and 'planes' cut each of them, or None for a square end"""
+
+        def cut(plane, distance):
+            """How far along the extrusion a point on the profile is"""
+            if plane is None:
+                return lambda point: distance
+            origin, normal = plane[0:3, 3], plane[0:3, 2]
+            return lambda point: float(
+                (normal @ origin - normal[0:2] @ np.array(point)) / normal[2]
+            )
+
+        # an extrusion starts at the end of the path
+        ends = [cut(planes[1], 0.0), cut(planes[0], depth)]
+        bottom, top = [end([0.0, 0.0]) for end in ends]
+        curve = self.curve
+        if planes[0] is not None or planes[1] is not None:
+            # stop before the mitre
+            curve = min(curve, (top - bottom) * 0.8)
+        sections = ridge_sections(bottom, top, rises[::-1], self.rise, curve)
+        solid = create_tessellation_from_mesh(
+            self.file, *ridge_solid(get_profile_points(profile), ends, sections)
+        )
+        return self.file.createIfcShapeRepresentation(
+            context, context.ContextIdentifier, "Tessellation", [solid]
+        )
+
+    def is_free_end(self, index):
+        """Is this end of a ridge over a gable or the top of a hip? rather than against
+        the building next door, or where it meets another ridge"""
+        if not self.__dict__.get("cellcomplex"):
+            return False
+        if self.is_over_gable(index):
+            return True
+        node = self.chain.edges()[0 if index == 0 else -1][0]
+        data = self.chain.graph[node][1]
+        vertex = data["start_vertex"] if index == 0 else data["end_vertex"]
+        faces_ptr, edges_ptr = [], []
+        vertex.Faces(self.cellcomplex, faces_ptr)
+        vertex.Edges(self.cellcomplex, edges_ptr)
+        return (
+            not any(
+                face.IsVertical() and face.IsExternal(self.cellcomplex)
+                for face in faces_ptr
+            )
+            and len([edge for edge in edges_ptr if edge.IsHorizontal()]) == 1
+        )
 
     def is_over_gable(self, index):
         """Is this end of a ridge at the top of an outside wall? one that isn't shared

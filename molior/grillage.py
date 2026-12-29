@@ -208,6 +208,7 @@ class Grillage(HullClass):
 
             # roof timbers carry on past the wall to the eaves
             outline = self.oversail(face[1]["face"], nodes_2d, matrix)
+            lift = self.get_lift(vertices, matrix)
             points = inset_path(outline, inset=self.inset)
             if len(points) < 3:
                 continue
@@ -308,6 +309,10 @@ class Grillage(HullClass):
                     start, end = end, start
                     direction = [-direction[0], -direction[1], -direction[2]]
 
+                bends = None
+                if lift is not None:
+                    bends = lift.bends(start, end)
+
                 # edges are drawn with traces
 
                 for condition in self.traces:
@@ -328,6 +333,7 @@ class Grillage(HullClass):
                                     ),
                                 ],
                                 "ref_direction": ref_direction,
+                                "bends": bends,
                                 "file": self.file,
                                 "name": name,
                                 "elevation": self.elevation,

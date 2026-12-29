@@ -19,6 +19,7 @@ from .ifc import (
     add_gravity_load,
     create_extruded_area_solid,
     create_face_surface,
+    create_tessellation_from_mesh,
     assign_storey_byindex,
     get_type_object,
     get_thickness,
@@ -341,6 +342,7 @@ class Shell(HullClass):
             inner = thickness + self.offset
 
             nodes_2d, matrix, normal_x = map_to_2d(vertices, normal)
+            lift = self.get_lift(vertices, matrix)
             nodes_2d = self.oversail(face[1]["face"], nodes_2d, matrix)
 
             # create a representation
@@ -380,13 +382,24 @@ class Shell(HullClass):
                 face[1]["face"], vertices, points, product_type, structural_surface
             )
 
-            # TODO use geometry.add_slab_representation
-            solid = create_extruded_area_solid(
-                self.file,
-                points,
-                extrude_height,
-                direction=extrude_direction,
-            )
+            slab = None
+            if lift is not None:
+                slab = lift.slab(
+                    points, [extrude_height * value for value in extrude_direction]
+                )
+            if slab is not None:
+                # the eaves are curved
+                representation_type = "Tessellation"
+                solid = create_tessellation_from_mesh(self.file, *slab)
+            else:
+                # TODO use geometry.add_slab_representation
+                representation_type = "SweptSolid"
+                solid = create_extruded_area_solid(
+                    self.file,
+                    points,
+                    extrude_height,
+                    direction=extrude_direction,
+                )
             # the layers of a roof start inside, others start with what is seen
             assign_layer_style(
                 self.file, solid, product_type, -1 if element.is_a("IfcRoof") else 0
@@ -394,7 +407,7 @@ class Shell(HullClass):
             shape = self.file.createIfcShapeRepresentation(
                 body_context,
                 body_context.ContextIdentifier,
-                "SweptSolid",
+                representation_type,
                 [solid],
             )
             api.geometry.assign_representation(

@@ -1167,6 +1167,36 @@ def create_face_surface(
     return self.createIfcFaceSurface(bounds, surface, True)
 
 
+def get_profile_points(profile: ifcopenshell.entity_instance) -> List[List[float]]:
+    """Corners of a Profile that has straight sides.
+
+    Args:
+        profile: An IfcArbitraryClosedProfileDef.
+
+    Returns:
+        A list of 2D points, the first isn't repeated at the end.
+    """
+    curve = getattr(profile, "OuterCurve", None)
+    points = []
+    if curve is not None and curve.is_a("IfcPolyline"):
+        points = [point.Coordinates for point in curve.Points]
+    elif curve is not None and curve.is_a("IfcIndexedPolyCurve"):
+        points = curve.Points.CoordList
+        segments = curve.Segments or []
+        if any(segment.is_a("IfcArcIndex") for segment in segments):
+            points = []
+        elif segments:
+            points = [points[index - 1] for segment in segments for index in segment[0]]
+    result = []
+    for point in points:
+        point = [float(value) for value in point[0:2]]
+        if point not in result:
+            result.append(point)
+    if len(result) < 3:
+        raise ValueError(f"Profile '{profile.ProfileName}' doesn't have straight sides")
+    return result
+
+
 def create_tessellation_from_mesh(
     self: ifcopenshell.file, vertices: List[List[float]], faces: List[List[int]]
 ) -> ifcopenshell.entity_instance:

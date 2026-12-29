@@ -22,6 +22,8 @@ Drawing a building:
 - Draw a roof to the line of the walls, the eaves are added: 1.0m, and 0.9m at a gable.
   They come down as they go out, so a pitch of 25° to 35° is best. With a steeper one the
   eaves hide the windows.
+- Eaves go up towards the corners, by about 0.35m, and the ridge by 0.2m at a gable. Only
+  the part outside the walls is curved, the roof inside is as drawn.
 - For a hip-and-gable roof, *paljak*, draw hips with a small vertical gable above each, as
   the `hanok` in `authoring/examples.py`.
 - The ground is 0.6m below the floor, except in a yard that is part of the model. This is
@@ -62,7 +64,7 @@ Codes are those of the form language, see Sources.
 | W4 infill under the sill | `gomagi` |
 | R1, R2, R3 roof forms | whatever is drawn |
 | R4 tile roof | `pitched-roof`, `cover tiles`, `ridge tiles` |
-| R6 single eaves | `rafters` |
+| R6 single eaves | `rafters`, `rise` curves them |
 | R9 gables | brick, or lime in `jeonju-lime`, with a post in the middle |
 | O1 *ttisal* lattice, O7 paper | `jeonju_ttisal_*`, `jeonju_inside_*` |
 | O3 octagonal light panel | `jeonju_bulbalgi_*`, doors to living rooms |
@@ -80,7 +82,6 @@ Not expressed yet:
 
 | Element | Why |
 |---|---|
-| curved eaves and ridges | roofs are flat Faces |
 | hip and verge tiles, verge boards | there are only traces for level edges |
 | F2 beams across a room | nothing is drawn where there is no wall. Purlins are 1.5m apart up the slope, not at the five positions of the frame |
 | F3 three-purlin frame, F7, F9, R7 | not needed for an ordinary house |
@@ -100,7 +101,7 @@ A second storey, and a flat roof such as that of a gallery, can be drawn but are
 keeping: the form language only has two storeys in hybrid houses, and no flat roofs.
 
 Stairs aren't in the form language. These are a guess, as are the sizes of windows, doors,
-joists, purlins and stones.
+joists, purlins and stones, and how much the eaves and ridge curve.
 
 Posts and beams run through the infill rather than being cut out of it, so the volume of a
 wall includes them.

@@ -1,6 +1,7 @@
 ---
 # R4 the roof, the eaves are 'overhang' from the line of the wall and 'verge' is the same
-# over a gable. CR-2 asks for at least 0.9m
+# over a gable. CR-2 asks for at least 0.9m. They go up towards the corners, 'rise' and
+# 'curve' have to be the same for everything that follows them
 
 pitched-roof:
   class: Shell
@@ -10,6 +11,8 @@ pitched-roof:
   offset: -0.21
   overhang: 1.0
   verge: 0.9
+  rise: 0.2
+  curve: 3.0
 rafters:
   class: Grillage
   condition: roof
@@ -19,6 +22,8 @@ rafters:
   traces: [rafter]
   overhang: 0.95
   verge: 0.85
+  rise: 0.2
+  curve: 3.0
 # the rafters carry the roof to these
 purlins:
   class: Grillage
@@ -40,6 +45,8 @@ cover tiles:
   traces: [cover tile]
   overhang: 1.02
   verge: 0.9
+  rise: 0.2
+  curve: 3.0
 flat-roof:
   class: Shell
   ifc: IfcRoof

@@ -198,6 +198,8 @@ ridge tiles:
   typename: jeonju ridge tiles
   condition: ridge
   verge: 0.95
+  rise: 0.2
+  curve: 3.5
 
 # G2 the raised base, and W4 infill between this and the sill
 

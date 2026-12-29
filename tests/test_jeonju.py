@@ -189,6 +189,56 @@ def test_eaves_are_deep_enough():
     ]
 
 
+def heights(element, where):
+    """Lowest and highest points of an element in part of the plan"""
+    settings = ifcopenshell.geom.settings()
+    settings.set("use-world-coords", True)
+    shape = ifcopenshell.geom.create_shape(settings, element)
+    vertices = ifcopenshell.util.shape.get_vertices(shape.geometry).tolist()
+    result = [z for x, y, z in vertices if where(x, y)]
+    return min(result), max(result)
+
+
+def test_eaves_go_up_at_the_corners():
+    model = build("hanok")
+    roofs = named(model, "IfcRoof", "pitched-roof")
+    ends = []
+    for roof in roofs:
+        low, high = bounds([roof])
+        # the corner at the front on the left, where two sides of the roof meet
+        if low[0] < -0.9 and low[1] < -0.9:
+            ends.append(heights(roof, lambda x, y: x < -0.95 and y < -0.95))
+    assert len(ends) == 2
+    assert ends[0] == pytest.approx(ends[1], abs=0.001)
+    (front,) = [roof for roof in roofs if bounds([roof])[1][1] < 3.5]
+    # the lowest part of the eaves is in the middle
+    middle = heights(front, lambda x, y: 4.0 < x < 7.0 and y < -0.95)
+    assert ends[0][0] - middle[0] > 0.3
+    # rafters stay under the tiles
+    rafters = [
+        rafter
+        for rafter in named(model, "IfcMember", "rafter")
+        if bounds([rafter])[0][1] < -0.9
+    ]
+    tips = [heights(rafter, lambda x, y: y < -0.9)[0] for rafter in rafters]
+    assert max(tips) - min(tips) > 0.2
+
+
+def test_ridge_goes_up_at_gables():
+    (tiles,) = named(build("hanok"), "IfcCovering", "ridge tiles")
+    middle = heights(tiles, lambda x, y: 4.0 < x < 7.0)
+    end = heights(tiles, lambda x, y: x < 1.0)
+    assert end[1] - middle[1] == pytest.approx(0.2, abs=0.01)
+    assert end[0] == pytest.approx(middle[0], abs=0.001)
+    # but not at a party wall
+    for tiles in named(build("courtyard"), "IfcCovering", "ridge tiles"):
+        assert (
+            tiles.Representation.Representations[0]
+            .Items[0]
+            .is_a("IfcExtrudedAreaSolid")
+        )
+
+
 def test_roof_stops_at_a_party_wall():
     model = build("courtyard")
     roof = named(model, "IfcRoof", "pitched-roof")

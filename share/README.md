@@ -136,6 +136,9 @@ In an `Extrusion`:
 
 - `level_only: true` leaves it out of a wall with a sloping top.
 - `verge` is how far a ridge carries on over a gable.
+- `rise` is how much higher a ridge is at a gable or the top of a hip, and `curve` is how
+  far from there it starts to go up. The bottom stays level. The Profile has to have
+  straight sides.
 
 `built_over: true` in a `Repeat` or `Extrusion` is for the `open` condition, it is only
 drawn where there is a wall above.
@@ -144,6 +147,11 @@ In a `Shell` or `Grillage`:
 
 - `overhang` is how far a roof goes past the walls below, measured on plan. `verge` is the
   same over a gable. There is none at a party wall.
+- `rise` makes the eaves go up towards the corners of the roof. It is the height at the
+  corner of the walls for each metre of `overhang`, and `curve` is how far along from the
+  corner it starts. It is less than the slope of the roof, or water won't run off. Tiles
+  and rafters have to have the same values. A roof doesn't move inside the walls, or go up
+  at a valley or party wall.
 - `where` is a list of the floors to draw: `ground`, `upper` for one with something below
   it, or `yard`.
 - `angle: short` in a `Grillage` is across the narrowest way, as for floor joists.
