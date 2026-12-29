@@ -69,6 +69,8 @@ In `traces.yml`:
 - Between a gallery and a yard there are columns or arches, as in any other open side.
   Two galleries, or two yards, are open to each other. So are a yard and a carriageway
   that has a gate to the street.
+- Rooms have doors to the upper storey of a gallery, but only windows to the air above a
+  yard.
 
 ## New styles
 

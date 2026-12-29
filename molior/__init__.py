@@ -157,6 +157,9 @@ class Molior:
         """Cells in the CellComplex can have a 'usage' Dictionary attribute."""
         # Give every Cell and Face an index number
         cellcomplex.IndexTopology()
+        # Find yards first, only a yard has no floor upstairs
+        style = Style({"share_dir": share_dir})
+        cellcomplex.TagYards(style.is_enclosing, style.is_front)
         # Generate a circulation Graph
         circulation = cellcomplex.Adjacency()
         circulation.Circulation(cellcomplex)
@@ -166,8 +169,6 @@ class Molior:
         # Traces are 2D paths that define walls, extrusions and rooms
         # Hulls are 3D shells that define pitched roofs and soffits
         # Collect unique elevations and assign storey numbers
-        style = Style({"share_dir": share_dir})
-        cellcomplex.TagYards(style.is_enclosing, style.is_front)
         traces, normals, elevations = cellcomplex.GetTraces()
         hulls = cellcomplex.GetHulls()
 

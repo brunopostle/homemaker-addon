@@ -85,10 +85,16 @@ def test_upstairs_door_needs_a_floor():
     model = build(ground + terrace)
     assert "living outside door" in families(model, "living", "outside", 3.0)
 
+    # with columns in the open sides this is a two storey gallery
     ground[1]["usage"] = "outside"
     model = build(ground + terrace)
-    assert families(model, "living", "outside", 3.0) == {"living outside window"}
+    assert "living outside door" in families(model, "living", "outside", 3.0)
     assert "living outside door" in families(model, "living", "outside")
+
+    ground[1]["usage"] = "sahn"
+    model = build(ground + terrace)
+    assert families(model, "living", "outside", 3.0) == {"living outside window"}
+    assert "living sahn door" in families(model, "living", "sahn")
 
 
 def test_air_above_a_courtyard_is_not_an_unreachable_room():

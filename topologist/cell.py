@@ -97,11 +97,9 @@ def IsAir(self, topology):
 
 
 def IsSupported(self, topology):
-    """Is there something to stand on? False if any part of this Cell is above an
-    outside Cell, as the upper part of a courtyard is just air"""
-    cells_ptr = []
-    self.CellsBelow(topology, cells_ptr)
-    return not any(cell.IsOutside() for cell in cells_ptr)
+    """Is there something to stand on? True for the upper storey of a gallery, but
+    not for the upper part of a yard. Needs the tags from TagYards()"""
+    return not self.IsAir(topology)
 
 
 def PlanArea(self):

@@ -77,8 +77,52 @@ def Circulation(self, cellcomplex):
             self.GetEntity(cellcomplex, vertex), cellcomplex
         ):
             vertices_ptr.append(vertex)
+    vertices_ptr = self.KeepBalconyDoors(vertices_ptr, doors, public)
     self.RemoveVertices(vertices_ptr)
     self.PruneDoors(cellcomplex, doors, public)
+
+
+def KeepBalconyDoors(self, vertices_ptr, doors, public):
+    """A bedroom isn't a way to the outside, unless this is a balcony or terrace that
+    can't be reached from anywhere else. Then it has one door in the Graph, so nobody
+    gets from one bedroom to another this way. Returns 'vertices_ptr' without these"""
+    lookup = self.Lookup()
+    for vertex in vertices_ptr:
+        key = (vertex.Get("class"), vertex.Get("index"))
+        for neighbour in lookup.pop(key, {}):
+            lookup[neighbour].pop(key, None)
+    outside = set()
+    has_landing = set()
+    balconies = []
+    for vertex, cells, usages in doors:
+        for cell, usage, other_cell, other in zip(
+            cells, usages, reversed(cells), reversed(usages)
+        ):
+            if cell.IsOutside():
+                outside.add(("Cell", cell.Get("index")))
+            if usage == "bedroom" and other in public:
+                has_landing.add(cell.Get("index"))
+            if usage == "bedroom" and other_cell.IsOutside():
+                balconies.append([vertex, cell.Get("index"), other_cell.Get("index")])
+    # preferably a bedroom that has a door to circulation
+    balconies.sort(
+        key=lambda item: (item[1] not in has_landing, int(item[0].Get("index")))
+    )
+    keep = set()
+    for vertex, bedroom, balcony in balconies:
+        if not all(key in lookup for key in (("Cell", bedroom), ("Cell", balcony))):
+            continue
+        reached = {
+            key for key in _distances(lookup, ("Cell", balcony)) if key[0] == "Cell"
+        }
+        if not reached <= outside:
+            continue
+        key = ("Face", vertex.Get("index"))
+        lookup[key] = {("Cell", bedroom): 0.0, ("Cell", balcony): 0.0}
+        lookup[("Cell", bedroom)][key] = 0.0
+        lookup[("Cell", balcony)][key] = 0.0
+        keep.add(key)
+    return [v for v in vertices_ptr if (v.Get("class"), v.Get("index")) not in keep]
 
 
 def PruneDoors(self, cellcomplex, doors, public):
@@ -335,6 +379,7 @@ def Dot(self, cellcomplex):
 
 
 setattr(topologic_core.Graph, "Circulation", Circulation)
+setattr(topologic_core.Graph, "KeepBalconyDoors", KeepBalconyDoors)
 setattr(topologic_core.Graph, "PruneDoors", PruneDoors)
 setattr(topologic_core.Graph, "Lookup", Lookup)
 setattr(topologic_core.Graph, "IsConnected", IsConnected)

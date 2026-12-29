@@ -185,3 +185,64 @@ def test_carriageway_is_clear():
         for low, high in boxes(model, "IfcColumn")
         if 5.5 < low[1] < 6.5 and 0.5 < low[0] < 3.5
     ]
+
+
+def outside_doors(model, z):
+    """Middle of each door in an outside wall, on the storey at this elevation"""
+    return [
+        (low + high) / 2
+        for low, high in boxes(model, "IfcDoor")
+        if z < (low[2] + high[2]) / 2 < z + 3.0
+    ]
+
+
+def two_storeys(usage, **sides):
+    rooms = []
+    for z in (0.0, 3.0):
+        rooms += [
+            room(0, 5, "living", z, y1=3.0),
+            room(0, 5, "stair", z, y0=3.0),
+            room(5, 8, usage, z, **sides),
+        ]
+    return build(rooms)
+
+
+def test_rooms_have_doors_to_an_upstairs_gallery():
+    model = two_storeys("outside")
+    doors = [door for door in outside_doors(model, 3.0) if abs(door[0] - 5) < 0.5]
+    # one from the living room, and one from the stair
+    assert sorted(door[1] > 3.0 for door in doors) == [False, True]
+    assert model.warnings == []
+
+
+@pytest.mark.parametrize("usage", ["sahn", "outside"])
+def test_no_doors_to_the_air_above_a_yard(usage):
+    model = two_storeys(usage, **BLANK)
+    assert [door for door in outside_doors(model, 0.0) if abs(door[0] - 5) < 0.5]
+    assert not [door for door in outside_doors(model, 3.0) if abs(door[0] - 5) < 0.5]
+    assert model.warnings == []
+
+
+def test_balcony_only_reached_from_bedrooms():
+    """This door is in the circulation Graph, or everything else is disconnected"""
+    rooms = [room(0, 3, "stair"), room(3, 8, "living")]
+    rooms += [
+        room(0, 3, "stair", 3.0),
+        room(3, 8, "bedroom", 3.0, y1=3.0),
+        room(3, 8, "bedroom", 3.0, y0=3.0),
+        room(8, 11, "outside", 0.0),
+        room(8, 11, "outside", 3.0),
+    ]
+    model = build(rooms)
+    assert model.warnings == []
+    assert model.shortest_path_table
+    # both have a door but only one is a way through
+    doors = [door for door in outside_doors(model, 3.0) if abs(door[0] - 8) < 0.5]
+    assert len(doors) == 2
+    balcony_faces = [
+        face
+        for face in model.circulation.Faces(model.cellcomplex)
+        if sorted(cell.Usage() for cell in face.Cells_Cached(model.cellcomplex))
+        == ["bedroom", "outside"]
+    ]
+    assert len(balcony_faces) == 1
