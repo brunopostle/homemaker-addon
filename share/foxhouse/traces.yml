@@ -106,3 +106,8 @@ quoins:
   typename: foxhouse_quoin
   condition: corner
   offset: -0.36
+stair:
+  class: Stair
+  condition: stair
+  nosing: 0.025
+  spacing: 0.14

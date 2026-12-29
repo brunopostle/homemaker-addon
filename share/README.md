@@ -77,6 +77,27 @@ These are only drawn if a style has a rule for them, the default style doesn't.
   `projection`. Only where the style of the wall around the corner has a rule too, so
   disable it with `condition: noop` in the style of a party wall.
 
+## Stairs
+
+The finish of a stair is three Types. A style can have its own with the same names, or
+name others in the `class: Stair` rule in `traces.yml`:
+
+- `flight_typename`, usually `stair-flight`, an `IfcStairFlightType` with a Layer Set. The
+  first layer is the treads, the last one is the risers and the underside.
+- `landing_typename`, usually `stair-landing`, an `IfcSlabType` with a Layer Set, top first.
+- `railing_typename`, usually `stair-railing`, an `IfcRailingType` with a Profile Set. The
+  first profile is the handrail and the second is a baluster.
+
+The rule can also have:
+
+- `nosing`: how far a tread stands out from the riser below it, 0 if this isn't given.
+- `spacing`: the widest space between the centres of balusters. Without it there is one
+  for each tread.
+- `handrail`: height of the handrail, 0.9m.
+- `rail_width`: about the width of the handrail profile, 0.05m.
+
+A stair has the style of the floor it stands on.
+
 ## Yards, porches and galleries
 
 - A `sahn` Cell is a courtyard, it is always open to the sky.

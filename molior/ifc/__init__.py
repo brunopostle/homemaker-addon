@@ -1354,7 +1354,21 @@ def assign_layer_style(
     layer_set = ifcopenshell.util.element.get_material(type_product)
     if layer_set is None or not layer_set.is_a("IfcMaterialLayerSet"):
         return
-    material = layer_set.MaterialLayers[outermost].Material
+    assign_material_style(self, item, layer_set.MaterialLayers[outermost].Material)
+
+
+def assign_material_style(
+    self: ifcopenshell.file,
+    item: ifcopenshell.entity_instance,
+    material: Optional[ifcopenshell.entity_instance],
+) -> None:
+    """Give a representation item the surface style of a material, if it has one.
+
+    Args:
+        self: The IFC file.
+        item: A solid.
+        material: An IfcMaterial, nothing is done if this is None.
+    """
     if material is None:
         return
     for definition in material.HasRepresentation:

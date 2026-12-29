@@ -23,3 +23,8 @@ covered beam:
   condition: covered
   offset: 0.0
   extension: 0.0
+stair:
+  class: Stair
+  condition: stair
+  nosing: 0.025
+  spacing: 0.12

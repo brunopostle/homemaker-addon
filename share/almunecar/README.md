@@ -42,7 +42,8 @@ Codes are those of the form language, see Sources.
 | T1 patio | an `outside` Cell |
 
 A shop isn't in the form language. It has glazed doors in an arch, as street walls
-aren't to be fully glazed.
+aren't to be fully glazed. Nor are stairs, these are a guess: brick treads on limewashed
+masonry, with iron balusters and a timber handrail.
 
 Not expressed yet:
 
@@ -54,7 +55,6 @@ Not expressed yet:
 | W10 painted architecture | belongs to another colour register |
 | F2 timber beam floors | floors are the concrete slabs of the default style |
 | CL1 scuppers | nothing places them along a parapet |
-| Stair finishes | stairs have no Type, they are the same in every style |
 
 The other elements are churches, towers, waterworks and sugar mills rather than houses.
 

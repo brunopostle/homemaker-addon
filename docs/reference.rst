@@ -88,7 +88,9 @@ recursive build-up of complex construction systems.
 Stair
 ~~~~~
 
-A stair filling a single storey extruded space (TBC)
+A stair around the walls of a room with 'stair' usage, up to another stair room
+above it. The finish of the flight, landing and railing are Types in the library
+of the style.
 
 Hulls
 -----

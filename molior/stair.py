@@ -19,6 +19,9 @@ for the stair, and the walls oblige as best they can.
 
 The cell can be any convex polygon, the cells in a stack are expected to
 share more-or-less the same plan.
+
+The finish comes from three Types in the library of the style: a flight, a
+landing and a railing, see share/README.md.
 """
 
 import math
@@ -26,8 +29,9 @@ import math
 import numpy as np
 import ifcopenshell.api.aggregate
 import ifcopenshell.api.geometry
+import ifcopenshell.api.material
 import ifcopenshell.api.root
-import ifcopenshell.api.style
+import ifcopenshell.api.type
 import ifcopenshell.util.element
 from ifcopenshell.util.shape_builder import ShapeBuilder
 from shapely.geometry import MultiPolygon, Polygon
@@ -39,10 +43,12 @@ from .geometry import matrix_align
 from .ifc import (
     add_pset,
     add_cell_topology_epsets,
+    assign_material_style,
     assign_storey_byindex,
     get_context_by_name,
     get_parent_building,
     get_placement,
+    get_type_object,
 )
 
 api = ifcopenshell.api
@@ -850,8 +856,19 @@ class Stair(TraceClass):
         # 'going' is derived from the riser unless set
         self.going = None
         self.inner = 0.08
-        self.thickness = 0.2
+        # height of the handrail above the edge of a tread or landing
         self.handrail = 0.9
+        # about the width of the handrail profile, for setting it in from the
+        # edge and for closing the corners
+        self.rail_width = 0.05
+        # widest space between balusters, otherwise there is one for each tread
+        self.spacing = None
+        # how far a tread stands out from the riser below it
+        self.nosing = 0.0
+        # Types, these are in the library of the style
+        self.flight_typename = "stair-flight"
+        self.landing_typename = "stair-landing"
+        self.railing_typename = "stair-railing"
         # how far a landing extends either side of the centre of a door
         self.door_margin = 0.15
         # a stair that doesn't fit is squeezed, but not into less than this
@@ -996,7 +1013,9 @@ class Stair(TraceClass):
         riser = self.height / risers
         builder = ShapeBuilder(self.file)
         body_context = get_context_by_name(self.file, context_identifier="Body")
-        style = self.surface_style()
+        flight_type = self.get_type("IfcStairFlightType", self.flight_typename)
+        landing_type = self.get_type("IfcSlabType", self.landing_typename)
+        railing_type = self.get_type("IfcRailingType", self.railing_typename)
         matrix = matrix_align([0.0, 0.0, self.elevation], [1.0, 0.0, 0.0])
 
         def outside(points):
@@ -1005,7 +1024,7 @@ class Stair(TraceClass):
                 return [mirror(point) for point in points]
             return [[float(point[0]), float(point[1])] for point in points]
 
-        def extrude(polygon, bottom, top):
+        def extrude(polygon, bottom, top, material):
             exterior = builder.polyline(
                 outside(polygon.exterior.coords[:-1]), closed=True
             )
@@ -1013,23 +1032,27 @@ class Stair(TraceClass):
                 builder.polyline(outside(interior.coords[:-1]), closed=True)
                 for interior in polygon.interiors
             ]
-            return builder.extrude(
+            item = builder.extrude(
                 builder.profile(exterior, inner_curves=interiors),
                 magnitude=top - bottom,
                 position=(0.0, 0.0, bottom),
             )
+            assign_material_style(self.file, item, material)
+            return item
 
-        def create(ifc_class, name, items, predefined_type=None):
+        def create(ifc_class, name, items, type_product):
             element = api.root.create_entity(
                 self.file,
                 ifc_class=ifc_class,
                 name=name,
-                predefined_type=predefined_type,
             )
+            api.type.assign_type(
+                self.file, related_objects=[element], relating_type=type_product
+            )
+            # the material comes from the Type. The usage that this adds is for
+            # one flat slab or straight beam, which a part of a stair isn't
+            api.material.unassign_material(self.file, products=[element])
             representation = builder.get_representation(body_context, items)
-            api.style.assign_representation_styles(
-                self.file, shape_representation=representation, styles=[style]
-            )
             api.geometry.assign_representation(
                 self.file, product=element, representation=representation
             )
@@ -1049,16 +1072,30 @@ class Stair(TraceClass):
         self.add_psets(stair)
         parts = []
 
-        # flight, each tread overlaps the tread below
+        # flight, each step overlaps the step below. The first layer is the tread,
+        # and stands out from the riser if there is a nosing
+        layers = self.get_layers(flight_type)
+        waist = riser + sum(thickness for _, thickness in layers)
+        cell_polygon = Polygon(ring.corner)
         treads = plan_treads(plan)
         solids = []
         for polygon, level, _ in treads:
             top = self.height - level * riser
-            bottom = max(top - riser * 2, 0.0)
-            if top - bottom < TOLERANCE:
-                continue
-            solids.append(extrude(orient(Polygon(polygon)), bottom, top))
-        flight = create("IfcStairFlight", self.name + "-flight", solids)
+            bottom = max(top - waist, 0.0)
+            step = orient(Polygon(polygon))
+            for index, (material, thickness) in enumerate(layers):
+                # the last layer goes down to the underside
+                is_last = index == len(layers) - 1
+                base = bottom if is_last else max(top - thickness, bottom)
+                if top - base < TOLERANCE:
+                    break
+                outline = step
+                if index == 0 and self.nosing > 0.0:
+                    nosed = step.buffer(self.nosing, join_style=2)
+                    outline = orient(nosed.intersection(cell_polygon))
+                solids.append(extrude(outline, base, top, material))
+                top = base
+        flight = create("IfcStairFlight", self.name + "-flight", solids, flight_type)
         parts.append(flight)
         goings = [
             (item["hi"] - item["lo"]) / item["steps"]
@@ -1072,6 +1109,8 @@ class Stair(TraceClass):
         }
         if goings:
             properties["TreadLength"] = min(goings)
+        if self.nosing > 0.0:
+            properties["NosingLength"] = self.nosing
         add_pset(self.file, flight, "Pset_StairFlightCommon", properties)
         add_pset(self.file, stair, "Pset_StairCommon", properties)
 
@@ -1087,18 +1126,27 @@ class Stair(TraceClass):
         )
         if isinstance(landing, Polygon):
             landing = MultiPolygon([landing])
-        solids = [
-            extrude(orient(polygon), self.height - self.thickness, self.height)
-            for polygon in getattr(landing, "geoms", [])
-            if polygon.area > TOLERANCE
-        ]
+        solids = []
+        for polygon in getattr(landing, "geoms", []):
+            if polygon.area < TOLERANCE:
+                continue
+            top = self.height
+            for material, thickness in self.get_layers(landing_type):
+                solids.append(extrude(orient(polygon), top - thickness, top, material))
+                top -= thickness
         if solids:
-            parts.append(create("IfcSlab", self.name + "-landing", solids, "LANDING"))
+            parts.append(
+                create(
+                    "IfcSlab",
+                    self.name + "-landing",
+                    solids,
+                    landing_type,
+                )
+            )
 
-        # handrail and posts on the inside edge, set-in a little from the edge
-        radius = 0.025
+        # handrail and balusters on the inside edge, set-in a little from the edge
         try:
-            edge = Ring(ring.corner, ring.width - radius * 2)
+            edge = Ring(ring.corner, ring.width - self.rail_width)
         except ValueError:
             edge = ring
         paths = []
@@ -1120,69 +1168,139 @@ class Stair(TraceClass):
 
         solids = []
         for path in paths:
-            points = []
-            for point in path:
-                point = [*outside([point])[0], float(point[2])]
-                if points and np.linalg.norm(np.subtract(point, points[-1])) < 0.001:
-                    continue
-                # a post, unless there is already one here
-                if (
-                    not points
-                    or np.linalg.norm(np.subtract(point[0:2], points[-1][0:2])) > 0.001
-                ):
-                    solids.append(
-                        builder.extrude(
-                            builder.circle(center=point[0:2], radius=radius / 2),
-                            magnitude=self.handrail,
-                            position=(0.0, 0.0, point[2]),
-                        )
-                    )
-                points.append(point)
-            for index in range(len(points) - 1):
-                start = np.array(points[index])
-                vector = np.array(points[index + 1]) - start
-                length = float(np.linalg.norm(vector))
-                vector = vector / length
-                # any direction perpendicular to the rail will do
-                x_axis = np.cross(vector, [0.0, 0.0, 1.0])
-                if np.linalg.norm(x_axis) < TOLERANCE:
-                    x_axis = np.array([1.0, 0.0, 0.0])
-                x_axis = x_axis / np.linalg.norm(x_axis)
-                solids.append(
-                    builder.extrude(
-                        builder.circle(radius=radius),
-                        magnitude=length,
-                        position=tuple(start + [0.0, 0.0, self.handrail]),
-                        position_z_axis=tuple(vector),
-                        position_x_axis=tuple(x_axis),
-                    )
+            solids.extend(
+                self.railing(
+                    builder,
+                    [[*outside([point])[0], float(point[2])] for point in path],
+                    *self.get_profiles(railing_type),
                 )
+            )
         if solids:
             parts.append(
-                create("IfcRailing", self.name + "-handrail", solids, "HANDRAIL")
+                create(
+                    "IfcRailing",
+                    self.name + "-handrail",
+                    solids,
+                    railing_type,
+                )
             )
 
         api.aggregate.assign_object(self.file, products=parts, relating_object=stair)
         return stair
 
-    def surface_style(self):
-        """A colour for stairs"""
-        for style in self.file.by_type("IfcSurfaceStyle"):
-            if style.Name == "Stair":
-                return style
-        style = api.style.add_style(self.file, name="Stair")
-        api.style.add_surface_style(
+    def railing(self, builder, path, rail, baluster):
+        """Solids for a handrail above a path, and the balusters that hold it up.
+        'rail' and 'baluster' are pairs of IfcMaterial and IfcProfileDef"""
+        points = []
+        for point in path:
+            if not points or np.linalg.norm(point - points[-1]) > 0.001:
+                points.append(np.array(point))
+        segments = []
+        for start, end in zip(points, points[1:]):
+            length = float(np.linalg.norm(end - start))
+            segments.append([start, (end - start) / length, length])
+
+        # balusters stand on the path, those in the middle of a tread on the
+        # lower end of the segment
+        feet = [[point, None] for point in points[:1]]
+        for start, vector, length in segments:
+            end = start + vector * length
+            plan_length = float(np.linalg.norm((end - start)[0:2]))
+            if plan_length < 0.001:
+                # going straight up or down, there is already one here
+                continue
+            along = np.array([*(end - start)[0:2], 0.0]) / plan_length
+            if feet[-1][1] is None:
+                feet[-1][1] = along
+            number = 1
+            if self.spacing:
+                number = max(1, math.ceil(plan_length / self.spacing - TOLERANCE))
+            for index in range(1, number + 1):
+                foot = start + (end - start) * index / number
+                feet.append([foot, along, min(start[2], end[2])])
+
+        solids = []
+        for foot in feet:
+            point, along = foot[0], foot[1]
+            if along is None:
+                along = np.array([1.0, 0.0, 0.0])
+            bottom = foot[2] if len(foot) > 2 else point[2]
+            item = builder.extrude(
+                baluster[1],
+                magnitude=float(point[2] + self.handrail - bottom),
+                position=(float(point[0]), float(point[1]), float(bottom)),
+                position_x_axis=tuple(along),
+            )
+            assign_material_style(self.file, item, baluster[0])
+            solids.append(item)
+
+        # a straight handrail is in one piece
+        rails = []
+        for start, vector, length in segments:
+            if rails and np.dot(rails[-1][1], vector) > 1.0 - TOLERANCE:
+                rails[-1][2] += length
+            else:
+                rails.append([start, vector, length])
+        # each piece is long enough to close the outside of the corners
+        extra = [0.0]
+        for before, after in zip(rails, rails[1:]):
+            turn = math.acos(max(-1.0, min(1.0, float(np.dot(before[1], after[1])))))
+            extra.append(self.rail_width / 2 * math.tan(min(turn, math.pi / 2) / 2))
+        extra.append(0.0)
+        x_axis = np.array([1.0, 0.0, 0.0])
+        for index, (start, vector, length) in enumerate(rails):
+            # level and to the left, so the top of the profile is up. A vertical
+            # piece is turned the same way as the piece before it
+            level = np.cross([0.0, 0.0, 1.0], vector)
+            if np.linalg.norm(level) > 0.001:
+                x_axis = level / np.linalg.norm(level)
+            item = builder.extrude(
+                rail[1],
+                magnitude=float(length + extra[index] + extra[index + 1]),
+                position=tuple(
+                    start + [0.0, 0.0, self.handrail] - vector * extra[index]
+                ),
+                position_z_axis=tuple(vector),
+                position_x_axis=tuple(x_axis),
+            )
+            assign_material_style(self.file, item, rail[0])
+            solids.append(item)
+        return solids
+
+    def get_type(self, ifc_class, name):
+        """A Type from the library of the style"""
+        return get_type_object(
             self.file,
-            style=style,
-            ifc_class="IfcSurfaceStyleShading",
-            attributes={
-                "SurfaceColour": {
-                    "Name": None,
-                    "Red": 0.7,
-                    "Green": 0.6,
-                    "Blue": 0.45,
-                },
-                "Transparency": 0.0,
-            },
+            self.style_object,
+            ifc_type=ifc_class,
+            stylename=self.style,
+            name=name,
         )
-        return style
+
+    def get_layers(self, type_product):
+        """The material and thickness of each layer of a Type, top first"""
+        layer_set = ifcopenshell.util.element.get_material(type_product)
+        if layer_set is None or not layer_set.is_a("IfcMaterialLayerSet"):
+            raise ValueError(
+                f"style '{self.style}' has no {type_product.is_a()}"
+                f" '{type_product.Name}' with a Layer Set"
+            )
+        return [
+            (layer.Material, layer.LayerThickness) for layer in layer_set.MaterialLayers
+        ]
+
+    def get_profiles(self, type_product):
+        """The material and profile of the handrail, and those of the balusters"""
+        profile_set = ifcopenshell.util.element.get_material(type_product)
+        if (
+            profile_set is None
+            or not profile_set.is_a("IfcMaterialProfileSet")
+            or len(profile_set.MaterialProfiles) < 2
+        ):
+            raise ValueError(
+                f"style '{self.style}' has no {type_product.is_a()}"
+                f" '{type_product.Name}' with a Profile Set of a handrail and a baluster"
+            )
+        return [
+            (item.Material, item.Profile) for item in profile_set.MaterialProfiles[:2]
+        ]

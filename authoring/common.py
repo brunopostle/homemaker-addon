@@ -287,6 +287,45 @@ def add_moulding(ifc_class, name, material, points, psets=None):
     return entity
 
 
+def add_railing(name, rail, rail_points, baluster, baluster_points):
+    """The handrail and balusters of a stair. Outlines are around the middle of the
+    handrail, y up, and around the middle of a baluster, x along the handrail"""
+    entity = add_type("IfcRailingType", name, predefined_type="HANDRAIL")
+    profile_set = api.material.add_material_set(
+        model, name=name, set_type="IfcMaterialProfileSet"
+    )
+    for part, material, points in (
+        ("handrail", rail, rail_points),
+        ("baluster", baluster, baluster_points),
+    ):
+        curve = build.polyline([tuple(point) for point in points], closed=True)
+        api.material.add_profile(
+            model,
+            profile_set=profile_set,
+            material=material.entity,
+            profile=build.profile(curve, name=f"{name} {part}"),
+        )
+    api.material.assign_material(
+        model, products=[entity], type="IfcMaterialProfileSet", material=profile_set
+    )
+    return entity
+
+
+def add_stair(prefix, tread, body, rail, rail_points, baluster, baluster_points):
+    """The flight, landing and railing Types of a stair, 'tread' and 'body' are pairs
+    of a material and a thickness"""
+    layers = [tread, body]
+    add_layered("IfcStairFlightType", prefix + "-flight", layers, "WINDER")
+    add_layered("IfcSlabType", prefix + "-landing", layers, "LANDING")
+    add_railing(prefix + "-railing", rail, rail_points, baluster, baluster_points)
+
+
+# a rounded handrail, and one that is a flat bar
+HANDRAIL = [(-0.03, -0.02), (0.03, -0.02), (0.03, 0.005), (0.018, 0.022)]
+HANDRAIL += [(-0.018, 0.022), (-0.03, 0.005)]
+FLAT_RAIL = rectangle(-0.022, -0.006, 0.022, 0.006)
+
+
 def add_layered(ifc_class, name, layers, predefined_type=None, psets=None):
     """A Type with a Layer Set. Layers of a wall start outside, those of a floor
     start at the top, those of a roof start inside"""

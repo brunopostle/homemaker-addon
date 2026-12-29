@@ -32,4 +32,5 @@ Things to know:
   hulls, `extension` and `inner` of traces and the mouldings all follow the outside
   face, see `share/almunecar/traces.yml`.
 - Extrusions need a Type with a Material Profile Set.
+- `add_stair()` draws the three Types of a stair, see `share/README.md`.
 - An opening is a rectangle unless the Type has a `Profile` representation.

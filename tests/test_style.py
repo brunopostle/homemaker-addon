@@ -50,4 +50,17 @@ def test_style_types_are_in_libraries():
                 )[2]
                 if element is None:
                     missing.append([stylename, name, ifc_type, item["typename"]])
+        for name, item in config["traces"].items():
+            if "class" not in item or item["class"] != "Stair":
+                continue
+            if item.get("condition") == "noop":
+                continue
+            for ifc_type, key, typename in (
+                ("IfcStairFlightType", "flight_typename", "stair-flight"),
+                ("IfcSlabType", "landing_typename", "stair-landing"),
+                ("IfcRailingType", "railing_typename", "stair-railing"),
+            ):
+                typename = item.get(key, typename)
+                if mystyle.get_from_library(stylename, ifc_type, typename)[2] is None:
+                    missing.append([stylename, name, ifc_type, typename])
     assert missing == []

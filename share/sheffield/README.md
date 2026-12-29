@@ -49,7 +49,9 @@ Corners are plain brick, the form language only has large quoins on stone houses
 
 These don't come from the form language, they are needed to finish a building: brick
 eaves with an iron gutter, a parapet and lead for flat roofs (which it rules out for a
-whole building), plaster inside and floorboards.
+whole building), plaster inside and floorboards. Stairs are a guess too: painted softwood
+with stick balusters and an oak handrail in houses, stone with iron railings in
+`sheffield-works`.
 
 Not expressed yet:
 
@@ -59,7 +61,6 @@ Not expressed yet:
 | R6 side wall stacks, and stacks in a yard | stacks are only placed on gables |
 | W6 stone jambs | windows have a stone lintel and cill, but brick sides |
 | Joisted floors | floors are the concrete slabs of the default style |
-| Stair finishes | stairs have no Type, they are the same in every style |
 
 The colours are register CR2, red brick, and ornament follows OP1, Georgian workshop
 restraint, on the street, and OP5, works and melting shop, for workshops. Street brick

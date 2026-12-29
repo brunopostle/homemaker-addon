@@ -4,6 +4,7 @@ import math
 import os
 import sys
 
+import numpy as np
 import pytest
 from shapely.geometry import LineString, Polygon
 
@@ -324,7 +325,9 @@ def test_plan_doors_long_wall():
 # ---------------------------------------------------------------------------
 
 
-def build(stair, other, storeys=3, degrees=0.0, stair_usage="stair"):
+def build(
+    stair, other, storeys=3, degrees=0.0, stair_usage="stair", stylename="default"
+):
     cos, sin = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
 
     def rotate(points):
@@ -339,6 +342,7 @@ def build(stair, other, storeys=3, degrees=0.0, stair_usage="stair"):
                     "elevation": 3.0 * storey,
                     "height": 3.0,
                     "usage": usage,
+                    "stylename": stylename,
                 }
             )
     faces, widgets = rooms_to_faces_and_widgets(rooms)
@@ -401,7 +405,8 @@ def test_stair_parts(ifc):
         assert lowest[1] >= 0.079 and highest[1] <= 4.921
 
         landing = parts["IfcSlab"]
-        assert landing.PredefinedType == "LANDING"
+        # this is stated by the Type
+        assert ifcopenshell.util.element.get_predefined_type(landing) == "LANDING"
         lowest, highest = extents(landing)
         assert highest[2] == pytest.approx(elevation + 3.0, abs=0.001)
 
@@ -515,3 +520,102 @@ def test_circulation_stair_is_a_stair():
     assert len(ifc.by_type("IfcStair")) == 1
     names = [space.Name.split("/")[0] for space in ifc.by_type("IfcSpace")]
     assert names.count("stair-space") == 2
+
+
+def item_colours(element):
+    """Names of the surface styles of the solids of an element"""
+    names = []
+    for item in element.Representation.Representations[0].Items:
+        for styled_item in item.StyledByItem:
+            names.extend(style.Name for style in styled_item.Styles)
+    return names
+
+
+def stair_parts(ifc):
+    return {
+        part.is_a(): part
+        for part in ifcopenshell.util.element.get_decomposition(
+            ifc.by_type("IfcStair")[0]
+        )
+    }
+
+
+def test_stair_parts_have_types(ifc):
+    for ifc_class, name in (
+        ("IfcStairFlight", "stair-flight"),
+        ("IfcSlab", "stair-landing"),
+        ("IfcRailing", "stair-railing"),
+    ):
+        part = stair_parts(ifc)[ifc_class]
+        assert ifcopenshell.util.element.get_type(part).Name == name
+        assert set(item_colours(part)) == {"Stair timber"}
+        # the material is inherited
+        assert not part.HasAssociations
+        assert ifcopenshell.util.element.get_material(part)
+        # one Type for all of the stairs
+        assert len([t for t in ifc.by_type(ifc_class + "Type") if t.Name == name]) == 1
+
+
+@pytest.mark.parametrize(
+    "stylename, tread, body, rail, baluster",
+    [
+        (
+            "sheffield",
+            "Sheffield floorboards",
+            "Sheffield white paint",
+            "Sheffield oak",
+            "Sheffield white paint",
+        ),
+        (
+            "sheffield-works",
+            "Sheffield York stone flags",
+            "Sheffield gritstone",
+            "Sheffield cast iron",
+            "Sheffield cast iron",
+        ),
+    ],
+)
+def test_style_changes_the_finish(stylename, tread, body, rail, baluster):
+    model = build(
+        RECTANGLE,
+        [[3, 0], [8, 0], [8, 5], [3, 5]],
+        storeys=2,
+        stylename=stylename,
+    )
+    parts = stair_parts(model)
+    flight = parts["IfcStairFlight"]
+    # a tread on every step, still inside the walls when they have a nosing
+    assert item_colours(flight) == [tread, body] * 14
+    lowest, highest = extents(flight)
+    assert lowest[0] >= 0.079 and highest[0] <= 2.921
+    assert lowest[1] >= 0.079 and highest[1] <= 4.921
+    assert highest[2] == pytest.approx(3.0 - 0.2, abs=0.001)
+
+    assert item_colours(parts["IfcSlab"]) == [tread, body]
+    lowest, highest = extents(parts["IfcSlab"])
+    assert highest[2] - lowest[2] == pytest.approx(0.2, abs=0.001)
+
+    railing = parts["IfcRailing"]
+    assert set(item_colours(railing)) == {rail, baluster}
+    # closer together than one for each tread
+    profile_set = ifcopenshell.util.element.get_material(
+        ifcopenshell.util.element.get_type(railing)
+    )
+    profile = profile_set.MaterialProfiles[1].Profile
+    balusters = [
+        item
+        for item in railing.Representation.Representations[0].Items
+        if item.SweptArea == profile
+    ]
+    assert len(balusters) > 20
+    for item in balusters:
+        assert item.Depth >= 0.9 - 1e-6
+
+    # the top of the handrail profile is up
+    for item in railing.Representation.Representations[0].Items:
+        if item.SweptArea == profile:
+            continue
+        z_axis = np.array(item.Position.Axis.DirectionRatios)
+        x_axis = np.array(item.Position.RefDirection.DirectionRatios)
+        if abs(z_axis[2]) < 0.999:
+            assert np.cross(z_axis, x_axis)[2] > 0.0

@@ -7,3 +7,10 @@ exterior:
   offset: -0.25
   trim: 0.21
   do_populate_exterior_openings: 1
+stair:
+  class: Stair
+  condition: stair
+  spacing: 0.12
+  flight_typename: works stair-flight
+  landing_typename: works stair-landing
+  railing_typename: works stair-railing

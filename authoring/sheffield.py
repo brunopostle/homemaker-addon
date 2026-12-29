@@ -436,6 +436,27 @@ for name, floor, thickness in (
 ):
     add_layered("IfcCoveringType", name, [(floor, thickness)], "FLOORING")
 
+# stairs, painted softwood with stick balusters in a house, stone and iron in a works
+
+add_stair(
+    "stair",
+    (boards, 0.03),
+    (white, 0.17),
+    oak,
+    HANDRAIL,
+    white,
+    rectangle(-0.011, -0.011, 0.011, 0.011),
+)
+add_stair(
+    "works stair",
+    (flags, 0.05),
+    (gritstone, 0.15),
+    iron,
+    FLAT_RAIL,
+    iron,
+    polygon(0.0, 0.0, 0.009, 8, 0.5),
+)
+
 # mouldings
 
 add_moulding(

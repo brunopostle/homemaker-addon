@@ -277,7 +277,8 @@ sahn-floor:
 
 # a stair is drawn in every stair cell that has a stair cell above it. The
 # widest stair, tallest riser, and the going (calculated from the riser unless
-# set here) can be set with "width:", "riser:" and "going:"
+# set here) can be set with "width:", "riser:" and "going:". See README.md for the
+# finish
 
 stair:
   class: Stair

@@ -279,6 +279,18 @@ for name, floor in (
 ):
     add_layered("IfcCoveringType", name, [(floor, 0.02)], "FLOORING")
 
+# stairs, oak with thick square balusters
+
+add_stair(
+    "stair",
+    (oak, 0.035),
+    (oak, 0.165),
+    oak,
+    HANDRAIL,
+    oak,
+    rectangle(-0.02, -0.02, 0.02, 0.02),
+)
+
 # mouldings
 
 add_moulding(

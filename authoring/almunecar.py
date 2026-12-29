@@ -301,6 +301,18 @@ for name, floor in (
 ):
     add_layered("IfcCoveringType", name, [(floor, 0.02)], "FLOORING")
 
+# stairs, brick treads on limewashed masonry
+
+add_stair(
+    "stair",
+    (brick, 0.04),
+    (lime, 0.16),
+    timber,
+    HANDRAIL,
+    iron,
+    rectangle(-0.007, -0.007, 0.007, 0.007),
+)
+
 # G3 zocalo
 
 add_moulding(

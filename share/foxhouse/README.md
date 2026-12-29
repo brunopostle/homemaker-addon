@@ -32,7 +32,7 @@ and the script cuts down the lower lights to get windows that aren't as high.
 These are guesses, neither source shows them: long and short stones and a hood mould
 around the doors (as the windows have), the arch of the cart entrance (the listing only
 says that the coach house has two carriage openings), the gutter, oak posts and beams for
-porches, setts, flags, floorboards and plaster.
+porches, oak stairs with square balusters, setts, flags, floorboards and plaster.
 
 Not expressed yet:
 
