@@ -22,6 +22,7 @@ import ifcopenshell.util
 from topologic_core import CellComplex, Vertex, Edge, Face, Topology
 from .chimney import Chimney
 from .extrusion import Extrusion
+from .finishes import Finishes
 from .floor import Floor
 from .shell import Shell
 from .space import Space
@@ -294,6 +295,8 @@ class Molior:
         self.warnings = []
         # Walls built by execute(), Shells on their Faces take their openings
         self.walls = []
+        # the weight of everything that isn't a structural member
+        self.finishes = Finishes()
         # where there are posts already, see Repeat.unique
         self.placed = set()
         for arg in args:
@@ -569,6 +572,8 @@ class Molior:
         topology.Edges(None, edges_ptr)
         point_list = []
         point_lookup = {}
+        # edges of each Face and what runs along them, see load_finishes()
+        edge_lookup = {}
 
         def point_connection_at(coordinates, name):
             """Members meeting at a point share a Point Connection"""
@@ -658,12 +663,15 @@ class Molior:
             )
 
             # loop though all the faces connected to this edge
+            surfaces_along = []
+            curves_along = []
             faces_ptr = edge.Faces_Cached(topology)
             for face in faces_ptr:
                 index = face.Get("index")
                 # connect this surface member to this curve connection
                 if index is not None and index in surface_lookup:
                     surface_member = surface_lookup[index]
+                    surfaces_along.append(surface_member)
                     api.structural.add_structural_member_connection(
                         self.file,
                         relating_structural_member=surface_member,
@@ -697,6 +705,7 @@ class Molior:
 
                         # member is horizontal and coincides with this horizontal connection
                         if along:
+                            curves_along.append(curve_member)
                             api.structural.add_structural_member_connection(
                                 self.file,
                                 relating_structural_member=curve_member,
@@ -783,6 +792,12 @@ class Molior:
                             )
                             point_list.append([point_connection, curve_connection])
 
+            for face in faces_ptr:
+                edge_lookup.setdefault(face.Get("index"), []).append(
+                    [face, start, end, curve_connection, curves_along, surfaces_along]
+                    + [[other.Get("index") for other in faces_ptr]]
+                )
+
         # attach column point connections to beams/footings/slabs/walls
         for item in point_list:
             connection_point = item[0]
@@ -865,11 +880,16 @@ class Molior:
                             related_structural_connection=point_connection,
                         )
 
+        self.load_finishes(surface_lookup, edge_lookup)
+
         # delete unused curve connections, without Cells a free edge is kept as it
         # is somewhere that the user can add a support
         needed = 2 if self.cellcomplex else 1
         for curve_connection in self.file.by_type("IfcStructuralCurveConnection"):
-            if len(curve_connection.ConnectsStructuralMembers) < needed:
+            if (
+                len(curve_connection.ConnectsStructuralMembers) < needed
+                and not curve_connection.AssignedStructuralActivity
+            ):
                 for relation in curve_connection.ConnectsStructuralMembers:
                     api.structural.remove_structural_connection_condition(
                         self.file,
@@ -878,6 +898,45 @@ class Molior:
                 api.root.remove_product(self.file, product=curve_connection)
 
         self.release_masonry()
+
+    def load_finishes(self, surface_lookup, edge_lookup):
+        """Put the weight of what isn't structure on the structural members"""
+        edges = {}
+        grounded = set()
+        for index, items in edge_lookup.items():
+            face = items[0][0]
+            lowest = None
+            if face.IsVertical():
+                lowest = min(min(item[1][2], item[2][2]) for item in items)
+            elif (
+                self.cellcomplex
+                and face.IsHorizontal()
+                and not face.CellBelow(self.cellcomplex)
+            ):
+                grounded.add(index)
+            for item in items:
+                start, end, curve_connection, curves, surfaces, others = item[1:]
+                # a wall stands on its bottom edge, anything else is held all round
+                is_bearing = lowest is None or max(start[2], end[2]) - lowest < 0.001
+                # without a beam it is on the edge of a slab, or on a wall. The joint
+                # takes the load to it
+                carriers = curves or ([curve_connection] if surfaces else [])
+                edges.setdefault(index, []).append(
+                    [distance_3d(start, end), is_bearing, carriers, others]
+                )
+        unsupported = self.finishes.assign(
+            self.file,
+            self.structural_analysis_model,
+            surface_lookup,
+            edges,
+            lambda index: index in grounded,
+        )
+        if unsupported:
+            logging.getLogger(__name__).info(
+                "Nothing in the structural model carries %.1f kN of finishes on Faces %s",
+                sum(unsupported.values()),
+                ", ".join(str(index) for index in unsupported),
+            )
 
     def anchor_lowest_edges(self):
         """A model with no footings has nothing to say where the ground is, assume
@@ -1308,6 +1367,7 @@ class Molior:
                     "style_object": Molior.style,
                     "door_targets": getattr(self, "door_targets", {}),
                     "trim_gaps": self.trim_gaps,
+                    "finishes": self.finishes,
                     "placed": self.placed,
                 }
                 vals.update(config)
@@ -1390,6 +1450,7 @@ class Molior:
                     "style_families": myconfig["families"],
                     "style_object": Molior.style,
                     "opening_holes": self.opening_holes,
+                    "finishes": self.finishes,
                 }
                 vals.update(config)
                 modules = {

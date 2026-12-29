@@ -7,7 +7,13 @@ import ifcopenshell.api.structural
 import ifcopenshell.api.type
 import numpy as np
 from .baseclass import HullClass
-from .geometry import map_to_2d, map_to_2d_simple, matrix_align, inset_path
+from .geometry import (
+    map_to_2d,
+    map_to_2d_simple,
+    matrix_align,
+    inset_path,
+    polygon_area_3d,
+)
 from .ifc import (
     add_face_topology_epsets,
     add_gravity_load,
@@ -18,6 +24,8 @@ from .ifc import (
     get_thickness,
     assign_layer_style,
     get_context_by_name,
+    get_finish_weight,
+    get_layers_weight,
     get_structural_layer,
     get_site_altitude,
     is_load_bearing,
@@ -253,6 +261,7 @@ class Shell(HullClass):
                 relating_type=product_type,
             )
 
+            structural_surface = None
             # no analysis model, as for the infill of a Grillage
             if self.structural_analysis_model is not None and is_load_bearing(
                 product_type
@@ -301,6 +310,12 @@ class Shell(HullClass):
                 api.material.assign_material(
                     self.file, products=[structural_surface], material=material
                 )
+                if self.finishes is not None:
+                    self.finishes.add_surface(
+                        structural_surface,
+                        polygon_area_3d(vertices)
+                        - sum(polygon_area_3d(hole) for hole in holes),
+                    )
 
                 api.structural.assign_product(
                     self.file,
@@ -361,6 +376,9 @@ class Shell(HullClass):
             points = inset_path(nodes_2d, inset=self.inset)
             if len(points) < 3:
                 continue
+            self.add_weight(
+                face[1]["face"], vertices, points, product_type, structural_surface
+            )
 
             # TODO use geometry.add_slab_representation
             solid = create_extruded_area_solid(
@@ -400,3 +418,32 @@ class Shell(HullClass):
             )
         else:
             assign_storey_byindex(self.file, aggregate, self.building, level)
+
+    def add_weight(self, face, vertices, points, product_type, structural_surface):
+        """Tell the analysis what this weighs, all of the outline that is drawn less any
+        openings, but not what is the weight of a structural member already"""
+        if self.finishes is None:
+            return
+        area = polygon_area_3d([[*point[0:2], 0.0] for point in points])
+        outline_area = area
+        if self.opening_holes is not None:
+            area -= sum(
+                polygon_area_3d(hole)
+                for hole in self.opening_holes(face, vertices, 0.0)
+            )
+        area = max(0.0, area)
+        layers = get_layers_weight(product_type)
+        if structural_surface is None:
+            self.finishes.add_weight(face.Get("index"), area * layers)
+            return
+        rest = get_finish_weight(
+            product_type, self.structural_material, self.structural_thickness
+        )
+        # the member stops at the edge of the Face, but a roof carries on to the eaves
+        oversail = max(0.0, outline_area - polygon_area_3d(vertices))
+        self.finishes.add_weight(
+            face.Get("index"),
+            area * rest + oversail * (layers - rest),
+            structural_surface,
+            area * layers,
+        )

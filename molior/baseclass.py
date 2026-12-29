@@ -40,6 +40,8 @@ class BaseClass:
         self.psets = {}
         self.style = "default"
         self.file = None
+        # where to put the weight of what isn't structure, see Finishes
+        self.finishes = None
         self.ifc = "IfcBuildingElementProxy"
         self.typename = "my type"
         for arg in args:

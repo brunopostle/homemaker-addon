@@ -265,6 +265,9 @@ def test_imposed_load_on_joists(ifc):
         load = action.AppliedLoad
         assert load.is_a("IfcStructuralLoadLinearForce")
         assert not load.LinearForceX and not load.LinearForceY
+        # finishes, see test_finishes.py
+        if group.Name == "Dead load":
+            continue
         start, end = ends(member)
         length = np.linalg.norm(end - start)
         total[(member.Name, group.Name)] -= load.LinearForceZ * length

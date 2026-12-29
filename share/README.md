@@ -150,6 +150,25 @@ In a `Shell` or `Grillage`:
 
 The `ridge` condition in `traces.yml` is a level ridge.
 
+## Weight
+
+The dead load of the structural model is the weight of its members, plus the weight of the
+walls, roofs, floors, ceilings and coverings that aren't structure, from the thickness and
+`MassDensity` of the Layers or Profiles of their Types. A material with no `MassDensity`
+weighs nothing. The weight goes to the first of these there is:
+
+- the element's own structural surface, for the Layers that aren't the structural one
+- the lines of a Grillage on the same Face, but not one with `imposed_load: 0.0` if there is
+  another, as that is how a style says that purlins only carry the rafters
+- another structural surface on the same Face
+- the beam, slab or wall under the bottom edge of a wall, or around the edges of a ceiling
+- the rafters under the bottom edge, for a gable that stands on a roof
+
+A load bearing Type with no material that has a stiffness, and no `structural_material` or
+`structural_thickness` in the style, is analysed as 0.2m of concrete (masonry for a wall).
+That stands in for the whole of the element, so its Layers aren't added. Windows, doors,
+mouldings, chimneys, quoins and stairs aren't included.
+
 ## New styles
 
 The scripts in `authoring/` draw the library of a style, see `authoring/README.md`.

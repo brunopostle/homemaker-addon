@@ -9,7 +9,14 @@ import ifcopenshell.api.structural
 from shapely.geometry import LineString, Polygon
 from topologic_core import Face, Vertex
 from .baseclass import HullClass
-from .geometry import map_to_2d, add_2d, scale_2d, subtract_3d, inset_path
+from .finishes import Finishes
+from .geometry import (
+    map_to_2d,
+    add_2d,
+    scale_2d,
+    subtract_3d,
+    inset_path,
+)
 from .ifc import (
     add_gravity_load,
     get_site_altitude,
@@ -17,6 +24,7 @@ from .ifc import (
     assign_storey_byindex,
     assign_structural_profile,
     get_context_by_name,
+    get_line_weight,
     get_type_object,
     is_load_bearing,
 )
@@ -212,6 +220,9 @@ class Grillage(HullClass):
                 self.spacing, np.deg2rad(self.slice_angle(points))
             )
 
+            # what is drawn on this Face that isn't in the structural model
+            finishes = Finishes()
+
             # recursively process cropped faces
 
             if self.hulls:
@@ -242,6 +253,7 @@ class Grillage(HullClass):
                                     if config["class"] == "Grillage"
                                     else None
                                 ),
+                                "finishes": finishes,
                                 "name": name,
                                 "normals": self.normals,
                                 "normal_set": self.normal_set,
@@ -265,10 +277,20 @@ class Grillage(HullClass):
                     Polygon([(inverse @ [*point, 1.0])[0:2] for point in hole])
                     for hole in self.opening_holes(face[1]["face"], vertices, 0.0)
                 ]
+            # the infill is cut by openings too
+            weight = finishes.total()
+            if holes:
+                outline_area = Polygon(points).area
+                weight *= (
+                    max(0.0, outline_area - sum(hole.area for hole in holes))
+                    / outline_area
+                )
             cut_parts = {}
             cut_pieces = collections.defaultdict(list)
             # structural members of the lines, with their lengths
             line_members = []
+            line_types = {}
+            line_weights = {}
 
             # multiple linear elements on this Face
 
@@ -322,20 +344,23 @@ class Grillage(HullClass):
                             vals.update(config)
                             part = getattr(self, config["class"])(vals)
                             element = part.execute()
+                            if name not in line_types:
+                                line_types[name] = get_type_object(
+                                    self.file,
+                                    self.style_object,
+                                    ifc_type=part.ifc + "Type",
+                                    stylename=part.style,
+                                    name=part.typename,
+                                )
+                                line_weights[name] = get_line_weight(line_types[name])
+                            # as far as the eaves, less what is a structural member
+                            weight += length * line_weights[name]
                             if (
                                 self.structural_analysis_model is not None
                                 and (
                                     element.is_a("IfcMember") or element.is_a("IfcBeam")
                                 )
-                                and is_load_bearing(
-                                    get_type_object(
-                                        self.file,
-                                        self.style_object,
-                                        ifc_type=part.ifc + "Type",
-                                        stylename=part.style,
-                                        name=part.typename,
-                                    )
-                                )
+                                and is_load_bearing(line_types[name])
                             ):
                                 line = LineString(
                                     [
@@ -350,6 +375,7 @@ class Grillage(HullClass):
                                     line = line.intersection(
                                         Polygon([node[0:2] for node in nodes_2d])
                                     )
+                                weight -= line.length * line_weights[name]
                                 for piece in cut_line(line, holes):
                                     cut_pieces[name].append(piece)
                                     member = self.add_curve_member(
@@ -370,6 +396,13 @@ class Grillage(HullClass):
                             part, None, face, [*start, 0.0], [*end, 0.0]
                         )
                     )
+
+            if self.finishes is not None:
+                index = face[1]["face"].Get("index")
+                self.finishes.add_weight(index, weight)
+                self.finishes.add_lines(
+                    index, line_members, is_carried=self.imposed_load == 0.0
+                )
 
             # loads on the Face are shared by the length of its lines
             length = sum(piece_length for member, piece_length in line_members)

@@ -303,6 +303,14 @@ def distance_3d(A, B):
     return float(np.linalg.norm(np.array(A) - np.array(B)))
 
 
+def polygon_area_3d(vertices):
+    """Area of a flat polygon in any direction"""
+    total = np.zeros(3)
+    for index, vertex in enumerate(vertices):
+        total += np.cross(vertices[index - 1], vertex)
+    return float(np.linalg.norm(total)) / 2
+
+
 def point_on_segment(point, start, end, tolerance=0.001):
     """Does this 3D point lie on this line segment, including the ends?"""
     vector = subtract_3d(end, start)

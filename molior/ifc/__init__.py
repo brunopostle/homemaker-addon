@@ -9,6 +9,7 @@ import weakref
 import numpy as np
 import ifcopenshell
 import ifcopenshell.entity_instance
+import ifcopenshell.geom
 import ifcopenshell.guid
 import ifcopenshell.api.aggregate
 import ifcopenshell.api.context
@@ -24,8 +25,10 @@ import ifcopenshell.api.style
 import ifcopenshell.api.unit
 import ifcopenshell.util.element
 import ifcopenshell.util.placement
+import ifcopenshell.util.shape
 import ifcopenshell.util.system
 from ..geometry import (
+    polygon_area_3d,
     matrix_align,
     add_2d,
     subtract_2d,
@@ -417,6 +420,9 @@ def get_building_by_name(
     return building
 
 
+# m/s², to turn mass into weight
+GRAVITY = 9.81
+
 # EN 1990 equation 6.10 with the UK National Annex, and the characteristic
 # combination. Imposed load on a roof isn't combined with snow (EN 1991-1-1
 # 3.3.2), floors accompany snow with psi0 0.7
@@ -586,10 +592,12 @@ def add_gravity_load(
     Args:
         self: The IFC file.
         model: The structural analysis model with the load case.
-        structural_member: The surface or curve member to load.
+        structural_member: The surface or curve member to load, or a curve
+            connection, for whatever is along it.
         value: The load in kN/m² of a surface, or kN/m of a curve, nothing is
             added if zero.
-        name: The load case, 'Imposed load', 'Roof imposed load' or 'Snow load'.
+        name: The load case, 'Dead load' for what isn't part of a member,
+            'Imposed load', 'Roof imposed load' or 'Snow load'.
 
     Returns:
         The new Structural Planar or Curve Action, or None.
@@ -597,7 +605,9 @@ def add_gravity_load(
     if value <= 0.0:
         return None
     (load_case,) = [group for group in model.LoadedBy or [] if group.Name == name]
-    if structural_member.is_a("IfcStructuralCurveMember"):
+    if structural_member.is_a("IfcStructuralCurveMember") or structural_member.is_a(
+        "IfcStructuralCurveConnection"
+    ):
         applied_load = api.structural.add_structural_load(
             self, name=name, ifc_class="IfcStructuralLoadLinearForce"
         )
@@ -795,6 +805,110 @@ def is_load_bearing(type_product: Optional[ifcopenshell.entity_instance]) -> boo
     return True
 
 
+def get_material_layers(
+    type_product: Optional[ifcopenshell.entity_instance],
+) -> List[ifcopenshell.entity_instance]:
+    """The Material Layers of a Type, none if it hasn't got a Layer Set"""
+    if type_product is None:
+        return []
+    layer_set = ifcopenshell.util.element.get_material(type_product)
+    if layer_set is None or not layer_set.is_a("IfcMaterialLayerSet"):
+        return []
+    return list(layer_set.MaterialLayers)
+
+
+def get_stiff_layer(
+    type_product: Optional[ifcopenshell.entity_instance],
+) -> Optional[ifcopenshell.entity_instance]:
+    """The thickest Material Layer of a Type with a YoungModulus, or None"""
+    layer = None
+    for material_layer in get_material_layers(type_product):
+        if material_layer.Material is None or not (
+            ifcopenshell.util.element.get_psets(material_layer.Material)
+            .get("Pset_MaterialMechanical", {})
+            .get("YoungModulus")
+        ):
+            continue
+        if layer is None or material_layer.LayerThickness > layer.LayerThickness:
+            layer = material_layer
+    return layer
+
+
+def get_material_weight(material: Optional[ifcopenshell.entity_instance]) -> float:
+    """The weight of a Material in kN/m³, zero if it has no MassDensity"""
+    if material is None:
+        return 0.0
+    density = (
+        ifcopenshell.util.element.get_psets(material)
+        .get("Pset_MaterialCommon", {})
+        .get("MassDensity")
+    )
+    return float(density or 0.0) * GRAVITY / 1000.0
+
+
+def get_layers_weight(
+    type_product: Optional[ifcopenshell.entity_instance],
+) -> float:
+    """The weight of all the Layers of a Type in kN/m²"""
+    return sum(
+        layer.LayerThickness * get_material_weight(layer.Material)
+        for layer in get_material_layers(type_product)
+    )
+
+
+def get_finish_weight(
+    type_product: Optional[ifcopenshell.entity_instance],
+    material: Optional[str] = None,
+    thickness: Optional[float] = None,
+) -> float:
+    """The weight in kN/m² of a Type that its Structural Surface Member leaves out.
+
+    That is the Layers other than the one that get_structural_layer() uses. With
+    no such Layer, the member is what the style says it is, under all of the
+    Layers. If the style doesn't say, the member is only a stand-in for the whole
+    of the element, so nothing is left out.
+
+    Args:
+        type_product: The Type of the Element, or None.
+        material: The name of a Material from a style, or None.
+        thickness: A thickness from a style, or None.
+
+    Returns:
+        The weight in kN/m².
+    """
+    layer = get_stiff_layer(type_product)
+    if layer is None and material is None and thickness is None:
+        return 0.0
+    weight = get_layers_weight(type_product)
+    if layer is not None:
+        weight -= layer.LayerThickness * get_material_weight(layer.Material)
+    return max(0.0, weight)
+
+
+def get_line_weight(
+    type_product: Optional[ifcopenshell.entity_instance],
+) -> float:
+    """The weight in kN/m of a linear Element, from the Profiles of its Type"""
+    if type_product is None:
+        return 0.0
+    profile_set = ifcopenshell.util.element.get_material(type_product)
+    if profile_set is None or not profile_set.is_a("IfcMaterialProfileSet"):
+        return 0.0
+    weight = 0.0
+    for material_profile in profile_set.MaterialProfiles:
+        density = get_material_weight(material_profile.Material)
+        if density and material_profile.Profile is not None:
+            shape = ifcopenshell.geom.create_shape(
+                ifcopenshell.geom.settings(), material_profile.Profile
+            )
+            area = float(ifcopenshell.util.shape.get_area(shape))
+            # a rectangle comes as an outline, with no triangles to measure
+            if not len(shape.faces):
+                area = polygon_area_3d(ifcopenshell.util.shape.get_vertices(shape))
+            weight += density * area
+    return weight
+
+
 def get_structural_layer(
     self: ifcopenshell.file,
     type_product: Optional[ifcopenshell.entity_instance],
@@ -822,22 +936,7 @@ def get_structural_layer(
     Returns:
         The IfcMaterial and the thickness.
     """
-    layer = None
-    if type_product is not None:
-        layer_set = ifcopenshell.util.element.get_material(type_product)
-        if layer_set is not None and layer_set.is_a("IfcMaterialLayerSet"):
-            for material_layer in layer_set.MaterialLayers:
-                if material_layer.Material is None or not (
-                    ifcopenshell.util.element.get_psets(material_layer.Material)
-                    .get("Pset_MaterialMechanical", {})
-                    .get("YoungModulus")
-                ):
-                    continue
-                if (
-                    layer is None
-                    or material_layer.LayerThickness > layer.LayerThickness
-                ):
-                    layer = material_layer
+    layer = get_stiff_layer(type_product)
 
     if material is not None:
         ifc_material = get_material_by_name(

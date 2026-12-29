@@ -205,6 +205,9 @@ def test_imposed_loads_on_floors_and_roofs(ifc):
         assert action.GlobalOrLocal == "GLOBAL_COORDS"
         load = action.AppliedLoad
         assert not load.PlanarForceX and not load.PlanarForceY
+        # finishes, see test_finishes.py
+        if group.Name == "Dead load":
+            continue
         loads.setdefault((rel.RelatingElement.Name, group.Name), set()).add(
             round(load.PlanarForceZ, 6)
         )

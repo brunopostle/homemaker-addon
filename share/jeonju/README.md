@@ -108,10 +108,11 @@ wall includes them.
 ## Structure
 
 Posts, beams, joists and rafters are in the structural model, pinned at the base stones.
-Strength and stiffness of materials are assumed values. The weight of the tiles and earth
-on the roof, of the infill walls, and of the eaves outside the walls is **not** included.
-This is a heavy roof in a region with earthquakes (C10), so an analysis needs these loads
-added, and joints like these need engineering that isn't done here.
+Strength and stiffness of materials are assumed values. The dead load includes the weight
+of the tiles and earth on the roof and of the infill walls, see 'Weight' in
+`share/README.md`. The eaves outside the walls are weight on the rafters inside, so the way
+they lever the rafters up isn't there. This is a heavy roof in a region with earthquakes
+(C10), which aren't a load here, and joints like these need engineering that isn't done.
 
 ## Sources
 

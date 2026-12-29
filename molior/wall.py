@@ -12,6 +12,7 @@ from shapely.ops import unary_union
 from topologic_core import Vertex, Edge, Face, FaceUtility
 from .baseclass import TraceClass
 from .geometry import (
+    polygon_area_3d,
     arch_outline,
     bay_count,
     matrix_align,
@@ -33,6 +34,8 @@ from .ifc import (
     assign_storey_byindex,
     get_type_object,
     get_context_by_name,
+    get_finish_weight,
+    get_layers_weight,
     get_structural_layer,
     get_thickness,
     is_load_bearing,
@@ -317,8 +320,9 @@ class Wall(TraceClass):
             add_face_topology_epsets(self.file, mywall, face, back_cell, front_cell)
 
             # structure
+            structural_surface = None
             if is_load_bearing(product_type):
-                self.add_structural_surface(
+                structural_surface = self.add_structural_surface(
                     mywall,
                     product_type,
                     id_segment,
@@ -328,6 +332,23 @@ class Wall(TraceClass):
                     back_cell,
                     front_cell,
                 )
+            if self.finishes is not None:
+                area = polygon_area_3d(vertices) - sum(
+                    polygon_area_3d(hole)
+                    for hole in self.structural_holes(id_segment, vertices, 0.0)
+                )
+                layers = area * get_layers_weight(product_type)
+                if structural_surface is None:
+                    self.finishes.add_weight(face.Get("index"), layers)
+                else:
+                    rest = get_finish_weight(
+                        product_type,
+                        self.structural_material,
+                        self.structural_thickness,
+                    )
+                    self.finishes.add_weight(
+                        face.Get("index"), area * rest, structural_surface, layers
+                    )
 
             # clip the top of the wall if face isn't rectangular
             edges_ptr = []
@@ -929,12 +950,8 @@ class Wall(TraceClass):
             thickness=self.structural_thickness,
             default_material="Masonry",
         )
-        face_surface = create_face_surface(
-            self.file,
-            vertices,
-            normal,
-            self.structural_holes(id_segment, vertices, thickness),
-        )
+        holes = self.structural_holes(id_segment, vertices, thickness)
+        face_surface = create_face_surface(self.file, vertices, normal, holes)
         structural_surface = api.root.create_entity(
             self.file,
             ifc_class="IfcStructuralSurfaceMember",
@@ -965,6 +982,13 @@ class Wall(TraceClass):
         api.material.assign_material(
             self.file, products=[structural_surface], material=material
         )
+        if self.finishes is not None:
+            self.finishes.add_surface(
+                structural_surface,
+                polygon_area_3d(vertices)
+                - sum(polygon_area_3d(hole) for hole in holes),
+            )
+        return structural_surface
 
     def structural_holes(self, id_segment, vertices, thickness):
         """Loops for windows and doors in the structural face of a wall segment"""

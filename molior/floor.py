@@ -2,12 +2,13 @@ from topologic_core import Cell, CellComplex
 import ifcopenshell.api.root
 
 from .baseclass import TraceClass
-from .geometry import matrix_align
+from .geometry import matrix_align, polygon_area_3d
 from .ifc import (
     add_pset,
     add_cell_topology_epsets,
     create_closed_profile_from_points,
     assign_storey_byindex,
+    get_layers_weight,
     get_thickness,
     get_type_object,
     get_context_by_name,
@@ -110,6 +111,16 @@ class Floor(TraceClass):
         )
 
         thickness = get_thickness(self.file, type_product)
+
+        # what this weighs is carried by the floor below it
+        if self.finishes is not None and type(cell) == Cell:
+            for face in bottom_faces_ptr:
+                vertices_ptr = []
+                face.VerticesPerimeter(vertices_ptr)
+                area = polygon_area_3d([v.Coordinates() for v in vertices_ptr])
+                self.finishes.add_weight(
+                    face.Get("index"), area * get_layers_weight(type_product)
+                )
 
         shape_representation = api.geometry.add_profile_representation(
             self.file,
