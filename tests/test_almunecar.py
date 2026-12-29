@@ -3,6 +3,7 @@
 import os
 import sys
 
+import ifcopenshell.util.element
 import ifcopenshell.validate
 import pytest
 
@@ -138,3 +139,15 @@ def test_library_has_every_type(stylename):
         for size in data["families"][rule["family"]]:
             found = style.get_from_library(stylename, ifc_class, size["typename"])
             assert found and found[2], size["typename"]
+
+
+def test_eaves_are_bare_brick():
+    """The walls are limewashed, but not the stepped courses under the tiles"""
+    library = ifcopenshell.open(os.path.join(ROOT, "share/almunecar/library.ifc"))
+    (eaves,) = [
+        item
+        for item in library.by_type("IfcCoveringType")
+        if item.Name == "eaves_corona"
+    ]
+    (profile,) = ifcopenshell.util.element.get_material(eaves).MaterialProfiles
+    assert profile.Material.Name == "Almunecar brick"

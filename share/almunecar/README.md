@@ -29,12 +29,12 @@ Codes are those of the form language, see Sources.
 | G3 zócalo | `zocalo` trace, `almunecar_zocalo`, stops at doors and arches |
 | G4 pebble paving | `outside-floor`, `sahn-floor`, without a pattern |
 | W2 mixed stone and brick, W9 limewash | `exterior`, `wall-panel` and `patio wall`, 0.41m thick |
-| W5 brick | window cills and interior walls |
+| W5 brick | window cills, eaves and interior walls |
 | W8 gallery of round arches | `arcade` trace, `almunecar arcade` and `almunecar loggia` families |
 | F1 lime and opus signinum floors | floor finishes, signinum in kitchens and toilets |
 | R2 curved tile | `pitched-roof`, `eaves_tiles` |
 | R3 azotea | `flat-roof`, with `parapet` and `coping` |
-| R4 stepped eaves | `eaves_corona`, there is no gutter |
+| R4 stepped eaves | `eaves_corona` in bare brick, there is no gutter |
 | O1 timber lintel | part of `almunecar_shutters_*` and `almunecar_patio_door_*` |
 | O2 round arch, O3 surround | `almunecar_door_arch_*`, `almunecar_gate_*`, `almunecar_shop_*`, `almunecar_reja_*` |
 | O4 reja | part of `almunecar_reja_*`, plain bars |

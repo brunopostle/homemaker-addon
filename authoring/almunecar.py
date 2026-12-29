@@ -308,12 +308,13 @@ add_moulding(
     [(OUT, 0.0), (OUT + 0.02, 0.0), (OUT + 0.02, 0.69), (OUT, 0.7)],
 )
 
-# R4 alero of stepped courses, throws the rain clear of the wall without a gutter
+# R4 alero of stepped courses, throws the rain clear of the wall without a gutter.
+# The bricks are left bare, the limewash stops below them
 
 add_moulding(
     "IfcCoveringType",
     "eaves_corona",
-    lime,
+    brick,
     [
         (OUT, -0.21),
         (OUT + 0.08, -0.21),
