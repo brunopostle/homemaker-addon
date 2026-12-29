@@ -1,14 +1,21 @@
-from math import pi
+from math import hypot, pi
+
+from shapely.geometry import LineString, Polygon
 
 from .geometry import (
     add_2d,
     angle_2d,
     distance_2d,
     normalise_2d,
+    normalise_3d,
+    offset_edges,
     points_2line,
     scale_2d,
     subtract_2d,
+    subtract_3d,
     line_intersection,
+    transform,
+    x_product_3d,
 )
 from .ifc import add_pset
 
@@ -44,8 +51,114 @@ class BaseClass:
             add_pset(self.file, product, name, properties)
 
 
+class HullClass(BaseClass):
+    """A building object that covers some Faces"""
+
+    def __init__(self, args=None):
+        # distance that a roof oversails the walls below, on plan. The 'verge' is over
+        # a gable, the same if this isn't given
+        self.overhang = 0.0
+        self.verge = None
+        # floors to draw, some of 'ground', 'upper' and 'yard'. None for all of them
+        self.where = None
+        super().__init__(args)
+
+    def is_wanted(self, face):
+        """Does the rule apply to this Face? see Face.FloorKind()"""
+        if self.where is None or not self.__dict__.get("cellcomplex"):
+            return True
+        where = [self.where] if isinstance(self.where, str) else self.where
+        return face.FloorKind(self.cellcomplex) in where
+
+    def oversail(self, face, nodes_2d, matrix):
+        """Extend the outline of a roof Face past the walls below it, but not over the
+        building next door. 'matrix' puts the outline in place"""
+        verge = self.overhang if self.verge is None else self.verge
+        if not (self.overhang or verge) or not self.__dict__.get("cellcomplex"):
+            return nodes_2d
+        edges_ptr = []
+        face.Edges(None, edges_ptr)
+        nodes = [transform(matrix, [*node[0:2], 0.0]) for node in nodes_2d]
+        distances = []
+        for index, start in enumerate(nodes):
+            end = nodes[(index + 1) % len(nodes)]
+            middle = [(a + b) / 2 for a, b in zip(start, end)]
+            distance = 0.0
+            for edge in edges_ptr:
+                offset = subtract_3d(edge.Centroid().Coordinates(), middle)
+                if max(abs(value) for value in offset) > 0.001:
+                    continue
+                wall = face.WallBelowEdge(edge, self.cellcomplex)
+                if wall is None or self.style_object.is_party_wall(
+                    wall.Get("stylename")
+                ):
+                    continue
+                distance = self.overhang if edge.IsHorizontal() else verge
+                # these are distances on plan, the outline is on the slope
+                along = normalise_3d(subtract_3d(end, start))
+                normal = [matrix[i][2] for i in range(3)]
+                outwards = x_product_3d(along, normal)
+                distance /= max(0.1, hypot(outwards[0], outwards[1]))
+            distances.append(distance)
+        return offset_edges([list(node[0:2]) for node in nodes_2d], distances)
+
+
 class TraceClass(BaseClass):
     """A building object that follows a path"""
+
+    def segment_face(self, index):
+        """The Face that a segment of the path is part of, if there is one"""
+        chain = self.__dict__.get("chain")
+        if chain is None:
+            return None
+        return chain.graph[chain.edges()[index][0]][1]["face"]
+
+    def is_level(self, index):
+        """Is the top of the wall level here? rather than a gable"""
+        face = self.segment_face(index)
+        if face is None:
+            return True
+        edges_ptr = []
+        face.EdgesCrop(edges_ptr)
+        return not edges_ptr
+
+    def is_built_over(self, index):
+        """Is there a wall standing on top of this side of an outside Cell?"""
+        face = self.segment_face(index)
+        return (
+            face is not None
+            and bool(self.__dict__.get("cellcomplex"))
+            and bool(face.WallsAbove(self.cellcomplex))
+        )
+
+    def height_at(self, index, point):
+        """Height of the wall at a point on the path, less than the height of the trace
+        if it is under a sloping roof"""
+        face = self.segment_face(index)
+        if face is None or self.is_level(index):
+            return self.height
+        vertices_ptr = []
+        face.VerticesPerimeter(vertices_ptr)
+        origin, direction = self.corner_coor(index), self.direction_segment(index)
+
+        def along(coor):
+            offset = subtract_2d(coor, origin)
+            return offset[0] * direction[0] + offset[1] * direction[1]
+
+        outline = Polygon(
+            [
+                (along(vertex.Coordinates()), vertex.Coordinates()[2])
+                for vertex in vertices_ptr
+            ]
+        )
+        # just inside, or a post at the end misses it
+        x = min(max(along(point), 0.001), self.length_segment(index) - 0.001)
+        bounds = outline.bounds
+        line = LineString([(x, bounds[1] - 1.0), (x, bounds[3] + 1.0)])
+        crossing = outline.intersection(line)
+        if crossing.is_empty:
+            return self.height
+        return min(self.height, crossing.bounds[3] - self.elevation)
 
     def segments(self):
         """Number of segments in the path taking account for being closed or not"""

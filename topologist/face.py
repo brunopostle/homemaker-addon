@@ -403,6 +403,35 @@ def IsYardTop(self, host_topology):
     return above is None or above.IsOutside()
 
 
+def WallBelowEdge(self, edge, host_topology):
+    """The outside wall, or open side, that this Edge of a roof can oversail. None at a
+    ridge, hip or valley, or where the roof stops against a higher wall"""
+    result = None
+    for face in edge.Faces_Cached(host_topology):
+        if face.IsSame(self) or face.IsYardTop(host_topology):
+            continue
+        outside = face.IsExternal(host_topology) or face.IsOpen(host_topology)
+        if not face.IsVertical():
+            if face.IsWorld(host_topology):
+                return None
+        elif outside and face.Centroid().Z() > edge.Centroid().Z():
+            return None
+        elif outside:
+            result = face
+    return result
+
+
+def FloorKind(self, host_topology):
+    """What sort of floor is this? 'yard' if it is open to the sky, 'upper' if there is
+    a room or something else below, or 'ground'"""
+    above = self.CellAbove(host_topology)
+    if above is not None and above.IsYard():
+        return "yard"
+    if self.CellBelow(host_topology) is not None:
+        return "upper"
+    return "ground"
+
+
 def TopLevelConditions(self, host_topology):
     """Assuming this is a vertical external wall, how do the top edges continue?
     The open top of a yard isn't a Face as far as this is concerned"""
@@ -597,6 +626,8 @@ setattr(topologic_core.Face, "FaceAbove", FaceAbove)
 setattr(topologic_core.Face, "FacesBelow", FacesBelow)
 setattr(topologic_core.Face, "CellsBelow", CellsBelow)
 setattr(topologic_core.Face, "CellAbove", CellAbove)
+setattr(topologic_core.Face, "WallBelowEdge", WallBelowEdge)
+setattr(topologic_core.Face, "FloorKind", FloorKind)
 setattr(topologic_core.Face, "CellBelow", CellBelow)
 setattr(topologic_core.Face, "HorizontalFacesSideways", HorizontalFacesSideways)
 setattr(topologic_core.Face, "Normal", Normal)

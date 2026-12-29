@@ -114,6 +114,7 @@ Traces and hulls have "condition" attributes that determine their purpose:
 - `open` - open edges (no solid wall, but may have columns/beams)
 - `corner` - an outside corner between two `external` walls, for quoins
 - `covered` - a gap between two outside spaces with a wall above it, this needs a beam
+- `ridge` - a level ridge, for ridge tiles and a beam below them
 - `top-*` - roof/ceiling elements
 - `bottom-*` - floor/foundation elements
 - `panel` - roof panels

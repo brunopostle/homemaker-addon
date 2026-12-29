@@ -151,6 +151,25 @@ def outside_corners(walls):
     return result
 
 
+def ridges(self, faces_ptr):
+    """Level ridges, as the Edge and the roof Faces either side"""
+    edges = {}
+    for face in faces_ptr:
+        if face.IsVertical() or face.IsHorizontal():
+            continue
+        if not (face.IsWorld(self) and face.IsUpward()):
+            continue
+        edges_ptr = []
+        face.Edges(None, edges_ptr)
+        for edge in edges_ptr:
+            if edge.IsHorizontal() and edge.Centroid().Z() > face.Centroid().Z():
+                key = tuple(round(value, 3) for value in edge.Centroid().Coordinates())
+                edges.setdefault(key, []).append((edge, face))
+    for pair in edges.values():
+        if len(pair) == 2:
+            yield pair[0][0], pair[0][1], pair[1][1]
+
+
 def GetTraces(self):
     """Returns 'traces', 'normals' and 'elevations' dictionaries.
     Traces are 2D ugraph paths that define walls, extrusions and rooms.
@@ -335,6 +354,25 @@ def GetTraces(self):
                             front_cell=front_cell,
                             back_cell=back_cell,
                         )
+
+    for edge, face, _ in ridges(self, faces_ptr):
+        # the same direction for each part of a ridge, whichever way the roof faces
+        axis = sorted(
+            [edge.StartVertex(), edge.EndVertex()],
+            key=lambda vertex: [round(value, 3) for value in vertex.Coordinates()],
+        )
+        front_cell, back_cell = face.CellsOrdered(self)
+        mytraces.add_axis(
+            "ridge",
+            el(axis[0].Z()),
+            0.0,
+            face.Get("stylename") or "default",
+            start_vertex=axis[0],
+            end_vertex=axis[1],
+            face=face,
+            front_cell=front_cell,
+            back_cell=back_cell,
+        )
 
     for before, after in outside_corners(external):
         face = before["face"]

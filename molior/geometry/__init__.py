@@ -146,6 +146,42 @@ def inset_path(vertices, inset=0.0):
     return vertices
 
 
+def offset_edges(points, distances):
+    """Move each edge of a 2D polygon outwards by its own distance, the first edge is
+    from the first point to the second"""
+    area = sum(
+        a[0] * b[1] - b[0] * a[1] for a, b in zip(points, points[1:] + points[:1])
+    )
+    sign = 1.0 if area > 0.0 else -1.0
+    lines = []
+    for index, distance in enumerate(distances):
+        a, b = points[index], points[(index + 1) % len(points)]
+        direction = normalise_2d(subtract_2d(b, a))
+        shift = [sign * distance * direction[1], -sign * distance * direction[0]]
+        lines.append((add_2d(a, shift), add_2d(b, shift), direction))
+    result = []
+    for index in range(len(points)):
+        before, after = lines[index - 1], lines[index]
+        cross = before[2][0] * after[2][1] - before[2][1] * after[2][0]
+        if abs(cross) > 0.0001:
+            # where the moved edges cross
+            gap = subtract_2d(after[0], before[0])
+            along = (gap[0] * after[2][1] - gap[1] * after[2][0]) / cross
+            result.append(add_2d(before[0], scale_2d(along, before[2])))
+            continue
+        result.append(before[1])
+        if distance_2d(before[1], after[0]) > 0.0001:
+            result.append(after[0])
+    return result
+
+
+def bay_count(length, size):
+    """How many equal bays are nearest to this size"""
+    if size <= 0.0:
+        return 1
+    return max(1, int(length / size + 0.5))
+
+
 def add_2d(A, B):
     result = np.array(A[:2]) + np.array(B[:2])
     return result.tolist()

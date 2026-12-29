@@ -56,6 +56,26 @@ def gable_roof(x0, y0, x1, y1, z, style, rise=None, gables=None):
     return [{"vertices": vertices, "stylename": name} for vertices, name in faces]
 
 
+def hip_and_gable_roof(x0, y0, x1, y1, z, style, inset=1.5, pitch=0.6):
+    """A ridge along x, hipped at the ends with a small gable above each hip"""
+    middle = (y0 + y1) / 2
+    top = z + (middle - y0) * pitch
+    level = z + inset * pitch
+    west, east = x0 + inset, x1 - inset
+    south, north = y0 + inset, y1 - inset
+    outlines = [
+        [[x0, y0, z], [x1, y0, z], [east, south, level], [east, middle, top]]
+        + [[west, middle, top], [west, south, level]],
+        [[x1, y1, z], [x0, y1, z], [west, north, level], [west, middle, top]]
+        + [[east, middle, top], [east, north, level]],
+        [[x0, y1, z], [x0, y0, z], [west, south, level], [west, north, level]],
+        [[x1, y0, z], [x1, y1, z], [east, north, level], [east, south, level]],
+        [[west, north, level], [west, south, level], [west, middle, top]],
+        [[east, south, level], [east, north, level], [east, middle, top]],
+    ]
+    return [{"vertices": vertices, "stylename": style} for vertices in outlines]
+
+
 def terrace(s):
     """A house between two others, three storeys of different heights"""
     rooms = []
@@ -187,6 +207,20 @@ def shop(s):
     return rooms, gable_roof(0, 0, 9.4, 8, 6.3, s.main)
 
 
+def hanok(s):
+    """A single storey house two rooms deep, with a porch in the middle of the front"""
+    rooms = [
+        room(0, 0, 2.7, 3.6, 0, "bedroom", s.main, 2.7),
+        room(0, 3.6, 2.7, 6.4, 0, "toilet", s.main, 2.7),
+        room(2.7, 0, 8.1, 1.4, 0, "outside", s.main, 2.7),
+        room(2.7, 1.4, 4.8, 6.4, 0, "circulation", s.main, 2.7),
+        room(4.8, 1.4, 8.1, 6.4, 0, "living", s.main, 2.7),
+        room(8.1, 0, 10.8, 3, 0, "living", s.main, 2.7),
+        room(8.1, 3, 10.8, 6.4, 0, "kitchen", s.main, 2.7),
+    ]
+    return rooms, hip_and_gable_roof(0, 0, 10.8, 6.4, 2.7, s.main)
+
+
 BUILDINGS = {
     "terrace": terrace,
     "courtyard": courtyard,
@@ -195,6 +229,7 @@ BUILDINGS = {
     "gallery": gallery,
     "patio": patio,
     "shop": shop,
+    "hanok": hanok,
 }
 
 
@@ -230,7 +265,10 @@ def draw(path, prefix):
     # the 'north' picture is the south front
     for view, name in (("north", "front"), ("iso", "back")):
         with open(f"{prefix}-{name}.png", "wb") as handle:
-            handle.write(session.ifc_render(view=view))
+            # not the spaces or the structural model
+            handle.write(
+                session.ifc_render("IfcElement, ! IfcOpeningElement", view=view)
+            )
 
 
 if __name__ == "__main__":

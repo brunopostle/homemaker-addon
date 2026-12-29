@@ -8,7 +8,7 @@ import ifcopenshell.api.structural
 
 from shapely.geometry import LineString, Polygon
 from topologic_core import Face, Vertex
-from .baseclass import BaseClass
+from .baseclass import HullClass
 from .geometry import map_to_2d, add_2d, scale_2d, subtract_3d, inset_path
 from .ifc import (
     add_gravity_load,
@@ -101,7 +101,7 @@ def opening_edges(holes, pieces):
     ]
 
 
-class Grillage(BaseClass):
+class Grillage(HullClass):
     """planar feature consisting of repeated linear elements"""
 
     def __init__(self, args=None):
@@ -129,6 +129,10 @@ class Grillage(BaseClass):
         """Generate some ifc"""
 
         myconfig = self.style_object.get(self.style)
+        self.structural_members = []
+        faces = [face for face in self.hull.faces if self.is_wanted(face[1]["face"])]
+        if not faces:
+            return
 
         aggregate = api.root.create_entity(
             self.file,
@@ -140,9 +144,8 @@ class Grillage(BaseClass):
             product=aggregate,
         )
 
-        self.structural_members = []
         elevation = None
-        for face in self.hull.faces:
+        for face in faces:
             # grillages are mapped from above
             if face[1]["face"].IsUpward() or face[1]["face"].IsVertical():
                 normal = face[1]["face"].Normal()
@@ -195,7 +198,9 @@ class Grillage(BaseClass):
 
             # generate repeating grillage elements
 
-            points = inset_path(nodes_2d, inset=self.inset)
+            # roof timbers carry on past the wall to the eaves
+            outline = self.oversail(face[1]["face"], nodes_2d, matrix)
+            points = inset_path(outline, inset=self.inset)
             if len(points) < 3:
                 continue
 
@@ -204,7 +209,7 @@ class Grillage(BaseClass):
                 [Vertex.ByCoordinates(*node, 0.0) for node in points]
             )
             cropped_faces, cropped_edges = topologic_face.ParallelSlice(
-                self.spacing, np.deg2rad(self.angle)
+                self.spacing, np.deg2rad(self.slice_angle(points))
             )
 
             # recursively process cropped faces
@@ -339,6 +344,12 @@ class Grillage(BaseClass):
                                     ]
                                 )
                                 cut_parts[name] = part
+                                # an analysis stops at the wall, there is nothing for
+                                # the end of an overhang to connect to
+                                if outline is not nodes_2d:
+                                    line = line.intersection(
+                                        Polygon([node[0:2] for node in nodes_2d])
+                                    )
                                 for piece in cut_line(line, holes):
                                     cut_pieces[name].append(piece)
                                     member = self.add_curve_member(
@@ -402,6 +413,16 @@ class Grillage(BaseClass):
             )
         else:
             assign_storey_byindex(self.file, aggregate, self.building, level)
+
+    def slice_angle(self, points):
+        """Direction of the lines in degrees, 'short' is across the narrowest way as
+        with floor joists"""
+        if self.angle != "short":
+            return self.angle
+        coords = list(Polygon(points).minimum_rotated_rectangle.exterior.coords)
+        a, b, c = [np.array(coord[0:2]) for coord in coords[0:3]]
+        vector = b - a if np.linalg.norm(b - a) < np.linalg.norm(c - b) else c - b
+        return float(np.degrees(np.arctan2(vector[1], vector[0])))
 
     def add_curve_member(self, part, element, face, start, end):
         """A Structural Curve Member for a linear Element drawn by a trace, from

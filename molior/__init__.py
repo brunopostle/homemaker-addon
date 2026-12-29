@@ -294,6 +294,8 @@ class Molior:
         self.warnings = []
         # Walls built by execute(), Shells on their Faces take their openings
         self.walls = []
+        # where there are posts already, see Repeat.unique
+        self.placed = set()
         for arg in args:
             self.__dict__[arg] = args[arg]
         Molior.style = Style({"share_dir": self.share_dir})
@@ -350,6 +352,8 @@ class Molior:
         for wall in walls:
             wall.init_openings()
         self.refit_doors(walls, components)
+        # a stone goes under a post, so the posts have to be there
+        queued.sort(key=lambda part: bool(getattr(part, "under", None)))
         for part in queued:
             part.execute()
         # doors removed or moved change the circulation Graph
@@ -1261,8 +1265,10 @@ class Molior:
         results = []
         myconfig = Molior.style.get(stylename)
         level = 0
-        if elevation in self.elevations:
-            level = self.elevations[elevation]
+        # a ridge isn't at the level of any storey, it belongs to the one below
+        below = [key for key in self.elevations if key <= elevation]
+        if below:
+            level = self.elevations[max(below)]
         for name in myconfig["traces"]:
             config = myconfig["traces"][name]
             if "condition" in config and config["condition"] == condition:
@@ -1302,6 +1308,7 @@ class Molior:
                     "style_object": Molior.style,
                     "door_targets": getattr(self, "door_targets", {}),
                     "trim_gaps": self.trim_gaps,
+                    "placed": self.placed,
                 }
                 vals.update(config)
                 modules = {

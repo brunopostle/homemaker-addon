@@ -1,0 +1,33 @@
+---
+# X-10 the street side is closed: small high windows, and the front door or gate
+
+house entrance:
+  family: jeonju front door
+  type: door
+  cill: 0.02
+  front: true
+living outside window:
+  family: jeonju small ttisal
+  type: window
+  cill: 1.3
+  head: 0.55
+circulation outside window:
+  family: jeonju small ttisal
+  type: window
+  cill: 1.3
+  head: 0.55
+bedroom outside window:
+  family: jeonju small ttisal
+  type: window
+  cill: 1.3
+  head: 0.55
+kitchen outside window:
+  family: jeonju small ttisal
+  type: window
+  cill: 1.3
+  head: 0.55
+toilet outside window:
+  family: jeonju small ttisal
+  type: window
+  cill: 1.3
+  head: 0.55

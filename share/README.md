@@ -114,6 +114,42 @@ A stair has the style of the floor it stands on.
 - A wall over the gap between two of these, such as the yard end of a carriageway, stands
   on a beam. This is the `covered` condition in `traces.yml`, in the style of the wall.
 
+## Timber frames
+
+These are for a style where posts carry the building, see `jeonju`.
+
+In a `Repeat`:
+
+- `bays: true` makes `spacing` the nearest size of bay rather than the smallest.
+- `unique` is a name. Things with the same name are only drawn once in each place, such as
+  a post where several walls meet. Set `not_start` and `not_end` to `false` as well.
+- `under` is the `unique` name of something else, this is only drawn where there is one.
+- `under_roof: true` is for posts in a gable, each stops at the roof.
+
+In a `Wall`:
+
+- `bay` is the same as the `spacing` of the posts and `post` is half their width. A door
+  moves into the nearest bay, and there is a window in the middle of each of the others.
+- `gable_typename` is the Type of the wall around a roof space.
+
+In an `Extrusion`:
+
+- `level_only: true` leaves it out of a wall with a sloping top.
+- `verge` is how far a ridge carries on over a gable.
+
+`built_over: true` in a `Repeat` or `Extrusion` is for the `open` condition, it is only
+drawn where there is a wall above.
+
+In a `Shell` or `Grillage`:
+
+- `overhang` is how far a roof goes past the walls below, measured on plan. `verge` is the
+  same over a gable. There is none at a party wall.
+- `where` is a list of the floors to draw: `ground`, `upper` for one with something below
+  it, or `yard`.
+- `angle: short` in a `Grillage` is across the narrowest way, as for floor joists.
+
+The `ridge` condition in `traces.yml` is a level ridge.
+
 ## New styles
 
 The scripts in `authoring/` draw the library of a style, see `authoring/README.md`.

@@ -1,0 +1,16 @@
+---
+# See hulls.yml
+
+exterior:
+  class: Wall
+  ifc: IfcWall
+  typename: exterior
+  gable_typename: jeonju lime gable
+  condition: external
+  offset: -0.07
+  inner: 0.07
+  ceiling: 0.54
+  trim: 0.54
+  bay: 2.6
+  post: 0.105
+  do_populate_exterior_openings: 1

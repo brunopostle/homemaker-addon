@@ -1,0 +1,9 @@
+---
+# Gables of lime plaster rather than brick, colour register CR1
+
+wall-panel:
+  class: Shell
+  ifc: IfcWall
+  typename: jeonju lime gable
+  condition: external-panel
+  offset: -0.07

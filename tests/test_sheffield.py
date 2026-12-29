@@ -113,7 +113,7 @@ def test_walls_have_the_colour_of_brick(model):
 
 
 def test_front_door_is_on_the_street(model):
-    if model.building_name == "porch":
+    if model.building_name in ("porch", "hanok"):
         pytest.skip("not on a street")
     doors = [
         wall.chain.graph[wall.chain.edges()[i][0]][1]["face"]

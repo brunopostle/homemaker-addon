@@ -5,7 +5,14 @@ import ifcopenshell.api.root
 import ifcopenshell.api.structural
 
 from .baseclass import TraceClass
-from .geometry import add_2d, subtract_2d, scale_2d, distance_2d, matrix_align
+from .geometry import (
+    add_2d,
+    bay_count,
+    subtract_2d,
+    scale_2d,
+    distance_2d,
+    matrix_align,
+)
 from .ifc import (
     add_face_topology_epsets,
     assign_structural_profile,
@@ -43,10 +50,32 @@ class Repeat(TraceClass):
         self.not_start = True
         self.not_end = True
         self.not_corner = False
+        # 'spacing' is the nearest size of bay, rather than the smallest
+        self.bays = False
+        # things with the same name here aren't drawn twice in the same place, such as
+        # a post where several walls meet. 'placed' is shared by the whole building
+        self.unique = None
+        self.placed = set()
+        # only where there is something with this 'unique' name, as a stone under a post
+        self.under = None
+        # each one stops at the roof, rather than all being the height of the trace, and
+        # is left out if there isn't room for the smallest
+        self.under_roof = False
+        # only in the side of a porch or carriageway that has a wall above
+        self.built_over = False
         self.Extrusion = Extrusion
         self.Repeat = Repeat
         for arg in args:
             self.__dict__[arg] = args[arg]
+
+    def pick_size(self, height):
+        """Height and Type name of the first in the family that is tall enough"""
+        if self.family not in self.style_families:
+            return height - self.ceiling, "error"
+        for size in self.style_families[self.family]:
+            if size["height"] >= height - self.ceiling - 1e-6:
+                break
+        return size["height"], size["typename"]
 
     def execute(self):
         """Generate some ifc"""
@@ -59,17 +88,13 @@ class Repeat(TraceClass):
         style = Molior.style
         myconfig = style.get(self.style)
         # the Type is drawn from 0.0 to the height of its family member
-        type_height = self.height - self.ceiling
-        if self.family in self.style_families:
-            for index in range(len(self.style_families[self.family])):
-                type_height = self.style_families[self.family][index]["height"]
-                if type_height >= self.height - self.ceiling:
-                    break
-            asset_name = self.style_families[self.family][index]["typename"]
-        else:
-            asset_name = "error"
+        type_height, asset_name = self.pick_size(self.height)
 
         segments = self.segments()
+        if self.built_over and not any(
+            self.is_built_over(index) for index in range(segments)
+        ):
+            return None
         self.offset -= self.xshift
 
         # aggregate all segments in the path
@@ -85,8 +110,12 @@ class Repeat(TraceClass):
                 product=path_aggregate,
             )
 
+        # stays None if the only segment is too short for anything
+        aggregate = None
         for id_segment in range(segments):
             if self.length_segment(id_segment) < 2 * self.inset:
+                continue
+            if self.built_over and not self.is_built_over(id_segment):
                 continue
             inset = scale_2d(self.direction_segment(id_segment), self.inset)
             # outside face start and end coordinates
@@ -99,7 +128,9 @@ class Repeat(TraceClass):
             v_out_start = v_out_a
             # space to fill
             length = distance_2d(v_out_a, v_out_b)
-            if self.spacing > 0.0 and self.spacing < length:
+            if self.bays:
+                items = bay_count(length, self.spacing) + 1
+            elif self.spacing > 0.0 and self.spacing < length:
                 items = int(length / self.spacing) + 1
             else:
                 items = 2
@@ -212,6 +243,26 @@ class Repeat(TraceClass):
                             ):
                                 continue
 
+                    height = self.height
+                    if self.under_roof:
+                        height = self.height_at(id_segment, location)
+                        type_height, asset_name = self.pick_size(height)
+                        sizes = self.style_families.get(self.family, [])
+                        if sizes and height - self.ceiling < sizes[0]["height"] - 1e-6:
+                            continue
+
+                    place = (
+                        *[round(value, 2) for value in location[0:2]],
+                        round(self.elevation, 2),
+                    )
+                    if self.under and (self.under, *place) not in self.placed:
+                        continue
+                    if self.unique:
+                        key = (self.unique, *place)
+                        if key in self.placed:
+                            continue
+                        self.placed.add(key)
+
                     entity = api.root.create_entity(
                         self.file,
                         ifc_class=self.ifc,
@@ -257,7 +308,7 @@ class Repeat(TraceClass):
                             scale_2d(subtract_2d(v_path_b, v_path_a), fraction),
                         )
                         start = [*on_path, self.elevation]
-                        end = [*on_path, self.elevation + self.height]
+                        end = [*on_path, self.elevation + height]
                         if is_foundation:
                             # a pile or pad hangs below the trace, as a footing
                             # trace has no height, the member is the Element
@@ -399,7 +450,18 @@ class Repeat(TraceClass):
                         matrix=placement_matrix,
                     )
 
+            # everything here had been drawn already
+            if self.unique and not aggregate.IsDecomposedBy:
+                api.root.remove_product(self.file, product=aggregate)
+                aggregate = None
+
         # segments done
+
+        if segments > 1 and self.unique and not path_aggregate.IsDecomposedBy:
+            api.root.remove_product(self.file, product=path_aggregate)
+            return None
+        if segments == 1 and aggregate is None:
+            return None
 
         if segments > 1:
             top_object = path_aggregate

@@ -1,0 +1,58 @@
+---
+# W3 the lower part of a wall on the street is faced in brick
+
+hwabangbyeok:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: jeonju hwabangbyeok
+  condition: bottom-backward-level
+  break_at_doors: true
+gidan:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: jeonju gidan narrow
+  condition: bottom-backward-level
+
+# Y4 where a yard meets the street there is a brick wall with a gate, C11 no higher than
+# 2.1m. There are only posts if there is a room above, wide
+# enough apart for the gate
+
+yard wall:
+  class: Wall
+  ifc: IfcWall
+  typename: jeonju yard wall
+  condition: open
+  height: 1.85
+  offset: -0.1
+  inner: 0.1
+  ceiling: 0.0
+  do_populate_exterior_openings: 1
+yard wall cap:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: jeonju wall cap
+  condition: open
+  height: 1.85
+  break_at_doors: true
+external-open:
+  condition: noop
+column:
+  class: Repeat
+  ifc: IfcColumn
+  family: jeonju post
+  condition: open
+  ceiling: 0.1
+  offset: 0.0
+  spacing: 4.2
+  bays: true
+  not_start: false
+  not_end: false
+  unique: post
+  built_over: true
+external beam:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: external beam
+  condition: open
+  yshift: -0.24
+  built_over: true

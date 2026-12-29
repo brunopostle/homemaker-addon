@@ -1,0 +1,93 @@
+---
+# The head of every window is under the rail around the building, see traces.yml. Rooms
+# open to the yard, 'jeonju-street' has small high windows instead
+
+house entrance:
+  family: jeonju front door
+  type: door
+  cill: 0.02
+house entrance covered:
+  family: jeonju front door
+  type: door
+  cill: 0.02
+house entrance single storey:
+  family: jeonju front door
+  type: door
+  cill: 0.02
+retail entrance:
+  family: jeonju bunhap
+  type: door
+  cill: 0.02
+house entrance gate:
+  family: jeonju gate
+  type: door
+  cill: 0.0
+living outside door:
+  family: jeonju bunhap
+  type: door
+  cill: 0.02
+circulation outside door:
+  family: jeonju ttisal door
+  type: door
+  cill: 0.02
+bedroom outside door:
+  family: jeonju ttisal door
+  type: door
+  cill: 0.02
+kitchen outside door:
+  family: jeonju panmun
+  type: door
+  cill: 0.02
+toilet sahn door:
+  family: jeonju panmun
+  type: door
+  cill: 0.02
+living outside window:
+  family: jeonju ttisal
+  type: window
+  cill: 0.4
+  head: 0.55
+circulation outside window:
+  family: jeonju ttisal
+  type: window
+  cill: 0.4
+  head: 0.55
+bedroom outside window:
+  family: jeonju ttisal
+  type: window
+  cill: 0.4
+  head: 0.55
+kitchen outside window:
+  family: jeonju ttisal
+  type: window
+  cill: 0.85
+  head: 0.55
+toilet outside window:
+  family: jeonju small ttisal
+  type: window
+  cill: 1.2
+  head: 0.55
+living inside door:
+  family: jeonju single bulbalgi
+  type: door
+  cill: 0.02
+kitchen living inside door:
+  family: jeonju bulbalgi
+  type: door
+  cill: 0.02
+circulation inside door:
+  family: jeonju inside door
+  type: door
+  cill: 0.02
+bedroom inside door:
+  family: jeonju inside door
+  type: door
+  cill: 0.02
+kitchen inside door:
+  family: jeonju inside door
+  type: door
+  cill: 0.02
+toilet inside door:
+  family: jeonju inside door
+  type: door
+  cill: 0.02

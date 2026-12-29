@@ -13,6 +13,7 @@ from topologic_core import Vertex, Edge, Face, FaceUtility
 from .baseclass import TraceClass
 from .geometry import (
     arch_outline,
+    bay_count,
     matrix_align,
     add_2d,
     scale_2d,
@@ -100,6 +101,11 @@ class Wall(TraceClass):
         self.ceiling = 0.35
         # depth of eaves etc. below the top of the wall, that lintels keep clear of
         self.trim = 0.0
+        # Type of the wall around a roof space, None if it is the same as other walls
+        self.gable_typename = None
+        # width of the bays of a timber frame, see fit_bays(), and half that of a post
+        self.bay = 0.0
+        self.post = 0.0
         self.ifc = "IfcWall"
         self.party_wall = False
         # None to take them from the Type, see get_structural_layer()
@@ -225,12 +231,17 @@ class Wall(TraceClass):
 
             # type (IfcVirtualElementType isn't valid)
 
+            typename = self.typename
+            if self.gable_typename and any(
+                cell is not None and cell.Usage() == "void" for cell in cells_ordered
+            ):
+                typename = self.gable_typename
             product_type = get_type_object(
                 self.file,
                 self.style_object,
                 ifc_type=self.ifc + "Type",
                 stylename=self.style,
-                name=self.typename,
+                name=typename,
             )
             api.type.assign_type(
                 self.file,
@@ -829,6 +840,7 @@ class Wall(TraceClass):
                 self.fix_heights(id_segment)
                 self.fix_segment(id_segment)
                 self.steer_door(id_segment, target)
+                self.fit_bays(id_segment)
                 self.alternate_windows(id_segment)
                 self.fix_gable(id_segment)
                 self.close_doorless_face(id_segment, edge[1].get("face"))
@@ -1150,6 +1162,62 @@ class Wall(TraceClass):
                     opening["along"] = limit
                 after = opening
             self.fix_underrun(id_segment)
+
+    def fit_bays(self, id_segment):
+        """Keep openings clear of the posts of a timber frame. A door moves into the
+        nearest bay, and there is a window in the middle of each of the others"""
+        openings = self.openings[id_segment]
+        length = self.length_segment(id_segment)
+        if not self.bay or not openings:
+            return
+        count = bay_count(length, self.bay)
+        if count == 1:
+            return
+        width = length / count
+        result = {}
+
+        def widest(opening, index):
+            """Largest size of the same height that fits in a bay, and its margin"""
+            sizes = self.get_family(opening["family"])["list"]
+            height = sizes[opening["size"]]["height"]
+            choices = [
+                (size["width"], id_size)
+                for id_size, size in enumerate(sizes)
+                if size["height"] == height
+                and size["width"] + 2 * (self.post + size["end"]) <= width + 1e-6
+            ]
+            if not choices:
+                return None
+            size = max(choices)
+            return {**opening, "size": size[1]}, size[0], sizes[size[1]]["end"]
+
+        for opening in openings:
+            db = self.get_family(opening["family"])
+            if db["type"] != "door":
+                continue
+            centre = opening["along"] + db["list"][opening["size"]]["width"] / 2
+            index = min(count - 1, max(0, int(centre / width)))
+            found = widest(opening, index)
+            if found is None:
+                # leave it, somebody has to get in
+                return
+            placed, size, end = found
+            margin = self.post + end + size / 2
+            centre = min(centre, (index + 1) * width - margin)
+            placed["along"] = max(centre, index * width + margin) - size / 2
+            result[index] = placed
+        for opening in openings:
+            if self.get_family(opening["family"])["type"] != "window":
+                continue
+            for index in range(count):
+                found = widest(opening, index)
+                if index in result or found is None:
+                    continue
+                placed, size, _ = found
+                placed["along"] = (index + 0.5) * width - size / 2
+                result[index] = placed
+            break
+        self.openings[id_segment] = [result[index] for index in sorted(result)]
 
     def populate_interior_openings(self, id_segment, type_a, type_b, access):
         """Add an initial door to an interior segment"""

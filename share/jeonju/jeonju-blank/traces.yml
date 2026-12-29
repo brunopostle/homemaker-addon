@@ -1,0 +1,56 @@
+---
+# A wall shared with the plot next door, no openings and the roof stops at the line
+
+exterior:
+  class: Wall
+  ifc: IfcWall
+  typename: exterior
+  gable_typename: jeonju brick gable
+  condition: external
+  offset: -0.07
+  inner: 0.07
+  party_wall: true
+gidan:
+  condition: noop
+gomagi:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: jeonju gomagi deep
+  condition: bottom-backward-level
+yard wall:
+  class: Wall
+  ifc: IfcWall
+  typename: jeonju yard wall
+  condition: open
+  height: 1.85
+  offset: -0.1
+  inner: 0.1
+  party_wall: true
+yard wall cap:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: jeonju wall cap
+  condition: open
+  height: 1.85
+external-open:
+  condition: noop
+column:
+  class: Repeat
+  ifc: IfcColumn
+  family: jeonju post
+  condition: open
+  ceiling: 0.1
+  offset: 0.0
+  spacing: 2.6
+  bays: true
+  not_start: false
+  not_end: false
+  unique: post
+  built_over: true
+external beam:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: external beam
+  condition: open
+  yshift: -0.24
+  built_over: true

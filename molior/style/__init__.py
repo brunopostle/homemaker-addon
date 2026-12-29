@@ -25,6 +25,9 @@ import json
 import inspect
 import ifcopenshell
 
+# the same thing but several times faster, PyYAML may be built without it
+SafeLoader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
 
 class Style:
     """Inheritable style definitions and resources"""
@@ -77,7 +80,7 @@ class Style:
                     self.libraries[stylename] = {}
                 if ext == ".yml":
                     fh = open(os.path.join(root, name), "rb")
-                    data = yaml.safe_load(fh.read())
+                    data = yaml.load(fh.read(), Loader=SafeLoader)
                     fh.close()
 
                     self.data[stylename][prefix] = data
@@ -116,6 +119,13 @@ class Style:
         return any(
             trace.get("condition") == "external"
             and "do_populate_exterior_openings" in trace
+            for trace in self.get(stylename or "default")["traces"].values()
+        )
+
+    def is_party_wall(self, stylename):
+        """Is an outside wall in this style shared with the building next door?"""
+        return any(
+            trace.get("condition") == "external" and trace.get("party_wall")
             for trace in self.get(stylename or "default")["traces"].values()
         )
 

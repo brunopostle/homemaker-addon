@@ -6,7 +6,7 @@ import ifcopenshell.api.root
 import ifcopenshell.api.structural
 import ifcopenshell.api.type
 import numpy as np
-from .baseclass import BaseClass
+from .baseclass import HullClass
 from .geometry import map_to_2d, map_to_2d_simple, matrix_align, inset_path
 from .ifc import (
     add_face_topology_epsets,
@@ -101,7 +101,7 @@ def gravity_loads(condition, normal, altitude=0.0, imposed=None, snow=None):
     }
 
 
-class Shell(BaseClass):
+class Shell(HullClass):
     """A pitched roof or soffit"""
 
     def __init__(self, args=None):
@@ -128,6 +128,11 @@ class Shell(BaseClass):
         )
         body_context = get_context_by_name(self.file, context_identifier="Body")
 
+        inclines = []
+        uniform_pitch = False
+        faces = [face for face in self.hull.faces if self.is_wanted(face[1]["face"])]
+        if not faces:
+            return
         aggregate = api.root.create_entity(
             self.file,
             ifc_class="IfcElementAssembly",
@@ -138,16 +143,14 @@ class Shell(BaseClass):
             product=aggregate,
         )
 
-        inclines = []
-        uniform_pitch = False
-        for face in self.hull.faces:
+        for face in faces:
             normal = face[1]["face"].Normal()
             inclines.append(normal[2])
         if len(inclines) > 1 and abs(max(inclines) - min(inclines)) < 0.01:
             uniform_pitch = True
 
         elevation = None
-        for face in self.hull.faces:
+        for face in faces:
             vertices = [[*string_to_coor(node_str)] for node_str in face[0]]
             normal = face[1]["face"].Normal()
             for vertex in vertices:
@@ -323,6 +326,7 @@ class Shell(BaseClass):
             inner = thickness + self.offset
 
             nodes_2d, matrix, normal_x = map_to_2d(vertices, normal)
+            nodes_2d = self.oversail(face[1]["face"], nodes_2d, matrix)
 
             # create a representation
             if normal[2] < -0.999:

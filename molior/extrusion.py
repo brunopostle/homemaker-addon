@@ -40,6 +40,12 @@ class Extrusion(TraceClass):
         # a plinth has a gap at each door, see Molior.trim_gaps()
         self.break_at_doors = False
         self.trim_gaps = None
+        # leave out the top of a gable, where the height is that of the apex
+        self.level_only = False
+        # only in the side of a porch or carriageway that has a wall above
+        self.built_over = False
+        # how far a ridge carries on over a gable, but not over a hip or a party wall
+        self.verge = 0.0
         # None to take them from the Type, see assign_structural_profile()
         self.structural_material = None
         self.structural_profile = None
@@ -73,6 +79,13 @@ class Extrusion(TraceClass):
         first_element = None
         previous_element = None
         segments = self.segments()
+        wanted = [
+            not (self.level_only and not self.is_level(index))
+            and not (self.built_over and not self.is_built_over(index))
+            for index in range(segments)
+        ]
+        if not any(wanted):
+            return None
 
         # aggregate all segments in the path
 
@@ -88,6 +101,10 @@ class Extrusion(TraceClass):
             )
 
         for id_segment in range(segments):
+            if not wanted[id_segment]:
+                previous_element = None
+                continue
+
             # create an element
 
             linear_element = api.root.create_entity(
@@ -131,6 +148,11 @@ class Extrusion(TraceClass):
                 start_extension += self.extension
             if not self.closed and id_segment == segments - 1:
                 end_extension += self.extension
+            if self.verge and not self.closed:
+                if id_segment == 0 and self.is_over_gable(0):
+                    start_extension += self.verge
+                if id_segment == segments - 1 and self.is_over_gable(segments):
+                    end_extension += self.verge
 
             to_x_axis = [
                 [0.0, 0.0, -1.0, length + end_extension],
@@ -179,12 +201,12 @@ class Extrusion(TraceClass):
                     related_connection="ATSTART",
                     description="MITRE",
                 )
-            else:
+            elif id_segment == 0:
                 first_element = linear_element
 
             previous_element = linear_element
 
-            if self.closed and id_segment == segments - 1:
+            if self.closed and id_segment == segments - 1 and first_element:
                 api.geometry.connect_path(
                     self.file,
                     relating_element=first_element,
@@ -359,6 +381,24 @@ class Extrusion(TraceClass):
             assign_storey_byindex(self.file, top_object, self.building, self.level)
 
         return top_object
+
+    def is_over_gable(self, index):
+        """Is this end of a ridge at the top of an outside wall? one that isn't shared
+        with the building next door"""
+        if not self.__dict__.get("cellcomplex"):
+            return False
+        node = self.chain.edges()[0 if index == 0 else -1][0]
+        data = self.chain.graph[node][1]
+        vertex = data["start_vertex"] if index == 0 else data["end_vertex"]
+        faces_ptr = []
+        vertex.Faces(self.cellcomplex, faces_ptr)
+        return any(
+            face.IsVertical()
+            and face.IsExternal(self.cellcomplex)
+            and face.Centroid().Z() < vertex.Z()
+            and not self.style_object.is_party_wall(face.Get("stylename"))
+            for face in faces_ptr
+        )
 
     def cut_gap(self, element, start, end, depth=1.0, height=4.0):
         """Cut the element from bottom to top between two 2D points on the trace"""

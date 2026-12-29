@@ -1,0 +1,283 @@
+---
+# A timber frame, everything is centred on the lines that were drawn. Posts are about
+# 2.6m apart, 'bay' in the walls is the same so that the openings are between them
+
+exterior:
+  class: Wall
+  ifc: IfcWall
+  typename: exterior
+  gable_typename: jeonju brick gable
+  condition: external
+  offset: -0.07
+  inner: 0.07
+  ceiling: 0.54
+  trim: 0.54
+  bay: 2.6
+  post: 0.105
+  do_populate_exterior_openings: 1
+interior:
+  class: Wall
+  ifc: IfcWall
+  typename: interior
+  condition: internal
+  offset: -0.07
+  inner: 0.07
+  ceiling: 0.37
+  floor: 0.02
+  do_populate_interior_openings: 1
+
+# F1 and F8, a row of posts along each outside wall and open side. Several walls meet at
+# a corner, 'unique' is so that there is only one post there. Walls inside have a post at
+# each end
+
+post:
+  class: Repeat
+  ifc: IfcColumn
+  family: jeonju post
+  condition: external
+  ceiling: 0.1
+  offset: 0.0
+  spacing: 2.6
+  bays: true
+  not_start: false
+  not_end: false
+  unique: post
+  under_roof: true
+  structural_profile: &post
+    - IfcRectangleProfileDef
+    - ProfileType: AREA
+      XDim: 0.21
+      YDim: 0.21
+column:
+  class: Repeat
+  ifc: IfcColumn
+  family: jeonju post
+  condition: open
+  ceiling: 0.1
+  offset: 0.0
+  spacing: 2.6
+  bays: true
+  not_start: false
+  not_end: false
+  unique: post
+  under_roof: true
+  structural_profile: *post
+internal post:
+  class: Repeat
+  ifc: IfcColumn
+  family: jeonju post
+  condition: internal
+  ceiling: 0.1
+  offset: 0.0
+  spacing: 0.0
+  not_start: false
+  not_end: false
+  unique: post
+  under_roof: true
+  structural_profile: *post
+
+# G5 a stone under each post, the top is level with the floor
+
+base stone:
+  class: Repeat
+  ifc: IfcFooting
+  family: jeonju juchu
+  condition: bottom-backward-level
+  offset: 0.0
+  yshift: -0.4
+  spacing: 2.6
+  bays: true
+  not_start: false
+  not_end: false
+  unique: stone
+  under: post
+internal base stone:
+  class: Repeat
+  ifc: IfcFooting
+  family: jeonju juchu
+  condition: internal-footing
+  offset: 0.0
+  yshift: -0.4
+  spacing: 2.6
+  bays: true
+  not_start: false
+  not_end: false
+  unique: stone
+  under: post
+
+# F2 beams on top of the posts, and a sill between them at the bottom
+
+beam:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: jeonju beam
+  condition: external
+  yshift: -0.24
+  level_only: true
+internal beam:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: jeonju beam
+  condition: internal
+  yshift: -0.24
+  level_only: true
+external beam:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: external beam
+  condition: open
+  yshift: -0.24
+  level_only: true
+covered beam:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: external beam
+  condition: covered
+  yshift: -0.24
+upper sill:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: jeonju beam
+  condition: internal-beam
+  yshift: -0.24
+ground beam:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: jeonju ground sill
+  condition: bottom-backward-level
+  yshift: -0.06
+internal ground beam:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: jeonju ground sill
+  condition: internal-footing
+  yshift: -0.06
+
+# rails between the posts, over the windows and at the floor
+
+rail:
+  class: Extrusion
+  ifc: IfcMember
+  typename: jeonju rail
+  condition: external
+  yshift: -0.49
+  level_only: true
+sill:
+  class: Extrusion
+  ifc: IfcMember
+  typename: jeonju sill
+  condition: external
+  height: 0.0
+  yshift: 0.06
+  break_at_doors: true
+
+# F6 a row of small blocks between the rail and the beam, under the eaves
+
+soro:
+  class: Repeat
+  ifc: IfcMember
+  family: jeonju soro
+  condition: top-backward-up
+  offset: 0.0
+  yshift: -0.44
+  spacing: 0.3
+  inset: 0.3
+
+# R4 and F2, the ridge
+
+ridge purlin:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: jeonju ridge purlin
+  condition: ridge
+  yshift: -0.26
+  verge: 0.85
+ridge tiles:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: jeonju ridge tiles
+  condition: ridge
+  verge: 0.95
+
+# G2 the raised base, and W4 infill between this and the sill
+
+gidan:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: jeonju gidan
+  condition: bottom-backward-level
+gomagi:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: jeonju gomagi
+  condition: bottom-backward-level
+
+# not used, the eaves are the ends of the rafters
+
+eaves corona:
+  condition: noop
+eaves gutter:
+  condition: noop
+eaves tiles:
+  condition: noop
+parapet:
+  condition: noop
+coping:
+  condition: noop
+crown:
+  condition: noop
+
+# yards and porches are floored by hulls
+
+outside-floor:
+  condition: noop
+sahn-floor:
+  condition: noop
+outside-space:
+  class: Space
+  condition: outside
+  inner: 0.07
+  predefined_type: EXTERNAL
+  psets:
+    Pset_SpaceCommon:
+      IsExternal: true
+sahn-space:
+  class: Space
+  condition: sahn
+  inner: 0.07
+  predefined_type: EXTERNAL
+  psets:
+    Pset_SpaceCommon:
+      IsExternal: true
+stair:
+  class: Stair
+  condition: stair
+  nosing: 0.02
+  spacing: 0.14
+
+# These are only drawn by the grillages in hulls.yml
+
+joist:
+  class: Extrusion
+  ifc: IfcMember
+  typename: jeonju joist
+  condition: noop
+  yshift: -0.12
+rafter:
+  class: Extrusion
+  ifc: IfcMember
+  typename: jeonju rafter
+  condition: noop
+  yshift: -0.06
+purlin:
+  class: Extrusion
+  ifc: IfcMember
+  typename: jeonju purlin
+  condition: noop
+  yshift: -0.21
+cover tile:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: jeonju cover tile
+  condition: noop
+  yshift: 0.21
