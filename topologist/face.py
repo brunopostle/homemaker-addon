@@ -248,6 +248,33 @@ def IsWalled(self):
     return self.Get("walled") == "True"
 
 
+def IsClear(self, host_topology):
+    """Is there nothing here? as both sides are 'outside' and it isn't an arcade"""
+    cells_ptr = self.Cells_Cached(host_topology)
+    return (
+        len(cells_ptr) == 2
+        and all(cell.IsOutside() for cell in cells_ptr)
+        and not self.IsOpen(host_topology)
+    )
+
+
+def WallsAbove(self, host_topology):
+    """The vertical Faces standing on the top of this one, if anything is drawn there"""
+    edges_ptr = []
+    self.EdgesTop(edges_ptr)
+    result = []
+    for edge in edges_ptr:
+        for face in edge.Faces_Cached(host_topology):
+            if (
+                face.IsVertical()
+                and not face.IsSame(self)
+                and not face.IsClear(host_topology)
+                and face.AxisOuter()
+            ):
+                result.append(face)
+    return result
+
+
 # FIXME doesn't appear to be in use
 def FaceAbove(self, host_topology):
     """Is there a vertical Face attached above to a horizontal top Edge? Returns None or a single Face"""
@@ -564,6 +591,8 @@ setattr(topologic_core.Face, "IsExternal", IsExternal)
 setattr(topologic_core.Face, "IsWorld", IsWorld)
 setattr(topologic_core.Face, "IsOpen", IsOpen)
 setattr(topologic_core.Face, "IsWalled", IsWalled)
+setattr(topologic_core.Face, "IsClear", IsClear)
+setattr(topologic_core.Face, "WallsAbove", WallsAbove)
 setattr(topologic_core.Face, "FaceAbove", FaceAbove)
 setattr(topologic_core.Face, "FacesBelow", FacesBelow)
 setattr(topologic_core.Face, "CellsBelow", CellsBelow)

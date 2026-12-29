@@ -377,5 +377,14 @@ def post(name, height):
 for size in range(210, 350, 10):
     post(f"column_{size}", size / 100)
 
+# a beam as thick as the wall that stands on it, over the way from a carriageway to a yard
+
+add_moulding(
+    "IfcBeamType",
+    "bressumer",
+    oak,
+    [(-0.08, 0.0), (-0.08, -0.32), (OUT, -0.32), (OUT, 0.0)],
+)
+
 finish("foxhouse")
 result = len(types)

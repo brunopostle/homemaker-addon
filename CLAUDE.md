@@ -112,6 +112,7 @@ Traces and hulls have "condition" attributes that determine their purpose:
 - `external` - exterior walls facing outside
 - `internal` - interior partition walls
 - `open` - open edges (no solid wall, but may have columns/beams)
+- `covered` - a gap between two outside spaces with a wall above it, this needs a beam
 - `top-*` - roof/ceiling elements
 - `bottom-*` - floor/foundation elements
 - `panel` - roof panels

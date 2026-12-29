@@ -75,6 +75,9 @@ In `traces.yml`:
 - Rooms have doors to the upper storey of a gallery, but only windows to the air above a
   yard.
 
+- A wall over the gap between two of these, such as the yard end of a carriageway, stands
+  on a beam. This is the `covered` condition in `traces.yml`, in the style of the wall.
+
 ## New styles
 
 The scripts in `authoring/` draw the library of a style, see `authoring/README.md`.

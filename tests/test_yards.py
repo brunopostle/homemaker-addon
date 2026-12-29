@@ -295,3 +295,45 @@ def test_porch_ceiling_is_under_the_roof():
     assert (low[2], high[2]) == pytest.approx((2.75, 3.02), abs=0.001)
     # clear of the doors
     assert all(door[1][2] < low[2] for door in boxes(model, "IfcDoor"))
+
+
+def carriageway(rooms_above, style="default"):
+    """A way through under a building, from the south to a yard"""
+    rooms = [
+        room(0, 5, "living", style=style),
+        room(5, 9, "outside", style=style, south="sheffield-street", east="blank"),
+        room(0, 9, "sahn", y0=6.0, y1=12.0, style=style),
+        room(0, 5, "living", 3.0, style=style),
+    ]
+    rooms += [room(x0, x1, "bedroom", 3.0, style=style) for x0, x1 in rooms_above]
+    return build(rooms)
+
+
+@pytest.mark.parametrize("rooms_above", [[(5, 9)], [(5, 7), (7, 9)]])
+def test_beam_at_the_yard_end_of_a_carriageway(rooms_above):
+    beams = boxes(carriageway(rooms_above), "IfcBeam", "covered beam")
+    assert beams
+    # all of the way across, under the wall
+    assert min(low[0] for low, high in beams) == pytest.approx(5.0)
+    assert max(high[0] for low, high in beams) == pytest.approx(9.0)
+    for low, high in beams:
+        assert high[2] == pytest.approx(3.0)
+        assert low[1] < 6.0 and high[1] > 6.24
+
+
+def test_no_beam_if_there_is_no_wall_above():
+    assert not boxes(carriageway([]), "IfcBeam", "covered beam")
+
+
+@pytest.mark.parametrize("style", ["sheffield", "almunecar", "foxhouse"])
+def test_beam_is_as_thick_as_the_wall(style):
+    model = carriageway([(5, 9)], style)
+    ((low, high),) = boxes(model, "IfcBeam", "covered beam")
+    walls = [
+        wall
+        for wall in boxes(model, "IfcWall", "exterior")
+        if wall[0][2] > 2.9 and wall[0][0] > 4.0 and wall[0][1] > 5.0
+    ]
+    ((low_wall, high_wall),) = walls
+    assert (low[1], high[1]) == pytest.approx((low_wall[1], high_wall[1]), abs=0.001)
+    assert high[2] == pytest.approx(low_wall[2])

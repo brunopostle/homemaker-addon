@@ -92,3 +92,10 @@ sahn-space:
   psets:
     Pset_SpaceCommon:
       IsExternal: true
+covered beam:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: bressumer
+  condition: covered
+  offset: 0.0
+  extension: 0.0

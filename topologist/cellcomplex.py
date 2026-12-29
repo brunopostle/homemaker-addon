@@ -223,6 +223,22 @@ def GetTraces(self):
                         back_cell=back_cell,
                     )
 
+                # a wall over a gap between two 'outside' Cells, such as the way from a
+                # carriageway to a yard, stands on a beam. This faces the same way
+                for above in face.WallsAbove(self) if face.IsClear(self) else []:
+                    axis_above = above.AxisOuter()
+                    mytraces.add_axis(
+                        "covered",
+                        elevation,
+                        height,
+                        above.Get("stylename") or "default",
+                        start_vertex=axis_above[0],
+                        end_vertex=axis_above[1],
+                        face=face,
+                        front_cell=front_cell,
+                        back_cell=back_cell,
+                    )
+
                 # collect foundation strips, a wall facing an 'outside' Cell isn't on
                 # the perimeter of the mesh so it needs one the same as an internal wall
                 if face.IsInternal(self) or (

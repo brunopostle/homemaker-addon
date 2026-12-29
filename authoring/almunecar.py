@@ -27,7 +27,9 @@ lime_floor = Material("Almunecar lime floor", (0.82, 0.76, 0.66), density=1800)
 signinum = Material("Almunecar opus signinum", (0.70, 0.42, 0.34), density=1800)
 pebbles = Material("Almunecar pebble paving", (0.60, 0.58, 0.54), density=2200)
 stone = Material("Almunecar limestone", (0.80, 0.75, 0.65), density=2400)
-timber = Material("Almunecar timber", (0.45, 0.29, 0.17), density=500)
+timber = Material(
+    "Almunecar timber", (0.45, 0.29, 0.17), young=11.0e9, poisson=0.3, density=500
+)
 iron = Material("Almunecar wrought iron", (0.10, 0.10, 0.11), density=7800)
 glass = Material("Almunecar glass", (0.35, 0.45, 0.50), transparency=0.3, density=2500)
 
@@ -353,6 +355,15 @@ add_moulding(
     "coping",
     teja,
     [(OUT + 0.04, 0.9), (OUT + 0.04, 0.93), (0.205, 0.97), (0.04, 0.93), (0.04, 0.9)],
+)
+
+# a beam as thick as the wall that stands on it, over the way from a carriageway to a yard
+
+add_moulding(
+    "IfcBeamType",
+    "bressumer",
+    timber,
+    [(-0.08, 0.0), (-0.08, -0.32), (OUT, -0.32), (OUT, 0.0)],
 )
 
 finish("almunecar")

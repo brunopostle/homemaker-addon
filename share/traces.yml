@@ -37,6 +37,15 @@ external beam:
   condition: open
   offset: 0.0
   extension: 0.0
+# a wall over the gap between two outside spaces stands on this, as at the yard end of
+# a covered carriageway
+covered beam:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: external beam
+  condition: covered
+  offset: 0.0
+  extension: 0.0
 column:
   class: Repeat
   ifc: IfcColumn
