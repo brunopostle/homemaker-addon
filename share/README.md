@@ -72,6 +72,17 @@ These are only drawn if a style has a rule for them, the default style doesn't.
   4m if this isn't given. Use the `external-panel` condition for a gable that is a
   separate triangle, and `external` for one that is part of the wall below. The origin of
   the Type is the top of the gable, on the outside face of the wall.
+  - `place: wall` puts one above each wall instead. This is where the ridge crosses over
+    the wall, otherwise near the middle. The origin of the Type is the top of the roof
+    here, or the eaves for an outside wall. A gable is left to the rules above.
+    `width` is the space it needs, so it isn't over a window or door if there is room.
+    Use the `internal` condition with an `offset` of 0, and a Type that is centred on
+    y=0, or `external`.
+  - `place: floor` puts one in the middle of each floor, use the `sahn` condition for a
+    stack in a yard. The origin is on the ground.
+
+  A style with these rules is meant for the few walls that have a stack, see
+  `sheffield/sheffield-stack`.
 - `class: Quoin` with `condition: corner` in `traces.yml` draws stones up each outside
   corner, `long` and `short` in turn, about `course` high and standing out by
   `projection`. Only where the style of the wall around the corner has a rule too, so

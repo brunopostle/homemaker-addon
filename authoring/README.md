@@ -13,12 +13,13 @@ changed as text. They need `ifcmcp`.
    depends on its class and name. `*.ifc` is in `.gitignore`, so a new library needs
    `git add -f`.
 4. Write the rules. The base style has the construction, subfolders have variants for
-   individual walls: `STYLE-street`, `STYLE-blank` for party walls, `STYLE-works`.
+   individual walls: `STYLE-street`, `STYLE-blank` for party walls, `STYLE-works`,
+   `STYLE-stack` for walls with a chimney.
    Style names have to be unique. A Type can replace one of the default style by having
    the same name.
 5. `python3 authoring/examples.py STYLE OUTPUT_DIR` builds a terrace, courtyard,
-   gabled house, porch, gallery, patio, shop and hanok, with pictures, and lists missing Types. Run
-   it for `default` too, to compare.
+   gabled house, porch, gallery, patio, shop, a house with chimney stacks
+   and a hanok, with pictures, and lists missing Types. Run it for `default` too, to compare.
 
 Things to know:
 

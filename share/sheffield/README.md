@@ -14,6 +14,8 @@ Welsh slate, houses have sashes and workshops have rows of small-paned casements
 - `sheffield-foundry` is a workshop with round-headed windows, alternately taller and
   shorter, and tall stacks held by iron straps.
 - `sheffield-blank` is for party walls.
+- `sheffield-stack` is for a wall with a chimney stack in it, or the floor of a `sahn`
+  Cell with a tall stack standing in the middle.
 
 The library is drawn by `authoring/sheffield.py`, edit this rather than the IFC file.
 
@@ -41,6 +43,8 @@ Codes are those of the form language, see Sources.
 | T5 timber gallery | `column_*` and `external beam` |
 | R6 gable stacks | `gable chimney` hull, `sheffield_chimney` |
 | R6 tall stack with iron straps | `sheffield_chimney_workshop`, in `sheffield-foundry` |
+| R6 side wall stacks | `sheffield_chimney_side`, outside walls in `sheffield-stack` |
+| R6 stack in a yard | `sheffield_chimney_yard`, yard floor in `sheffield-stack` |
 | O8 round-headed windows, alternately taller and shorter | `sheffield-foundry` |
 | T8 covered carriageway | an `outside` Cell with rooms over it |
 | M1 iron corner straps | part of `sheffield_casement_*` |
@@ -52,13 +56,13 @@ These don't come from the form language, they are needed to finish a building: b
 eaves with an iron gutter, a parapet and lead for flat roofs (which it rules out for a
 whole building), plaster inside and floorboards. Stairs are a guess too: painted softwood
 with stick balusters and an oak handrail in houses, stone with iron railings in
-`sheffield-works`. So are the clay ridge and hip tiles and lead valleys.
+`sheffield-works`. So are the clay ridge and hip tiles and lead valleys, a stack
+on the ridge over an inside wall in `sheffield-stack`, and the size of the yard stack.
 
 Not expressed yet:
 
 | Element | Why |
 |---|---|
-| R6 side wall stacks, and stacks in a yard | stacks are only placed on gables |
 | W6 stone jambs | windows have a stone lintel and cill, but brick sides |
 | Joisted floors | floors are the concrete slabs of the default style |
 

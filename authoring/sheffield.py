@@ -582,15 +582,16 @@ for size in range(210, 350, 10):
     post(f"column_{size}", size / 100)
 
 # R6 stacks, on a gable. The origin is the top of the gable on the outside face of the
-# wall. The tall one is held by iron straps, as at Russell Works
+# wall. The tall one is held by iron straps, as at Russell Works. A side wall stack starts
+# at the eaves so it is taller, one on a ridge is centred on the wall below
 
 
-def chimney(name, width, height, brick, pots=0, straps=0):
-    y0, y1 = 0.03, 0.555
+def chimney(name, width, height, brick, pots=0, straps=0, y0=0.03, base=-0.7):
+    y1 = y0 + 0.525
     middle = (y0 + y1) / 2
     x = width / 2
     items = [
-        upright(rectangle(-x, y0, x, y1), -0.7, height + 0.7, brick),
+        upright(rectangle(-x, y0, x, y1), base, height - base, brick),
         # oversailing courses
         upright(
             rectangle(-x - 0.03, y0 - 0.03, x + 0.03, y1 + 0.03), height, 0.075, brick
@@ -623,6 +624,30 @@ def chimney(name, width, height, brick, pots=0, straps=0):
 
 chimney("sheffield_chimney", 1.35, 1.2, red_brick, pots=4)
 chimney("sheffield_chimney_workshop", 0.8, 3.6, common_brick, straps=3)
+chimney("sheffield_chimney_ridge", 1.35, 1.2, red_brick, pots=4, y0=-0.2625)
+chimney("sheffield_chimney_side", 0.9, 2.8, red_brick, pots=2, base=-0.2)
+
+# a stack that stands in a yard, as at Butcher Works, on a wider base. The origin is the
+# middle of it at ground level
+
+
+def yard_chimney(name, brick):
+    def square(half):
+        return rectangle(-half, -half, half, half)
+
+    items = [
+        upright(square(0.7), -0.3, 2.7, brick),
+        upright(square(0.74), 2.4, 0.15, ashlar),
+        upright(square(0.5), 2.55, 8.45, brick),
+        upright(square(0.54), 11.0, 0.15, brick),
+        upright(square(0.58), 11.15, 0.3, brick, hole=square(0.3)),
+    ]
+    for z in (4.5, 6.5, 8.5, 10.5):
+        items.append(upright(square(0.512), z, 0.08, iron))
+    add_body(add_type("IfcChimneyType", name, brick), items)
+
+
+yard_chimney("sheffield_chimney_yard", common_brick)
 
 # O8 round-headed windows, alternately taller and shorter, metal bars in a wooden frame
 

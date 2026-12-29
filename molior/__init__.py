@@ -1439,8 +1439,9 @@ class Molior:
                 results.append(part)
         return results
 
-    def trim_gaps(self, face):
-        """Pairs of 2D points, either side of each door or arch in the Walls on a Face"""
+    def trim_gaps(self, face, every=False):
+        """Pairs of 2D points, either side of each door or arch in the Walls on a Face, or
+        of 'every' opening"""
         index = face.Get("index")
         gaps = []
         for wall in self.walls:
@@ -1449,7 +1450,7 @@ class Molior:
                     continue
                 for id_opening, opening in enumerate(wall.openings[id_segment]):
                     db = wall.get_family(opening["family"])
-                    if not wall.is_way_through(opening):
+                    if not (every or wall.is_way_through(opening)):
                         continue
                     size = db["list"][opening["size"]]
                     # a door surround stands on the ground beside the door
@@ -1497,7 +1498,9 @@ class Molior:
                     "style_families": myconfig["families"],
                     "style_object": Molior.style,
                     "opening_holes": self.opening_holes,
+                    "trim_gaps": self.trim_gaps,
                     "finishes": self.finishes,
+                    "placed": self.placed,
                 }
                 vals.update(config)
                 modules = {

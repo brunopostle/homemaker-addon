@@ -26,6 +26,7 @@ class Styles:
         self.main = name
         self.street = name + "-street" if name + "-street" in known else name
         self.blank = name + "-blank" if name + "-blank" in known else "blank"
+        self.stack = name + "-stack" if name + "-stack" in known else name
         self.works = name + "-works" if name + "-works" in known else name
 
 
@@ -207,6 +208,43 @@ def shop(s):
     return rooms, gable_roof(0, 0, 9.4, 8, 6.3, s.main)
 
 
+def stacks(s):
+    """A house with a stack on the ridge, one in a side wall and one in the yard"""
+    rooms = []
+    for z in (0.0, 3.0):
+        ground = z == 0.0
+        front = {"south": s.street}
+        rooms += [
+            room(
+                0,
+                0,
+                5,
+                6,
+                z,
+                "living" if ground else "bedroom",
+                s.main,
+                east=s.stack,
+                **front,
+            ),
+            room(5, 0, 7.4, 6, z, "stair", s.main, west=s.stack, **front),
+            room(
+                7.4,
+                0,
+                12,
+                6,
+                z,
+                "kitchen" if ground else "bedroom",
+                s.main,
+                north=s.stack,
+                **front,
+            ),
+        ]
+    walls = {"north": s.blank, "east": s.blank, "west": s.blank}
+    yard = room(0, 6, 12, 13, 0, "sahn", s.main, **walls)
+    yard["face_styles"][0] = s.stack
+    return rooms + [yard], gable_roof(0, 0, 12, 6, 6.0, s.main)
+
+
 def hanok(s):
     """A single storey house two rooms deep, with a porch in the middle of the front"""
     rooms = [
@@ -229,6 +267,7 @@ BUILDINGS = {
     "gallery": gallery,
     "patio": patio,
     "shop": shop,
+    "stacks": stacks,
     "hanok": hanok,
 }
 

@@ -423,37 +423,47 @@ for size in range(210, 350, 10):
 add_type("IfcCoveringType", "foxhouse_quoin", ashlar, "CLADDING")
 
 # a stack on a gable, the shafts are set diagonally. The origin is the top of the gable
-# on the outside face of the wall
+# on the outside face of the wall. One on a ridge is centred on the wall below, and one in
+# a side wall starts at the eaves so it is taller
 
 
-def chimney():
-    y0, y1 = 0.03, 0.63
+def chimney(name, shafts=4, y0=0.03, base=-0.75, rise=0.0):
+    y1 = y0 + 0.6
+    x1 = 0.24 * shafts + 0.02
     middle = (y0 + y1) / 2
     items = [
-        upright(rectangle(-0.98, y0, 0.98, y1), -0.75, 1.15, gritstone),
-        upright(rectangle(-1.03, y0 - 0.05, 1.03, y1 + 0.05), 0.4, 0.12, ashlar),
+        upright(rectangle(-x1, y0, x1, y1), base, rise + 0.4 - base, gritstone),
+        upright(
+            rectangle(-x1 - 0.05, y0 - 0.05, x1 + 0.05, y1 + 0.05),
+            rise + 0.4,
+            0.12,
+            ashlar,
+        ),
     ]
-    for x in (-0.72, -0.24, 0.24, 0.72):
+    for i in range(shafts):
+        x = round(0.48 * i - 0.24 * (shafts - 1), 3)
         items += [
             upright(
                 polygon(x, middle, 0.225, 4),
-                0.52,
+                rise + 0.52,
                 1.3,
                 ashlar,
                 hole=polygon(x, middle, 0.13, 4),
             ),
             upright(
                 polygon(x, middle, 0.27, 4),
-                1.82,
+                rise + 1.82,
                 0.1,
                 ashlar,
                 hole=polygon(x, middle, 0.13, 4),
             ),
         ]
-    add_body(add_type("IfcChimneyType", "foxhouse_chimney", gritstone), items)
+    add_body(add_type("IfcChimneyType", name, gritstone), items)
 
 
-chimney()
+chimney("foxhouse_chimney")
+chimney("foxhouse_chimney_ridge", y0=-0.3)
+chimney("foxhouse_chimney_side", shafts=2, base=-0.2, rise=1.4)
 
 # a beam as thick as the wall that stands on it, over the way from a carriageway to a yard
 

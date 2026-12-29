@@ -1,0 +1,26 @@
+---
+# a wall with a chimney stack in it, on the ridge if the wall is below this, or a yard
+# with one standing in the middle
+
+side wall chimney:
+  class: Chimney
+  ifc: IfcChimney
+  typename: sheffield_chimney_side
+  condition: external
+  place: wall
+  offset: -0.25
+  width: 1.02
+ridge chimney:
+  class: Chimney
+  ifc: IfcChimney
+  typename: sheffield_chimney_ridge
+  condition: internal
+  place: wall
+  offset: 0.0
+yard chimney:
+  class: Chimney
+  ifc: IfcChimney
+  typename: sheffield_chimney_yard
+  condition: sahn
+  place: floor
+  offset: 0.0
