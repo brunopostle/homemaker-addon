@@ -18,7 +18,12 @@ sys.path.insert(0, os.path.join(ROOT, "authoring"))
 
 import examples  # noqa: E402
 from molior import Molior  # noqa: E402
-from molior.geometry import bay_count, offset_edges  # noqa: E402
+from molior.geometry import (  # noqa: E402
+    bay_count,
+    offset_edges,
+    overlap_2d,
+    point_on_segment,
+)
 from molior.ifc import get_placement  # noqa: E402
 from molior.rooms import document_to_faces_and_widgets  # noqa: E402
 from molior.style import Style  # noqa: E402
@@ -120,6 +125,49 @@ def test_walls_are_not_structure(model):
     )
     names = {item.Name for item in model.file.by_type("IfcStructuralCurveMember")}
     assert {"jeonju/post", "jeonju/beam", "jeonju/rafter", "jeonju/joist"} <= names
+
+
+def test_members_reach_their_connections(model):
+    """beams end to end in one wall are each connected to what is on them, and not to
+    a rafter on the next one, the analyser refuses this"""
+
+    def ends(member):
+        edge = member.Representation.Representations[0].Items[0]
+        return [
+            vertex.VertexGeometry.Coordinates
+            for vertex in (edge.EdgeStart, edge.EdgeEnd)
+        ]
+
+    beams_with_rafters = set()
+    for relation in model.file.by_type("IfcRelConnectsStructuralMember"):
+        member = relation.RelatingStructuralMember
+        connection = relation.RelatedStructuralConnection
+        if not member.is_a("IfcStructuralCurveMember"):
+            continue
+        # a joist that stops at the face of a beam
+        if relation.is_a("IfcRelConnectsWithEccentricity"):
+            continue
+        start, end = ends(member)
+        if connection.is_a("IfcStructuralPointConnection"):
+            vertex = connection.Representation.Representations[0].Items[0]
+            point = vertex.VertexGeometry.Coordinates
+            assert point_on_segment(point, start, end, tolerance=0.02), member.Name
+            is_level = abs(start[2] - end[2]) < 0.001
+            if is_level and connection.Name == "Column base connection":
+                beams_with_rafters.add(member)
+        else:
+            assert overlap_2d(start, end, *ends(connection)) > 0.01, member.Name
+    assert beams_with_rafters
+
+
+def test_overlap_2d():
+    edge = [2.0, 1.0, 3.0], [6.0, 1.0, 3.0]
+    assert overlap_2d([0.0, 1.0], [10.0, 1.0], *edge) == pytest.approx(4.0)
+    # either way round, and part of the edge
+    assert overlap_2d([5.0, 1.0], [0.0, 1.0], *edge) == pytest.approx(3.0)
+    # end to end, and further along
+    assert overlap_2d([6.0, 1.0], [9.0, 1.0], *edge) == pytest.approx(0.0)
+    assert overlap_2d([8.0, 1.0], [9.0, 1.0], *edge) < 0.0
 
 
 def test_eaves_are_deep_enough():

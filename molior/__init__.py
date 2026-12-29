@@ -46,6 +46,7 @@ from .geometry import (
     distance_3d,
     distance_to_line_2d,
     line_crossing_2d,
+    overlap_2d,
 )
 from .ifc import (
     init,
@@ -701,6 +702,8 @@ class Molior:
                             and at_end
                             and distance_to_line_2d(start_coors, start, end) < 0.01
                             and distance_to_line_2d(end_coors, start, end) < 0.01
+                            # not another member further along the same line
+                            and overlap_2d(start_coors, end_coors, start, end) > 0.01
                         )
 
                         # member is horizontal and coincides with this horizontal connection
@@ -802,8 +805,19 @@ class Molior:
         for item in point_list:
             connection_point = item[0]
             connection_curve = item[1]
+            vertex = connection_point.Representation.Representations[0].Items[0]
             for rel in connection_curve.ConnectsStructuralMembers:
                 member = rel.RelatingStructuralMember
+                # several members can be on the same Edge, end to end
+                if member.is_a("IfcStructuralCurveMember"):
+                    curve_edge = member.Representation.Representations[0].Items[0]
+                    if not point_on_segment(
+                        vertex.VertexGeometry.Coordinates,
+                        curve_edge.EdgeStart.VertexGeometry.Coordinates,
+                        curve_edge.EdgeEnd.VertexGeometry.Coordinates,
+                        tolerance=0.01,
+                    ):
+                        continue
                 api.structural.add_structural_member_connection(
                     self.file,
                     relating_structural_member=member,

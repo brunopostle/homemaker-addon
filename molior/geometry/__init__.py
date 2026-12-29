@@ -339,6 +339,18 @@ def line_crossing_2d(start, end, edge_start, edge_end, tolerance=0.001):
     return add_2d(edge_start[0:2], scale_2d(along, edge))
 
 
+def overlap_2d(start, end, edge_start, edge_end):
+    """Length in plan of the part of an edge that is beside a line segment, zero or
+    less if the segment is beyond the edge"""
+    direction = normalise_2d(subtract_2d(edge_end[0:2], edge_start[0:2]))
+    length = distance_2d(edge_start[0:2], edge_end[0:2])
+    along = []
+    for point in (start, end):
+        offset = subtract_2d(point[0:2], edge_start[0:2])
+        along.append(offset[0] * direction[0] + offset[1] * direction[1])
+    return min(max(along), length) - max(min(along), 0.0)
+
+
 def distance_to_line_2d(point, start, end):
     """Distance in plan from a point to the line through start and end"""
     direction = normalise_2d(subtract_2d(end[0:2], start[0:2]))
