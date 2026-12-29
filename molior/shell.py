@@ -328,7 +328,12 @@ class Shell(BaseClass):
             if normal[2] < -0.999:
                 extrude_height = thickness
                 extrude_direction = [0.0, 0.0, -1.0]
-                matrix = matrix @ matrix_align([0.0, 0.0, inner], [1.0, 0.0, 0.0])
+                # drawn from the bottom up, a floor is under the Face whichever way
+                # this points, but a soffit hangs from it
+                bottom = inner
+                if getattr(self, "condition", None) == "soffit":
+                    bottom = -self.offset
+                matrix = matrix @ matrix_align([0.0, 0.0, bottom], [1.0, 0.0, 0.0])
             elif float(normal_x[2]) < 0.001 or not uniform_pitch:
                 extrude_height = thickness
                 extrude_direction = [0.0, 0.0, 1.0]

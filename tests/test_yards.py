@@ -6,6 +6,7 @@ import sys
 import ifcopenshell.geom
 import ifcopenshell.util.shape
 import pytest
+from topologic_core import Face, Vertex
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
@@ -268,3 +269,29 @@ def test_wall_beside_columns_has_a_square_end():
     (low, high), *others = boxes(model, "IfcWall", "openwall")
     assert not others
     assert (low[1], high[1]) == pytest.approx((0.0, 6.0))
+
+
+def test_porch_ceiling_is_under_the_roof():
+    """A soffit hangs down into the porch, it isn't in the roof space"""
+    rooms = [
+        room(0, 5, "living"),
+        room(5, 8, "outside", y1=2.0),
+        room(5, 8, "circulation", y0=2.0),
+    ]
+    faces, widgets = rooms_to_faces_and_widgets(rooms)
+    faces += [
+        Face.ByVertices([Vertex.ByCoordinates(*vertex) for vertex in vertices])
+        for vertices in (
+            [[0, 0, 3], [8, 0, 3], [8, 3, 5], [0, 3, 5]],
+            [[8, 6, 3], [0, 6, 3], [0, 3, 5], [8, 3, 5]],
+            [[8, 0, 3], [8, 6, 3], [8, 3, 5]],
+            [[0, 6, 3], [0, 0, 3], [0, 3, 5]],
+        )
+    ]
+    model = Molior.from_faces_and_widgets(faces=faces, widgets=widgets, share_dir=SHARE)
+    model.execute()
+    ((low, high),) = boxes(model, "IfcCovering", "ceiling-soffit")
+    assert (low[0], high[0]) == pytest.approx((5.0, 8.0))
+    assert (low[2], high[2]) == pytest.approx((2.75, 3.02), abs=0.001)
+    # clear of the doors
+    assert all(door[1][2] < low[2] for door in boxes(model, "IfcDoor"))
