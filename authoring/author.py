@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 def author(name, path):
     session = IfcSession(allow_execute=True)
     session.ifc_new("IFC4")
-    code = ""
+    code = f"HERE = {HERE!r}\n"
     for script in ("common", name):
         with open(os.path.join(HERE, script + ".py")) as handle:
             code += handle.read() + "\n"

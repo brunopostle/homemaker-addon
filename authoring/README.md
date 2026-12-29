@@ -22,6 +22,8 @@ changed as text. They need `ifcmcp`.
 
 Things to know:
 
+- Something modelled by hand can be copied from an IFC file in this folder, the path is
+  `HERE`, see `foxhouse.py`.
 - Give materials names that are only used in this style, a material is found by name
   when a Type is copied to a building.
 - A Type that isn't in any library is created empty without a warning. The tests and

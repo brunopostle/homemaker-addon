@@ -1,0 +1,23 @@
+---
+# A party wall in the foxhouse style, see the 'blank' style
+
+exterior:
+  class: Wall
+  ifc: IfcWall
+  typename: exterior
+  offset: -0.36
+  condition: external
+  party_wall: true
+column:
+  condition: noop
+external beam:
+  condition: noop
+external-open:
+  condition: noop
+openwall:
+  class: Wall
+  ifc: IfcWall
+  typename: yard wall
+  offset: -0.36
+  condition: open
+  party_wall: true

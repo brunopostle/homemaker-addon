@@ -1,7 +1,8 @@
 """Helpers for drawing the Types of a style library
 
 author.py runs this followed by the script of a style in one IfcSession, so there
-is a 'model', an empty IFC4 file, and the style script can use everything here.
+is a 'model', an empty IFC4 file, 'HERE', the path of this folder, and the style script
+can use everything here.
 
 Coordinates of windows and doors: x along the wall from 0 to the width of the
 opening, y=0 at the outside face and +y inwards, z=0 at the cill. Outlines are lists

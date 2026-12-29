@@ -1,0 +1,17 @@
+---
+# Where a yard meets the road there is a wall with a cart entrance
+
+column:
+  condition: noop
+external beam:
+  condition: noop
+external-open:
+  condition: noop
+yard wall:
+  class: Wall
+  ifc: IfcWall
+  typename: yard wall
+  condition: open
+  offset: -0.36
+  ceiling: 0.0
+  do_populate_exterior_openings: 1

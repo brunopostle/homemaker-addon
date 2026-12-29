@@ -1,26 +1,164 @@
 ---
+# 'above' is the height of the hood mould over an opening, 'beside' is the width of the
+# stones at the side of a door, the plinth stops at these
+
 mullioned window:
   -
-    typename: MULLION4
+    typename: foxhouse_window_4x1985
     height: 1.985
     width: 2.505
     side: 0.8
     end: 0.6
+    above: 0.27
   -
-    typename: MULLION3
+    typename: foxhouse_window_3x1985
     height: 1.985
     width: 1.905
     side: 0.8
     end: 0.6
+    above: 0.27
   -
-    typename: MULLION2
+    typename: foxhouse_window_2x1985
     height: 1.985
     width: 1.305
     side: 0.8
     end: 0.6
+    above: 0.27
   -
-    typename: MULLION1
+    typename: foxhouse_window_1x1985
     height: 1.985
     width: 0.705
     side: 0.8
     end: 0.6
+    above: 0.27
+  -
+    typename: foxhouse_window_4x1685
+    height: 1.685
+    width: 2.505
+    side: 0.8
+    end: 0.6
+    above: 0.27
+  -
+    typename: foxhouse_window_3x1685
+    height: 1.685
+    width: 1.905
+    side: 0.8
+    end: 0.6
+    above: 0.27
+  -
+    typename: foxhouse_window_2x1685
+    height: 1.685
+    width: 1.305
+    side: 0.8
+    end: 0.6
+    above: 0.27
+  -
+    typename: foxhouse_window_1x1685
+    height: 1.685
+    width: 0.705
+    side: 0.8
+    end: 0.6
+    above: 0.27
+  -
+    typename: foxhouse_window_4x1385
+    height: 1.385
+    width: 2.505
+    side: 0.8
+    end: 0.6
+    above: 0.27
+  -
+    typename: foxhouse_window_3x1385
+    height: 1.385
+    width: 1.905
+    side: 0.8
+    end: 0.6
+    above: 0.27
+  -
+    typename: foxhouse_window_2x1385
+    height: 1.385
+    width: 1.305
+    side: 0.8
+    end: 0.6
+    above: 0.27
+  -
+    typename: foxhouse_window_1x1385
+    height: 1.385
+    width: 0.705
+    side: 0.8
+    end: 0.6
+    above: 0.27
+foxhouse door:
+  -
+    typename: foxhouse_door_plank
+    height: 2.1
+    width: 1.0
+    side: 0.8
+    end: 0.45
+    above: 0.27
+    beside: 0.42
+foxhouse double door:
+  -
+    typename: foxhouse_door_plank
+    height: 2.1
+    width: 1.0
+    side: 0.8
+    end: 0.45
+    above: 0.27
+    beside: 0.42
+  -
+    typename: foxhouse_door_plank_double
+    height: 2.1
+    width: 1.5
+    side: 0.8
+    end: 0.45
+    above: 0.27
+    beside: 0.42
+foxhouse cart entrance:
+  -
+    typename: foxhouse_cart_entrance_2700x2650
+    height: 2.65
+    width: 2.7
+    side: 0.9
+    end: 0.6
+    above: 0.32
+    beside: 0.55
+  -
+    typename: foxhouse_cart_entrance_2100x2650
+    height: 2.65
+    width: 2.1
+    side: 0.9
+    end: 0.6
+    above: 0.32
+    beside: 0.55
+  -
+    typename: foxhouse_cart_entrance_1200x2650
+    height: 2.65
+    width: 1.2
+    side: 0.9
+    end: 0.6
+    above: 0.32
+    beside: 0.55
+  -
+    typename: foxhouse_cart_entrance_2700x2300
+    height: 2.3
+    width: 2.7
+    side: 0.9
+    end: 0.6
+    above: 0.32
+    beside: 0.55
+  -
+    typename: foxhouse_cart_entrance_2100x2300
+    height: 2.3
+    width: 2.1
+    side: 0.9
+    end: 0.6
+    above: 0.32
+    beside: 0.55
+  -
+    typename: foxhouse_cart_entrance_1200x2300
+    height: 2.3
+    width: 1.2
+    side: 0.9
+    end: 0.6
+    above: 0.32
+    beside: 0.55

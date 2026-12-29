@@ -1,0 +1,8 @@
+---
+# The front of the house, the front door goes in one of these walls
+
+house entrance:
+  family: foxhouse door
+  type: door
+  cill: 0.02
+  front: true

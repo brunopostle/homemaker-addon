@@ -1,21 +1,69 @@
 ---
-kitchen outside window:
-  family: mullioned window
-  type: window
-  cill: 1.05
+# Windows have a 'head', so that the hood moulds line up whatever their height. The
+# 'cill' is then the lowest that the bottom of a window can be.
+
+house entrance:
+  family: foxhouse door
+  type: door
+  cill: 0.02
+house entrance covered:
+  family: foxhouse door
+  type: door
+  cill: 0.02
+house entrance single storey:
+  family: foxhouse door
+  type: door
+  cill: 0.02
+retail entrance:
+  family: foxhouse door
+  type: door
+  cill: 0.02
+house entrance gate:
+  family: foxhouse cart entrance
+  type: door
+  cill: 0.0
+living outside door:
+  family: foxhouse double door
+  type: door
+  cill: 0.02
+kitchen outside door:
+  family: foxhouse door
+  type: door
+  cill: 0.02
+circulation outside door:
+  family: foxhouse door
+  type: door
+  cill: 0.02
+bedroom outside door:
+  family: foxhouse door
+  type: door
+  cill: 0.02
+toilet sahn door:
+  family: foxhouse door
+  type: door
+  cill: 0.02
 living outside window:
   family: mullioned window
   type: window
-  cill: 0.75
+  cill: 0.55
+  head: 0.45
 circulation outside window:
   family: mullioned window
   type: window
-  cill: 0.75
+  cill: 0.55
+  head: 0.45
 bedroom outside window:
   family: mullioned window
   type: window
-  cill: 0.75
+  cill: 0.55
+  head: 0.45
+kitchen outside window:
+  family: mullioned window
+  type: window
+  cill: 0.9
+  head: 0.45
 toilet outside window:
   family: mullioned window
   type: window
-  cill: 1.05
+  cill: 1.1
+  head: 0.45

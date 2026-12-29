@@ -15,7 +15,7 @@ def polygon(curve):
     return Polygon([point.Coordinates for point in curve.Points])
 
 
-@pytest.mark.parametrize("style", ["sheffield", "almunecar"])
+@pytest.mark.parametrize("style", ["sheffield", "almunecar", "foxhouse"])
 def test_holes_do_not_touch_the_outline(style):
     """Some viewers fill in a hole that does, an open door frame looks solid"""
     library = ifcopenshell.open(os.path.join(SHARE, style, "library.ifc"))

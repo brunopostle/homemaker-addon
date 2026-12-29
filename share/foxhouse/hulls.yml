@@ -1,0 +1,7 @@
+---
+wall-panel:
+  class: Shell
+  ifc: IfcWall
+  typename: wall-panel
+  condition: external-panel
+  offset: -0.36

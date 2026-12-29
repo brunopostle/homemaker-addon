@@ -1,12 +1,94 @@
 ---
-BRICK440:
-  class: Wall
-  ifc: IfcWall
-  typename: BRICK440
-  condition: external
-  offset: -0.36
-  do_populate_exterior_openings: 1
+# Walls are 0.44m thick, 0.36m of it outside the line that was drawn so that rooms
+# are the same size as in other styles
+
 exterior:
   class: Wall
   ifc: IfcWall
+  typename: exterior
+  condition: external
+  offset: -0.36
+  trim: 0.13
+  do_populate_exterior_openings: 1
+plinth:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: foxhouse_plinth
+  condition: bottom-backward-level
+  offset: 0.0
+  extension: 0.36
+  break_at_doors: true
+# where there is a wall below, this is at the floor of the upper storey
+string course:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: foxhouse_string
+  condition: bottom-vertical-down
+  offset: 0.0
+  extension: 0.36
+ground beam:
+  class: Extrusion
+  ifc: IfcFooting
+  typename: ground beam
+  condition: bottom-backward-level
+  offset: 0.0
+  extension: 0.36
+  structural_material: Concrete
+  structural_profile:
+    - IfcRectangleProfileDef
+    - ProfileType: AREA
+      XDim: 0.4
+      YDim: 0.4
+eaves corona:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: eaves_corona
+  condition: top-backward-up
+  offset: -0.36
+  extension: 0.36
+eaves gutter:
+  class: Extrusion
+  ifc: IfcPipeSegment
+  typename: eaves_gutter
+  condition: top-backward-up
+  offset: -0.36
+  extension: 0.36
+eaves tiles:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: eaves_tiles
+  condition: top-backward-up
+  offset: -0.36
+  extension: 0.36
+parapet:
+  class: Extrusion
+  ifc: IfcWall
+  typename: parapet
+  condition: top-backward-level
+  offset: 0.0
+  extension: 0.36
+coping:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: coping
+  condition: top-backward-level
+  offset: 0.0
+  extension: 0.36
+crown:
   condition: noop
+outside-space:
+  class: Space
+  condition: outside
+  inner: 0.36
+  predefined_type: EXTERNAL
+  psets:
+    Pset_SpaceCommon:
+      IsExternal: true
+sahn-space:
+  class: Space
+  condition: sahn
+  inner: 0.36
+  predefined_type: EXTERNAL
+  psets:
+    Pset_SpaceCommon:
+      IsExternal: true
