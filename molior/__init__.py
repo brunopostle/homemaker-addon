@@ -25,6 +25,7 @@ from .extrusion import Extrusion
 from .finishes import Finishes
 from .floor import Floor
 from .shell import Shell
+from .slope import Slope
 from .space import Space
 from .stair import Stair, door_targets
 from .wall import Wall, door_cell
@@ -1393,6 +1394,7 @@ class Molior:
                     "Wall": Wall,
                     "Repeat": Repeat,
                     "Quoin": Quoin,
+                    "Slope": Slope,
                 }
                 part = modules[config["class"]](vals)
 

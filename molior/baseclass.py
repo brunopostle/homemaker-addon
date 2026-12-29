@@ -53,6 +53,36 @@ class BaseClass:
         for arg in args:
             self.__dict__[arg] = args[arg]
 
+    def edge_at(self, edges_ptr, middle):
+        """The Edge with this centre, if there is one"""
+        for edge in edges_ptr:
+            offset = subtract_3d(edge.Centroid().Coordinates(), middle)
+            if max(abs(value) for value in offset) < 0.001:
+                return edge
+        return None
+
+    def is_over_wall(self, face, edge):
+        """Is there a wall under this Edge of a roof that the roof goes past? False if it
+        belongs to the building next door, None if there isn't a wall"""
+        wall = face.WallBelowEdge(edge, self.cellcomplex)
+        if wall is None:
+            return None
+        return not self.style_object.is_party_wall(wall.Get("stylename"))
+
+    def eaves_of_faces(self, faces):
+        """The level eaves of some roof Faces, these are pairs of an outline and a Face"""
+        eaves = []
+        for outline, face in faces:
+            edges_ptr = []
+            face.Edges(None, edges_ptr)
+            walls = []
+            for start, end in zip(outline, outline[1:] + outline[:1]):
+                middle = [(a + b) / 2 for a, b in zip(start, end)]
+                edge = self.edge_at(edges_ptr, middle)
+                walls.append(None if edge is None else self.is_over_wall(face, edge))
+            eaves.extend(eaves_of_outline(outline, walls))
+        return join_eaves(eaves)
+
     def add_psets(self, product):
         """self.psets is a dictionary of Psets, add them to an Ifc product"""
         for name, properties in self.psets.items():
@@ -108,42 +138,18 @@ class HullClass(BaseClass):
             distances.append(distance)
         return offset_edges([list(node[0:2]) for node in nodes_2d], distances)
 
-    def edge_at(self, edges_ptr, middle):
-        """The Edge with this centre, if there is one"""
-        for edge in edges_ptr:
-            offset = subtract_3d(edge.Centroid().Coordinates(), middle)
-            if max(abs(value) for value in offset) < 0.001:
-                return edge
-        return None
-
-    def is_over_wall(self, face, edge):
-        """Is there a wall under this Edge of a roof that the roof goes past? False if it
-        belongs to the building next door, None if there isn't a wall"""
-        wall = face.WallBelowEdge(edge, self.cellcomplex)
-        if wall is None:
-            return None
-        return not self.style_object.is_party_wall(wall.Get("stylename"))
-
     def get_lift(self, vertices, matrix):
         """How the eaves of a Face go up towards the corners, None if they don't.
         'matrix' puts the 2D outline of the Face in place"""
         if not self.rise or not self.__dict__.get("cellcomplex"):
             return None
         if self.eaves is None:
-            eaves = []
-            for nodes, data in [item[0:2] for item in self.hull.faces]:
-                outline = [string_to_coor(node) for node in nodes]
-                edges_ptr = []
-                data["face"].Edges(None, edges_ptr)
-                walls = []
-                for start, end in zip(outline, outline[1:] + outline[:1]):
-                    middle = [(a + b) / 2 for a, b in zip(start, end)]
-                    edge = self.edge_at(edges_ptr, middle)
-                    walls.append(
-                        None if edge is None else self.is_over_wall(data["face"], edge)
-                    )
-                eaves.extend(eaves_of_outline(outline, walls))
-            self.eaves = join_eaves(eaves)
+            self.eaves = self.eaves_of_faces(
+                [
+                    ([string_to_coor(node) for node in item[0]], item[1]["face"])
+                    for item in self.hull.faces
+                ]
+            )
         lift = Lift(self.eaves, vertices, matrix, self.rise, self.curve)
         return lift if lift.eaves else None
 

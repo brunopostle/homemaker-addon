@@ -63,7 +63,7 @@ Codes are those of the form language, see Sources.
 | W3 masonry-faced lower wall | `hwabangbyeok` in `jeonju-street` |
 | W4 infill under the sill | `gomagi` |
 | R1, R2, R3 roof forms | whatever is drawn |
-| R4 tile roof | `pitched-roof`, `cover tiles`, `ridge tiles` |
+| R4 tile roof | `pitched-roof`, `cover tiles`, `ridge tiles`, `hip tiles`, `verge tiles`, `verge board` |
 | R6 single eaves | `rafters`, `rise` curves them |
 | R9 gables | brick, or lime in `jeonju-lime`, with a post in the middle |
 | O1 *ttisal* lattice, O7 paper | `jeonju_ttisal_*`, `jeonju_inside_*` |
@@ -82,7 +82,6 @@ Not expressed yet:
 
 | Element | Why |
 |---|---|
-| hip and verge tiles, verge boards | there are only traces for level edges |
 | F2 beams across a room | nothing is drawn where there is no wall. Purlins are 1.5m apart up the slope, not at the five positions of the frame |
 | F3 three-purlin frame, F7, F9, R7 | not needed for an ordinary house |
 | R5 thatch | belongs to another colour register |

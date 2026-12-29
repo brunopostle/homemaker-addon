@@ -264,6 +264,31 @@ def ridge_solid(profile, ends, sections):
     return vertices, faces
 
 
+def sweep_solid(profile, sections):
+    """Vertices and faces of a solid with straight sides. 'profile' is a list of 2D
+    points, and 'sections' are functions that give the 3D position of each of these"""
+    if not Polygon(profile).exterior.is_ccw:
+        profile = profile[::-1]
+    count = len(profile)
+    vertices = [
+        [float(value) for value in section(point)]
+        for section in sections
+        for point in profile
+    ]
+    faces = []
+    for number in range(len(sections) - 1):
+        first = number * count
+        for index in range(count):
+            a, b = first + index, first + (index + 1) % count
+            # these can be twisted
+            faces.append([a, b, b + count])
+            faces.append([a, b + count, a + count])
+    last = count * (len(sections) - 1)
+    faces.append(list(range(count))[::-1])
+    faces.append([index + last for index in range(count)])
+    return vertices, faces
+
+
 def ridge_sections(start, end, rises, rise, curve):
     """Distances along a ridge from start to end, each with the extra height there.
     'rises' says which ends go up"""

@@ -54,3 +54,8 @@ external beam:
   condition: open
   yshift: -0.24
   built_over: true
+# the roof stops at the line
+verge tiles:
+  condition: noop
+verge board:
+  condition: noop

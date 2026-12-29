@@ -24,3 +24,6 @@ openwall:
 # plain corners
 quoins:
   condition: noop
+# the coping would be over the building next door
+gable coping:
+  condition: noop

@@ -126,9 +126,6 @@ def Adjacency(self):
     return Graph.ByTopology(self, False, True, False, False, False, False, 0.0001)
 
 
-# TODO non-horizontal details (gables, arches, ridges and valleys)
-
-
 def outside_corners(walls):
     """Pairs of 'external' walls, in order, that meet at an outside corner. They have to
     be the same height, and nothing else can be attached here"""
@@ -168,6 +165,73 @@ def ridges(self, faces_ptr):
     for pair in edges.values():
         if len(pair) == 2:
             yield pair[0][0], pair[0][1], pair[1][1]
+
+
+def slope_beside(face, start, end):
+    """Which side of a line, 1.0 for the left or -1.0 for the right, a Face is on plan,
+    and how much it goes up for each metre away from there. The line is one of its edges
+    """
+    length = ((end[0] - start[0]) ** 2 + (end[1] - start[1]) ** 2) ** 0.5
+    left = [(start[1] - end[1]) / length, (end[0] - start[0]) / length]
+    vertices_ptr = []
+    face.VerticesPerimeter(vertices_ptr)
+    outline = [vertex.Coordinates() for vertex in vertices_ptr]
+    x, y = [(start[i] + end[i]) / 2 + 0.001 * left[i] for i in (0, 1)]
+    is_left = False
+    for a, b in zip(outline, outline[1:] + outline[:1]):
+        if (a[1] > y) != (b[1] > y):
+            if x < a[0] + (y - a[1]) * (b[0] - a[0]) / (b[1] - a[1]):
+                is_left = not is_left
+    side = 1.0 if is_left else -1.0
+    normal = face.Normal()
+    rise = -side * (normal[0] * left[0] + normal[1] * left[1]) / normal[2]
+    return side, rise
+
+
+def roof_edges(self, faces_ptr):
+    """Edges of a roof that aren't eaves or a level ridge, as the label, start Vertex, end
+    Vertex, roof Face and the wall below. A 'hip' or 'valley' goes up from the lowest
+    end, a valley can be level. A 'verge' is a sloping edge over an outside wall and has
+    the outside on the right, the same as the wall"""
+    edges = {}
+    for face in faces_ptr:
+        if face.IsVertical() or face.IsHorizontal():
+            continue
+        if not (face.IsWorld(self) and face.IsUpward()):
+            continue
+        edges_ptr = []
+        face.Edges(None, edges_ptr)
+        for edge in edges_ptr:
+            key = tuple(round(value, 3) for value in edge.Centroid().Coordinates())
+            edges.setdefault(key, []).append((edge, face))
+
+    def position(vertex):
+        x, y, z = [round(value, 3) for value in vertex.Coordinates()]
+        return z, x, y
+
+    for pair in edges.values():
+        edge, face = pair[0]
+        ends = sorted([edge.StartVertex(), edge.EndVertex()], key=position)
+        start, end = [vertex.Coordinates() for vertex in ends]
+        side, rise = slope_beside(face, start, end)
+        if len(pair) == 2:
+            other_side, other_rise = slope_beside(pair[1][1], start, end)
+            if side == other_side:
+                continue
+            if edge.IsHorizontal():
+                # not where a roof gets steeper
+                if min(rise, other_rise) > 0.001:
+                    yield "valley", *ends, face, None
+            elif rise + other_rise < -0.001:
+                yield "hip", *ends, face, None
+            elif rise + other_rise > 0.001:
+                yield "valley", *ends, face, None
+        elif not edge.IsHorizontal():
+            wall = face.WallBelowEdge(edge, self)
+            if wall is not None:
+                if side < 0.0:
+                    ends.reverse()
+                yield "verge", *ends, face, wall
 
 
 def GetTraces(self):
@@ -373,6 +437,39 @@ def GetTraces(self):
             front_cell=front_cell,
             back_cell=back_cell,
         )
+
+    # the verges of a gable are one path if they are in the same style, so they can be
+    # mitred at the top. The elevation and height don't describe a sloping edge, these
+    # are the lowest point and zero
+    verges = {}
+    for label, start, end, face, wall in roof_edges(self, faces_ptr):
+        front_cell, back_cell = face.CellsOrdered(self)
+        data = {
+            "start_vertex": start,
+            "end_vertex": end,
+            "face": face,
+            "back_cell": back_cell,
+            "front_cell": front_cell,
+        }
+        stylename = (wall or face).Get("stylename") or "default"
+        if label == "verge":
+            vector = [end.X() - start.X(), end.Y() - start.Y()]
+            length = (vector[0] ** 2 + vector[1] ** 2) ** 0.5
+            direction = [round(value / length, 2) + 0.0 for value in vector]
+            graph = verges.setdefault((stylename, *direction), ugraph.multigraph())
+            graph.add_edge({start.CoorAsString(): [end.CoorAsString(), data]})
+            continue
+        graph = ugraph.graph()
+        graph.add_edge({start.CoorAsString(): [end.CoorAsString(), data]})
+        mytraces.add_trace(label, el(start.Z()), 0.0, stylename, graph=graph)
+    for key, edges in verges.items():
+        for graph in edges.find_paths():
+            elevation = min(
+                data[vertex].Z()
+                for _, data in graph.graph.values()
+                for vertex in ("start_vertex", "end_vertex")
+            )
+            mytraces.add_trace("verge", el(elevation), 0.0, key[0], graph=graph)
 
     for before, after in outside_corners(external):
         face = before["face"]

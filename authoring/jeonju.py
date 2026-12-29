@@ -173,6 +173,12 @@ add_moulding("IfcCoveringType", "jeonju cover tile", tile, half_round(0.07, -0.0
 ridge = [(-0.15, 0.1), (0.15, 0.1), (0.13, 0.42)]
 ridge += [(0.08 * math.cos(a), 0.42 + 0.08 * math.sin(a)) for a in (0.5, 1.2, 1.9, 2.6)]
 add_moulding("IfcCoveringType", "jeonju ridge tiles", tile, ridge + [(-0.13, 0.42)])
+# lower ones on the hips and near the edge of a gable, and a board under this edge
+slope = [(-0.11, 0.1), (0.11, 0.1), (0.1, 0.34)]
+slope += [(0.07 * math.cos(a), 0.34 + 0.07 * math.sin(a)) for a in (0.5, 1.2, 1.9, 2.6)]
+add_moulding("IfcCoveringType", "jeonju hip tiles", tile, slope + [(-0.1, 0.34)])
+board = rectangle(-0.02, -0.2, 0.02, 0.17)
+add_moulding("IfcCoveringType", "jeonju verge board", pine, board)
 
 # floors, I1 on the ground is massive and I2 is boards on joists
 

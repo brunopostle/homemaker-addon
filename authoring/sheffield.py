@@ -527,6 +527,19 @@ add_moulding(
     [(0.25, -0.12), (0.28, -0.12), (0.32, -0.05), (0.32, 0.0), (0.25, 0.0)],
 )
 
+# R2 slates carried over a brick gable, clay ridge and hip tiles, and lead valleys
+
+add_moulding(
+    "IfcCoveringType",
+    "sheffield_verge",
+    slate,
+    [(0.29, 0.02), (0.29, 0.12), (-0.02, 0.12), (-0.02, 0.0), (0.25, 0.0)],
+)
+crest = [(-0.15, 0.04), (0.15, 0.04), (0.15, 0.08), (0.03, 0.18), (-0.03, 0.18)]
+add_moulding("IfcCoveringType", "sheffield_ridge", terracotta, crest + [(-0.15, 0.08)])
+gutter = [(-0.16, 0.205), (0.0, 0.125), (0.16, 0.205), (0.16, 0.22), (0.0, 0.14)]
+add_moulding("IfcCoveringType", "sheffield_valley", lead, gutter + [(-0.16, 0.22)])
+
 # T5 oak posts on stone pads, and a beam, for galleries and porches
 
 add_moulding(

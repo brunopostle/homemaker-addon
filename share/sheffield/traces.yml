@@ -28,3 +28,29 @@ stair:
   condition: stair
   nosing: 0.025
   spacing: 0.12
+
+# R2 the edges of a slate roof. Gables are plain, only stone houses have copings
+verge slates:
+  class: Slope
+  ifc: IfcCovering
+  typename: sheffield_verge
+  condition: verge
+  overhang: 0.25
+ridge tiles:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: sheffield_ridge
+  condition: ridge
+  verge: 0.25
+hip tiles:
+  class: Slope
+  ifc: IfcCovering
+  typename: sheffield_ridge
+  condition: hip
+  overhang: 0.25
+valley gutter:
+  class: Slope
+  ifc: IfcCovering
+  typename: sheffield_valley
+  condition: valley
+  overhang: 0.25

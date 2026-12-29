@@ -201,6 +201,36 @@ ridge tiles:
   rise: 0.2
   curve: 3.5
 
+# the edges of the roof, these follow the eaves up at the corners so 'rise' and 'curve'
+# are the same as those of the roof
+
+hip tiles:
+  class: Slope
+  ifc: IfcCovering
+  typename: jeonju hip tiles
+  condition: hip
+  overhang: 1.0
+  rise: 0.2
+  curve: 3.0
+verge tiles:
+  class: Slope
+  ifc: IfcCovering
+  typename: jeonju hip tiles
+  condition: verge
+  verge: 0.75
+  overhang: 1.0
+  rise: 0.2
+  curve: 3.0
+verge board:
+  class: Slope
+  ifc: IfcCovering
+  typename: jeonju verge board
+  condition: verge
+  verge: 0.92
+  overhang: 1.0
+  rise: 0.2
+  curve: 3.0
+
 # G2 the raised base, and W4 infill between this and the sill
 
 gidan:

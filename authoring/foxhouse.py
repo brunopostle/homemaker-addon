@@ -357,6 +357,35 @@ add_moulding(
     [(OUT + 0.06, 0.8), (OUT + 0.06, 0.88), (0.22, 0.94), (0.02, 0.88), (0.02, 0.8)],
 )
 
+# a coped gable. The coping is as wide as the wall, and higher than the roof
+
+add_moulding(
+    "IfcCoveringType",
+    "foxhouse_gable_coping",
+    ashlar,
+    [(OUT + 0.06, 0.0), (OUT + 0.06, 0.2), (OUT, 0.26), (-0.06, 0.26), (-0.12, 0.2)]
+    + [(-0.12, 0.0)],
+)
+# a moulded stone that the coping stands on, x is outwards from the eaves. The gutter
+# stops against it
+add_body(
+    add_type("IfcCoveringType", "foxhouse_kneeler", ashlar),
+    [
+        solid(
+            [(-0.12, -0.52), (OUT, -0.52), (OUT + 0.03, -0.46), (OUT + 0.05, -0.38)]
+            + [(OUT + 0.11, -0.31), (OUT + 0.19, -0.27), (OUT + 0.21, -0.22)]
+            + [(OUT + 0.21, 0.03), (-0.12, 0.03)],
+            -0.25,
+            0.5,
+            ashlar,
+        )
+    ],
+)
+crest = [(-0.17, 0.02), (0.17, 0.02), (0.17, 0.08), (0.03, 0.2), (-0.03, 0.2)]
+add_moulding("IfcCoveringType", "foxhouse_ridge", ashlar, crest + [(-0.17, 0.08)])
+gutter = [(-0.16, 0.205), (0.0, 0.125), (0.16, 0.205), (0.16, 0.22), (0.0, 0.14)]
+add_moulding("IfcCoveringType", "foxhouse_valley", lead, gutter + [(-0.16, 0.22)])
+
 # oak posts on stone pads, and a beam, for porches
 
 add_moulding(

@@ -403,6 +403,32 @@ def IsYardTop(self, host_topology):
     return above is None or above.IsOutside()
 
 
+def IsBelowEdge(self, edge):
+    """Is this vertical Face below one of its Edges? The centre can be higher than an
+    Edge that is part of the way up a gable"""
+    middle = edge.Centroid()
+    if edge.IsHorizontal():
+        return self.Centroid().Z() <= middle.Z()
+    direction = edge.NormalisedVector()
+    vertices_ptr = []
+    self.VerticesPerimeter(vertices_ptr)
+    outline = [
+        (
+            (vertex.X() - middle.X()) * direction[0]
+            + (vertex.Y() - middle.Y()) * direction[1],
+            vertex.Z() - middle.Z(),
+        )
+        for vertex in vertices_ptr
+    ]
+    # count the sides under a point that is just below the Edge
+    below = 0
+    for a, b in zip(outline, outline[1:] + outline[:1]):
+        if (a[0] > 0.0) != (b[0] > 0.0):
+            if a[1] - a[0] * (b[1] - a[1]) / (b[0] - a[0]) < -0.001:
+                below += 1
+    return below % 2 == 1
+
+
 def WallBelowEdge(self, edge, host_topology):
     """The outside wall, or open side, that this Edge of a roof can oversail. None at a
     ridge, hip or valley, or where the roof stops against a higher wall"""
@@ -414,7 +440,7 @@ def WallBelowEdge(self, edge, host_topology):
         if not face.IsVertical():
             if face.IsWorld(host_topology):
                 return None
-        elif outside and face.Centroid().Z() > edge.Centroid().Z():
+        elif outside and not face.IsBelowEdge(edge):
             return None
         elif outside:
             result = face
@@ -626,6 +652,7 @@ setattr(topologic_core.Face, "FaceAbove", FaceAbove)
 setattr(topologic_core.Face, "FacesBelow", FacesBelow)
 setattr(topologic_core.Face, "CellsBelow", CellsBelow)
 setattr(topologic_core.Face, "CellAbove", CellAbove)
+setattr(topologic_core.Face, "IsBelowEdge", IsBelowEdge)
 setattr(topologic_core.Face, "WallBelowEdge", WallBelowEdge)
 setattr(topologic_core.Face, "FloorKind", FloorKind)
 setattr(topologic_core.Face, "CellBelow", CellBelow)

@@ -21,3 +21,6 @@ openwall:
   offset: -0.25
   condition: open
   party_wall: true
+# the roof carries on over the building next door
+verge slates:
+  condition: noop

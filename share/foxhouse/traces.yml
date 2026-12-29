@@ -111,3 +111,30 @@ stair:
   condition: stair
   nosing: 0.025
   spacing: 0.14
+
+# coped gables, the coping ends on a kneeler at the eaves
+gable coping:
+  class: Slope
+  ifc: IfcCovering
+  typename: foxhouse_gable_coping
+  condition: verge
+  overhang: 0.42
+  foot_typename: foxhouse_kneeler
+  foot_shift: 0.13
+ridge stones:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: foxhouse_ridge
+  condition: ridge
+hip stones:
+  class: Slope
+  ifc: IfcCovering
+  typename: foxhouse_ridge
+  condition: hip
+  overhang: 0.36
+valley gutter:
+  class: Slope
+  ifc: IfcCovering
+  typename: foxhouse_valley
+  condition: valley
+  overhang: 0.36

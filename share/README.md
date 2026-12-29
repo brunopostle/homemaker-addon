@@ -77,6 +77,35 @@ These are only drawn if a style has a rule for them, the default style doesn't.
   `projection`. Only where the style of the wall around the corner has a rule too, so
   disable it with `condition: noop` in the style of a party wall.
 
+## Edges of a roof
+
+`traces.yml` has a condition for each kind of edge, apart from the eaves which are
+`top-backward-up`:
+
+- `ridge` is a level ridge, use an `Extrusion`.
+- `hip` is a sloping edge that sticks out, and `valley` one where water collects. A
+  valley can be level. These have the style of the roof.
+- `verge` is a sloping edge over an outside wall. Both sides of a gable are one path. This
+  has the style of the wall, so disable it with `condition: noop` for a party wall.
+
+`class: Slope` draws a Type with a Profile Set along the last three. x of the Profile is
+level, outwards over a gable, and y is square to the slope from the Face that was drawn,
+so remember the thickness of the roof. The ends are upright, and mitred at the top of a
+gable. It can have:
+
+- `overhang`: how far the bottom goes past the line of the walls, on plan and square to the
+  wall. The same as the `overhang` of a roof, if it has one.
+- `verge`: moves it outwards to the edge of a roof that goes past a gable.
+- `rise` and `curve`: the same as those of the roof, see Timber frames. The Profile has to
+  have straight sides.
+- `foot_typename`: a Type to put at the bottom of each slope, such as a kneeler. The origin
+  is the corner of the eaves, x goes outwards from the eaves and z up. It isn't
+  mirrored, so has to be the same on both sides of y=0, and `foot_shift` is how far that
+  is outwards from the gable. The class is `foot_ifc`, usually `IfcCovering`.
+
+There is nothing at a verge where the wall carries on up, or for a roof that isn't part of
+a CellComplex. A `Slope` has no structural member and isn't in the dead load.
+
 ## Stairs
 
 The finish of a stair is three Types. A style can have its own with the same names, or
@@ -155,8 +184,6 @@ In a `Shell` or `Grillage`:
 - `where` is a list of the floors to draw: `ground`, `upper` for one with something below
   it, or `yard`.
 - `angle: short` in a `Grillage` is across the narrowest way, as for floor joists.
-
-The `ridge` condition in `traces.yml` is a level ridge.
 
 ## Weight
 

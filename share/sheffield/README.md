@@ -30,7 +30,7 @@ Codes are those of the form language, see Sources.
 | W5 ashlar | lintels, doorcase, archway and copings |
 | W6 red brick, stone dressings | `exterior` and `wall-panel` walls |
 | W7 common brick | `works exterior` wall of `sheffield-works` |
-| R2 Welsh slate | `pitched-roof`, `eaves_tiles` |
+| R2 Welsh slate, gabled or hipped | `pitched-roof`, `eaves_tiles`, `verge slates`, `ridge tiles`, `hip tiles`, `valley gutter` |
 | O3 sashes | `sheffield sash lintel` and `sheffield sash brick` families |
 | O4 workshop casements | `sheffield casement` family |
 | O5 wedge lintel and sill | part of `sheffield_sash_lintel_*`, `sheffield_door_lintel_*` |
@@ -45,19 +45,19 @@ Codes are those of the form language, see Sources.
 | T8 covered carriageway | an `outside` Cell with rooms over it |
 | M1 iron corner straps | part of `sheffield_casement_*` |
 
-Corners are plain brick, the form language only has large quoins on stone houses (OP2).
+Corners are plain brick, the form language only has large quoins on stone houses (OP2). Gables are plain for the same reason: kneelers and
+copings (R3) are for stone gables, see `foxhouse`.
 
 These don't come from the form language, they are needed to finish a building: brick
 eaves with an iron gutter, a parapet and lead for flat roofs (which it rules out for a
 whole building), plaster inside and floorboards. Stairs are a guess too: painted softwood
 with stick balusters and an oak handrail in houses, stone with iron railings in
-`sheffield-works`.
+`sheffield-works`. So are the clay ridge and hip tiles and lead valleys.
 
 Not expressed yet:
 
 | Element | Why |
 |---|---|
-| R3 kneelers and gable copings | nothing is drawn along a sloping verge |
 | R6 side wall stacks, and stacks in a yard | stacks are only placed on gables |
 | W6 stone jambs | windows have a stone lintel and cill, but brick sides |
 | Joisted floors | floors are the concrete slabs of the default style |

@@ -27,18 +27,19 @@ and the script cuts down the lower lights to get windows that aren't as high.
 | Parapet of the bay window | listing | `parapet` and `coping`, around any flat roof |
 | Quoins | listing | `quoins` trace, `foxhouse_quoin`, not on party walls |
 | Gable stacks, with diagonal shafts | listing | `gable chimney` hull, `foxhouse_chimney` |
+| Coped gables with kneelers | listing | `gable coping` trace, `foxhouse_gable_coping` and `foxhouse_kneeler`, not on party walls |
 | Plank door | listing | `foxhouse door` and `foxhouse double door` families |
 
 These are guesses, neither source shows them: long and short stones and a hood mould
 around the doors (as the windows have), the arch of the cart entrance (the listing only
 says that the coach house has two carriage openings), the gutter, oak posts and beams for
-porches, oak stairs with square balusters, setts, flags, floorboards and plaster.
+porches, the moulding of the kneelers, stone ridges and hips, lead valleys, oak stairs with square balusters, setts, flags, floorboards and plaster.
 
 Not expressed yet:
 
 | Element | Why |
 |---|---|
-| Coped gables with kneelers and finials | nothing is drawn along a sloping verge |
+| Finials on the gables | there would be a stack in the same place on most of them |
 | Stacks on the ridge and side wall | stacks are only placed on gables |
 | Two storey bay window, gabled porch | draw them as rooms |
 | Mullioned windows without a transom | the hand made windows all have one |
