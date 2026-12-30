@@ -317,6 +317,8 @@ class Molior:
         self.placed = {}
         # Structural Curve Members that aren't on a Face, see Frame
         self.frame_members = []
+        # Structural Members of hips and valleys, rafters end anywhere along them
+        self.sloping_members = []
         for arg in args:
             self.__dict__[arg] = args[arg]
         Molior.style = Style({"share_dir": self.share_dir})
@@ -923,7 +925,24 @@ class Molior:
                     curve_edge.EdgeEnd.VertexGeometry.Coordinates,
                 ]
             )
+        sloping_ids = {member.id() for member in self.sloping_members}
+        sloping_ends = [item for item in member_ends if item[0].id() in sloping_ids]
         for member, start_coors, end_coors in member_ends:
+            for coors in (start_coors, end_coors):
+                # the end of a hip, or of a rafter on a hip
+                touching = [
+                    item[0]
+                    for item in (
+                        member_ends if member.id() in sloping_ids else sloping_ends
+                    )
+                    if item[0] != member and point_on_segment(coors, item[1], item[2])
+                ]
+                if touching:
+                    point_connection = point_connection_at(coors, "Rafter connection")
+                    for touching_member in [member, *touching]:
+                        connect_curve_member(
+                            self.file, touching_member, point_connection
+                        )
             if (
                 abs(start_coors[2] - end_coors[2]) > 0.001
                 and member.id() not in frame_ids
@@ -1445,6 +1464,7 @@ class Molior:
                     "trim_gaps": self.trim_gaps,
                     "finishes": self.finishes,
                     "placed": self.placed,
+                    "sloping_members": self.sloping_members,
                 }
                 vals.update(config)
                 modules = {

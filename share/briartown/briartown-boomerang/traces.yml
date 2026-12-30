@@ -84,6 +84,20 @@ valley flashing:
   typename: briartown valley
   condition: valley
   overhang: 0.6
+hip rafter:
+  class: Slope
+  ifc: IfcMember
+  typename: briartown hip rafter
+  condition: hip
+  overhang: 0.56
+  yshift: -0.045
+valley rafter:
+  class: Slope
+  ifc: IfcMember
+  typename: briartown hip rafter
+  condition: valley
+  overhang: 0.56
+  yshift: -0.035
 batten:
   class: Extrusion
   ifc: IfcCovering

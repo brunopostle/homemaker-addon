@@ -203,6 +203,7 @@ def add_timber(ifc_class, name, material, width, depth, kind=None):
 
 
 add_timber("IfcMemberType", "briartown rafter", lumber, 0.038, 0.14, "RAFTER")
+add_timber("IfcMemberType", "briartown hip rafter", lumber, 0.038, 0.184, "RAFTER")
 add_timber("IfcMemberType", "briartown joist", lumber, 0.038, 0.235, "MEMBER")
 add_timber("IfcMemberType", "briartown ceiling joist", lumber, 0.038, 0.14, "MEMBER")
 add_timber("IfcBeamType", "briartown ridge board", lumber, 0.038, 0.184)

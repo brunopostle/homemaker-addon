@@ -161,6 +161,13 @@ A stair has the style of the floor it stands on.
   its own axis, and a model like this can't be solved. One end of each gets a support called
   `Twist restraint` that holds this rotation only, as floor boards and blocking do.
 
+## Hip and valley rafters
+
+A `Slope` with a load bearing `IfcMember` or `IfcBeam` Type on the `hip` or `valley` condition
+has a structural member, and rafters that end on it are joined to it. Without this there is
+nothing in the structural model to hold up the top of these rafters. `yshift` moves the
+Profile square to the slope, to put it under the deck of the roof.
+
 ## Siding, eaves and brackets
 
 These are for light timber frame buildings, see `briartown`.

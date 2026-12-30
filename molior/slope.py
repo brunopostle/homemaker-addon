@@ -4,16 +4,20 @@ import numpy as np
 import ifcopenshell.api.aggregate
 import ifcopenshell.api.geometry
 import ifcopenshell.api.root
+import ifcopenshell.api.structural
 import ifcopenshell.api.type
 
 from .baseclass import TraceClass
 from .eaves import STEP, Lift, sweep_solid
 from .ifc import (
+    add_face_topology_epsets,
     assign_storey_byindex,
+    assign_structural_profile,
     create_tessellation_from_mesh,
     get_context_by_name,
     get_profile_points,
     get_type_object,
+    is_load_bearing,
 )
 
 api = ifcopenshell.api
@@ -23,8 +27,9 @@ UP = np.array([0.0, 0.0, 1.0])
 
 class Slope(TraceClass):
     """A profile along a sloping edge of a roof: the 'hip', 'valley' and 'verge' traces.
-    x of the profile is level, outwards over a gable, and y is square to the slope. This
-    is only drawn, there is no structural member"""
+    x of the profile is level, outwards over a gable, and y is square to the slope. A
+    load bearing IfcMember or IfcBeam, as a hip rafter is, has a structural member too
+    """
 
     def __init__(self, args=None):
         args = args or {}
@@ -35,6 +40,14 @@ class Slope(TraceClass):
         self.overhang = 0.0
         # how far a roof goes past a gable, this is at the edge of it
         self.verge = 0.0
+        # distance to move the profile square to the slope
+        self.yshift = 0.0
+        self.structural_analysis_model = None
+        # collects structural members, see connect_structure()
+        self.sloping_members = None
+        # None to take them from the Type, see assign_structural_profile()
+        self.structural_material = None
+        self.structural_profile = None
         # the same as those of the roof, see eaves.py
         self.rise = 0.0
         self.curve = 3.0
@@ -184,9 +197,16 @@ class Slope(TraceClass):
                 feet.append((segment[name], outwards))
                 plane[0] = plane[0] + along * distance / float(along @ outwards)
 
-            elements.append(
-                self.create_part(type_product, profile, along, right, planes, segment)
+            element = self.create_part(
+                type_product, profile, along, right, planes, segment
             )
+            elements.append(element)
+            if (
+                self.structural_analysis_model is not None
+                and (element.is_a("IfcMember") or element.is_a("IfcBeam"))
+                and is_load_bearing(type_product)
+            ):
+                self.add_curve_member(element, type_product, segment, right, along)
             if self.foot_typename:
                 for vertex, outwards in feet:
                     elements.append(self.create_foot(vertex, right, outwards))
@@ -209,6 +229,62 @@ class Slope(TraceClass):
         else:
             assign_storey_byindex(self.file, top_object, self.building, self.level)
         return top_object
+
+    def add_curve_member(self, element, type_product, segment, right, along):
+        """A Structural Curve Member on the edge of the roof. This stops at the wall, there
+        is nothing for the end of an overhang to connect to"""
+        member = api.root.create_entity(
+            self.file,
+            ifc_class="IfcStructuralCurveMember",
+            name=self.style + "/" + self.name,
+            predefined_type="RIGID_JOINED_MEMBER",
+        )
+        api.structural.assign_product(
+            self.file, relating_product=member, related_object=element
+        )
+        add_face_topology_epsets(
+            self.file,
+            member,
+            segment["face"],
+            segment["back_cell"],
+            segment["front_cell"],
+        )
+        upwards = np.cross(right, along)
+        member.Axis = self.file.createIfcDirection([float(x) for x in upwards])
+        api.structural.assign_structural_analysis_model(
+            self.file,
+            products=[member],
+            structural_analysis_model=self.structural_analysis_model,
+        )
+        ends = [
+            self.file.createIfcVertexPoint(
+                self.file.createIfcCartesianPoint(segment[name].Coordinates())
+            )
+            for name in ("start_vertex", "end_vertex")
+        ]
+        api.geometry.assign_representation(
+            self.file,
+            product=member,
+            representation=api.geometry.add_topology_representation(
+                self.file,
+                context=get_context_by_name(
+                    self.file, context_identifier="Reference", target_view="GRAPH_VIEW"
+                ),
+                item=self.file.createIfcEdge(*ends),
+            ),
+        )
+        assign_structural_profile(
+            self.file,
+            member,
+            type_product,
+            self.style_object,
+            stylename=self.style,
+            profile=self.structural_profile,
+            material=self.structural_material,
+        )
+        if self.sloping_members is not None:
+            self.sloping_members.append(member)
+        return member
 
     def get_profile(self, type_product):
         """The Profile of a Type"""
@@ -233,7 +309,7 @@ class Slope(TraceClass):
         origin = planes[1][0]
         matrix = np.eye(4)
         matrix[0:3, 0], matrix[0:3, 1] = right, upwards
-        matrix[0:3, 2], matrix[0:3, 3] = -along, origin
+        matrix[0:3, 2], matrix[0:3, 3] = -along, origin + self.yshift * upwards
         length = float(np.linalg.norm(planes[1][0] - planes[0][0]))
 
         solid = self.bent_solid(profile, along, right, upwards, planes, segment)
@@ -313,13 +389,14 @@ class Slope(TraceClass):
             return None
 
         axes = np.array([right, upwards, -along])
+        origin = end + self.yshift * upwards
 
         def section(place, raised, normal):
             def position(point):
-                offset = point[0] * right + point[1] * upwards
+                offset = point[0] * right + (point[1] + self.yshift) * upwards
                 # along the slope as far as the plane
                 offset = offset - along * float(offset @ normal) / float(along @ normal)
-                return axes @ (place + offset + raised * UP - end)
+                return axes @ (place + offset + raised * UP - origin)
 
             return position
 

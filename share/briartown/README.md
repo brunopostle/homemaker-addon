@@ -44,6 +44,7 @@ The library is drawn by `authoring/briartown.py`, edit this rather than the IFC 
 | Fibre cement lap siding, 6" or 7" showing | `siding` Grillage, `lap board` |
 | 5 1/2" corner trim | `corner board`, a `Quoin` |
 | 2x6 rafters at 24", exposed at the eaves | `rafters` Grillage |
+| Hips and valleys | `hip rafter`, `valley rafter` |
 | Shingles on plywood | `pitched-roof`, `ridge shingles`, `hip shingles` |
 | 3/4" eaves trim, and Raleigh's closed soffit | `eaves trim`, `rake` |
 | Frieze board | `frieze` |
@@ -57,9 +58,10 @@ The library is drawn by `authoring/briartown.py`, edit this rather than the IFC 
 | Double hung sashes, singly or side by side | `*_sash_*` Types |
 | Window casing, cap and cypress sill | part of each window and door Type |
 
-These aren't from the plans: all of the colours, a flat roof, a deck upstairs, a shopfront,
-the stair railing, inside doors, the sizes of Raleigh's porch posts and Boomerang's front
-door, and strength and stiffness of materials, which are typical values.
+These aren't from the plans: all of the colours, a flat roof, a deck upstairs, a
+shopfront, the stair railing, inside doors, the size of hip and valley rafters (2x8),
+the sizes of Raleigh's porch posts and Boomerang's front door, and strength and
+stiffness of materials, which are typical values.
 
 Different from the plans:
 
