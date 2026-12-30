@@ -54,8 +54,9 @@ def test_door_fits_under_slope(height_start, height_end):
     near, far, top = doors[0]
     assert far - near == pytest.approx(0.8)
     slope = (height_end - height_start) / 6.0
-    assert top <= height_start + slope * near + 0.001
-    assert top <= height_start + slope * far + 0.001
+    # as far below the ceiling as under a flat one, 'ceiling' in share/traces.yml
+    assert top + 0.2 <= height_start + slope * near + 0.001
+    assert top + 0.2 <= height_start + slope * far + 0.001
 
 
 def test_door_stays_where_it_fits():
@@ -65,8 +66,35 @@ def test_door_stays_where_it_fits():
 
 def test_door_moves_no_further_than_it_needs():
     doors = lean_to(1.9, 3.0)
-    # the roofline reaches the top of the door 1.2m along the wall
-    assert 1.2 - 0.001 <= doors[0][0] <= 1.3
+    # the roofline is 0.2m above the top of the door 2.29m along the wall
+    assert 2.29 - 0.001 <= doors[0][0] <= 2.4
+
+
+def test_door_that_is_only_clear_of_the_roofline_is_kept():
+    # nowhere is it 0.2m below the ceiling, but this is the only way in
+    doors = lean_to(1.9, 2.4)
+    assert len(doors) == 1
+    near, far, top = doors[0]
+    lowest = 1.9 + 0.5 * near / 6.0
+    assert top <= lowest + 0.001
+    assert top + 0.2 > lowest
+
+
+def test_windows_are_clear_of_a_sloping_ceiling():
+    # the exterior walls at each side are the same shape as the interior wall
+    molior_object = build_lean_to(1.5, 4.5)
+    checked = 0
+    for window in molior_object.file.by_type("IfcWindow"):
+        placement = get_placement(window.ObjectPlacement)
+        if abs(placement[1][0]) < 0.5:
+            # in a wall with a level top
+            continue
+        y, z = placement[1][3], placement[2][3]
+        lowest = min(y, y + placement[1][0] * window.OverallWidth)
+        ceiling = 1.5 + 0.5 * lowest
+        assert z + window.OverallHeight + 0.35 <= ceiling + 0.001
+        checked += 1
+    assert checked
 
 
 def test_door_is_removed_when_it_fits_nowhere():

@@ -1706,12 +1706,16 @@ class Wall(TraceClass):
             along += module
         return
 
-    def under_roofline(self, id_segment, id_opening, face):
-        """Are both top corners of an opening inside the face?"""
+    def under_roofline(self, id_segment, id_opening, face, clear=True):
+        """Are both top corners of an opening inside the face? If 'clear' they also have
+        to be lower than the ceiling soffit, as in head_limit()"""
         coors = self.opening_coor(id_segment, id_opening)
         opening = self.openings[id_segment][id_opening]
         size = self.get_family(opening["family"])["list"][opening["size"]]
-        top = coors[1][2] + size.get("above", 0.0)
+        allowance = size.get("above", 0.0)
+        if clear:
+            allowance = max(allowance, self.ceiling)
+        top = coors[1][2] + allowance
         left_top = Vertex.ByCoordinates(*coors[0][0:2], top)
         right_top = Vertex.ByCoordinates(*coors[1][0:2], top)
         return FaceUtility.IsInside(face, left_top, 0.001) and FaceUtility.IsInside(
@@ -1720,8 +1724,9 @@ class Wall(TraceClass):
 
     def slide_door(self, id_segment, step=0.1):
         """Move an interior door the shortest distance that gets it under the
-        roofline, or use a smaller one, removing it is a last resort as it may be the only way in
-        """
+        ceiling, or use a smaller one. If none are clear of the ceiling then one that
+        touches the roofline will do, removing it is a last resort as it may be the
+        only way in"""
         openings = self.openings[id_segment]
         if len(openings) == 0:
             return
@@ -1748,25 +1753,27 @@ class Wall(TraceClass):
         sizes.sort(
             key=lambda index: (-mylist[index]["width"], -mylist[index]["height"])
         )
-        for index in sizes:
-            size = mylist[index]
-            door["size"] = index
-            # keep the middle of the door in the same place
-            middle = original["along"] + (width - size["width"]) / 2
-            first = border[0] + size["end"]
-            last = length - size["end"] - size["width"]
-            positions = [last]
-            while positions[-1] - step > first:
-                positions.append(positions[-1] - step)
-            positions.append(first)
-            for along in sorted(positions, key=lambda along: abs(along - middle)):
-                door["along"] = along
-                if self.under_roofline(id_segment, 0, face):
-                    return
+        for clear in (True, False):
+            for index in sizes:
+                size = mylist[index]
+                door["size"] = index
+                # keep the middle of the door in the same place
+                middle = original["along"] + (width - size["width"]) / 2
+                first = border[0] + size["end"]
+                last = length - size["end"] - size["width"]
+                positions = [last]
+                while positions[-1] - step > first:
+                    positions.append(positions[-1] - step)
+                positions.append(first)
+                for along in sorted(positions, key=lambda along: abs(along - middle)):
+                    door["along"] = along
+                    if self.under_roofline(id_segment, 0, face, clear):
+                        return
         door.update(original)
 
     def fix_gable(self, id_segment):
-        """Shorten or delete openings that project above roofline"""
+        """Shorten or delete openings that aren't clear of a sloping ceiling. A door that
+        only fits if it touches the roofline is kept, it may be the only way in"""
         openings = self.openings[id_segment]
         if len(openings) == 0:
             return
@@ -1780,30 +1787,29 @@ class Wall(TraceClass):
             return
 
         bad_openings = []
-        for id_opening in range(len(openings)):
-            if not self.under_roofline(id_segment, id_opening, face):
-                # try and find a shorter window
-                opening = openings[id_opening]
-                db = self.get_family(opening["family"])
-                mylist = db["list"]
-                width_original = mylist[opening["size"]]["width"]
-                height_original = mylist[opening["size"]]["height"]
-                # list heights of possible openings
-                heights = []
-                lookup = {}
-                for index in range(len(mylist)):
-                    if not mylist[index]["width"] == width_original:
-                        continue
-                    lookup[mylist[index]["height"]] = index
-                    if mylist[index]["height"] < height_original:
-                        heights.append(mylist[index]["height"])
-                if len(heights) > 0:
-                    heights.sort(reverse=True)
-                    self.openings[id_segment][id_opening]["size"] = lookup[heights[0]]
-                    self.fix_gable(id_segment)
-                    return
-                else:
-                    bad_openings.append(id_opening)
+        for id_opening, opening in enumerate(openings):
+            db = self.get_family(opening["family"])
+            mylist = db["list"]
+            original = mylist[opening["size"]]
+            # this size, then any that are shorter, tallest first
+            sizes = [
+                index
+                for index, size in enumerate(mylist)
+                if size["width"] == original["width"]
+                and size["height"] < original["height"]
+            ]
+            sizes.sort(key=lambda index: mylist[index]["height"], reverse=True)
+            sizes.insert(0, opening["size"])
+
+            def fit(clear):
+                for index in sizes:
+                    opening["size"] = index
+                    if self.under_roofline(id_segment, id_opening, face, clear):
+                        return True
+                return False
+
+            if not fit(True) and not (db["type"] == "door" and fit(False)):
+                bad_openings.append(id_opening)
         bad_openings.reverse()
         for id_opening in bad_openings:
             self.openings[id_segment].pop(id_opening)
