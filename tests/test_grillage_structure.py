@@ -169,6 +169,11 @@ def test_surfaces_only_for_load_bearing_types(ifc):
         material = ifcopenshell.util.element.get_material(member)
         if member.Name == "framing/ply-sheathing":
             assert (material.Name, round(member.Thickness, 3)) == ("Plywood", 0.025)
+            # plywood is much less stiff in shear than E / 2(1 + nu)
+            values = ifcopenshell.util.element.get_psets(material)[
+                "Pset_MaterialMechanical"
+            ]
+            assert values["ShearModulus"] == 5e8
         if member.Name == "framing/living-floor":
             # the Concrete layer of the inherited 'living-floor' slab
             assert (material.Name, round(member.Thickness, 3)) == ("Concrete", 0.18)
