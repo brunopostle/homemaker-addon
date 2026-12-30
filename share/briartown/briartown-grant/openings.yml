@@ -1,0 +1,58 @@
+---
+house entrance:
+  family: grant front door
+  type: door
+  cill: 0.02
+house entrance covered:
+  family: grant front door
+  type: door
+  cill: 0.02
+house entrance single storey:
+  family: grant front door
+  type: door
+  cill: 0.02
+circulation outside door:
+  family: grant front door
+  type: door
+  cill: 0.02
+kitchen outside door:
+  family: grant glazed door
+  type: door
+  cill: 0.02
+bedroom outside door:
+  family: grant glazed door
+  type: door
+  cill: 0.02
+living outside door:
+  family: grant front door
+  type: door
+  cill: 0.02
+toilet sahn door:
+  family: grant glazed door
+  type: door
+  cill: 0.02
+living outside window:
+  family: grant sash
+  type: window
+  cill: 0.55
+  head: 0.62
+circulation outside window:
+  family: grant sash
+  type: window
+  cill: 0.55
+  head: 0.62
+bedroom outside window:
+  family: grant sash
+  type: window
+  cill: 0.55
+  head: 0.62
+kitchen outside window:
+  family: grant sash
+  type: window
+  cill: 0.95
+  head: 0.62
+toilet outside window:
+  family: grant small sash
+  type: window
+  cill: 1.1
+  head: 0.62

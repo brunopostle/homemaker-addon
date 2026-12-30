@@ -1,0 +1,276 @@
+---
+# Plywood and shingles on rafters, the rafters are the structure
+
+pitched-roof:
+  class: Shell
+  ifc: IfcRoof
+  typename: pitched-roof
+  condition: roof
+  offset: -0.09
+  overhang: 0.45
+  verge: 0.45
+rafters:
+  class: Grillage
+  condition: roof
+  ifc: IfcElementAssembly
+  angle: 90.0
+  spacing: 0.61
+  traces: [rafter]
+  overhang: 0.43
+  verge: 0.41
+flat-roof:
+  class: Shell
+  ifc: IfcRoof
+  typename: flat-roof
+  condition: flat
+  offset: -0.02
+flat roof joists:
+  class: Grillage
+  condition: flat
+  ifc: IfcElementAssembly
+  angle: short
+  spacing: 0.406
+  inset: 0.05
+  traces: [joist]
+
+# siding is drawn outside the wall, and is cut by windows and doors
+
+siding:
+  class: Grillage
+  condition: external
+  ifc: IfcElementAssembly
+  angle: 90.0
+  spacing: 0.406
+  traces: [batten]
+  clear: 0.03
+gable siding:
+  class: Grillage
+  condition: external-panel
+  ifc: IfcElementAssembly
+  angle: 90.0
+  spacing: 0.406
+  traces: [batten]
+  clear: 0.03
+wall-panel:
+  class: Shell
+  ifc: IfcWall
+  typename: gable
+  condition: external-panel
+  offset: -0.07
+partition-panel:
+  class: Shell
+  ifc: IfcWall
+  typename: partition-panel
+  condition: internal-panel
+  offset: -0.058
+
+# a gypsum board ceiling under the roof space, on joists
+
+ceiling-vault:
+  class: Shell
+  ifc: IfcCovering
+  typename: briartown ceiling
+  condition: vault
+  offset: 0.0
+ceiling joists:
+  class: Grillage
+  condition: vault
+  ifc: IfcElementAssembly
+  angle: short
+  spacing: 0.61
+  inset: 0.12
+  traces: [ceiling joist]
+ceiling-soffit:
+  class: Shell
+  ifc: IfcCovering
+  typename: ceiling-soffit
+  condition: soffit
+  offset: 0.0
+
+# floors are boards on joists, with a ceiling below if there is a room there
+
+bedroom-floor:
+  class: Shell
+  ifc: IfcSlab
+  typename: briartown subfloor
+  condition: bedroom
+  offset: 0.0
+bedroom joists:
+  class: Grillage
+  ifc: IfcElementAssembly
+  condition: bedroom
+  angle: short
+  spacing: 0.406
+  inset: 0.05
+  traces: [joist]
+bedroom ceiling below:
+  class: Shell
+  ifc: IfcCovering
+  typename: briartown ceiling
+  condition: bedroom
+  offset: 0.255
+  where: upper
+circulation-floor:
+  class: Shell
+  ifc: IfcSlab
+  typename: briartown subfloor
+  condition: circulation
+  offset: 0.0
+circulation joists:
+  class: Grillage
+  ifc: IfcElementAssembly
+  condition: circulation
+  angle: short
+  spacing: 0.406
+  inset: 0.05
+  traces: [joist]
+circulation ceiling below:
+  class: Shell
+  ifc: IfcCovering
+  typename: briartown ceiling
+  condition: circulation
+  offset: 0.255
+  where: upper
+kitchen-floor:
+  class: Shell
+  ifc: IfcSlab
+  typename: briartown subfloor
+  condition: kitchen
+  offset: 0.0
+kitchen joists:
+  class: Grillage
+  ifc: IfcElementAssembly
+  condition: kitchen
+  angle: short
+  spacing: 0.406
+  inset: 0.05
+  traces: [joist]
+kitchen ceiling below:
+  class: Shell
+  ifc: IfcCovering
+  typename: briartown ceiling
+  condition: kitchen
+  offset: 0.255
+  where: upper
+utility-floor:
+  class: Shell
+  ifc: IfcSlab
+  typename: briartown subfloor
+  condition: utility
+  offset: 0.0
+utility joists:
+  class: Grillage
+  ifc: IfcElementAssembly
+  condition: utility
+  angle: short
+  spacing: 0.406
+  inset: 0.05
+  traces: [joist]
+utility ceiling below:
+  class: Shell
+  ifc: IfcCovering
+  typename: briartown ceiling
+  condition: utility
+  offset: 0.255
+  where: upper
+living-floor:
+  class: Shell
+  ifc: IfcSlab
+  typename: briartown subfloor
+  condition: living
+  offset: 0.0
+living joists:
+  class: Grillage
+  ifc: IfcElementAssembly
+  condition: living
+  angle: short
+  spacing: 0.406
+  inset: 0.05
+  traces: [joist]
+living ceiling below:
+  class: Shell
+  ifc: IfcCovering
+  typename: briartown ceiling
+  condition: living
+  offset: 0.255
+  where: upper
+retail-floor:
+  class: Shell
+  ifc: IfcSlab
+  typename: briartown subfloor
+  condition: retail
+  offset: 0.0
+retail joists:
+  class: Grillage
+  ifc: IfcElementAssembly
+  condition: retail
+  angle: short
+  spacing: 0.406
+  inset: 0.05
+  traces: [joist]
+retail ceiling below:
+  class: Shell
+  ifc: IfcCovering
+  typename: briartown ceiling
+  condition: retail
+  offset: 0.255
+  where: upper
+toilet-floor:
+  class: Shell
+  ifc: IfcSlab
+  typename: briartown subfloor
+  condition: toilet
+  offset: 0.0
+toilet joists:
+  class: Grillage
+  ifc: IfcElementAssembly
+  condition: toilet
+  angle: short
+  spacing: 0.406
+  inset: 0.05
+  traces: [joist]
+toilet ceiling below:
+  class: Shell
+  ifc: IfcCovering
+  typename: briartown ceiling
+  condition: toilet
+  offset: 0.255
+  where: upper
+stair-floor:
+  class: Shell
+  ifc: IfcSlab
+  typename: stair-floor
+  condition: stair
+  offset: 0.0
+
+# a porch is a slab on the ground, or a deck upstairs
+
+outside-floor:
+  class: Shell
+  ifc: IfcSlab
+  typename: briartown slab
+  condition: outside
+  offset: 0.0
+  where: [ground, yard]
+outside decking:
+  class: Shell
+  ifc: IfcSlab
+  typename: briartown decking
+  condition: outside
+  offset: 0.0
+  where: upper
+outside joists:
+  class: Grillage
+  ifc: IfcElementAssembly
+  condition: outside
+  angle: short
+  spacing: 0.406
+  inset: 0.05
+  traces: [joist]
+  where: upper
+sahn-floor:
+  class: Shell
+  ifc: IfcSlab
+  typename: briartown slab
+  condition: sahn
+  offset: 0.0

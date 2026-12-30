@@ -1,0 +1,1387 @@
+---
+# 'above' is the height of the board over an opening, 'end' leaves room for the boards at
+# each side and at the corner, and 'beside' is their width where the skirt stops
+
+briartown sash:
+  -
+    typename: briartown_sash_1800x1800
+    height: 1.8
+    width: 1.8
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: briartown_sash_900x1800
+    height: 1.8
+    width: 0.9
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: briartown_sash_1800x1500
+    height: 1.5
+    width: 1.8
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: briartown_sash_900x1500
+    height: 1.5
+    width: 0.9
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: briartown_sash_1800x1200
+    height: 1.2
+    width: 1.8
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: briartown_sash_900x1200
+    height: 1.2
+    width: 0.9
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: briartown_sash_1800x900
+    height: 0.9
+    width: 1.8
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: briartown_sash_900x900
+    height: 0.9
+    width: 0.9
+    side: 0.8
+    end: 0.27
+    above: 0.16
+briartown small sash:
+  -
+    typename: briartown_sash_600x1800
+    height: 1.8
+    width: 0.6
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: briartown_sash_600x1500
+    height: 1.5
+    width: 0.6
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: briartown_sash_600x1200
+    height: 1.2
+    width: 0.6
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: briartown_sash_600x900
+    height: 0.9
+    width: 0.6
+    side: 0.8
+    end: 0.27
+    above: 0.16
+briartown front door:
+  -
+    typename: briartown_front_950x2400
+    height: 2.4
+    width: 0.95
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+  -
+    typename: briartown_front_950x2100
+    height: 2.1
+    width: 0.95
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+briartown glazed door:
+  -
+    typename: briartown_glazed_900x2400
+    height: 2.4
+    width: 0.9
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+  -
+    typename: briartown_glazed_900x2100
+    height: 2.1
+    width: 0.9
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+briartown double door:
+  -
+    typename: briartown_glazed_1600x2400
+    height: 2.4
+    width: 1.6
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+  -
+    typename: briartown_glazed_900x2400
+    height: 2.4
+    width: 0.9
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+  -
+    typename: briartown_glazed_1600x2100
+    height: 2.1
+    width: 1.6
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+  -
+    typename: briartown_glazed_900x2100
+    height: 2.1
+    width: 0.9
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+boomerang sash:
+  -
+    typename: boomerang_sash_2350x1800
+    height: 1.8
+    width: 2.35
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_1750x1800
+    height: 1.8
+    width: 1.75
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_850x1800
+    height: 1.8
+    width: 0.85
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_2350x1500
+    height: 1.5
+    width: 2.35
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_1750x1500
+    height: 1.5
+    width: 1.75
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_850x1500
+    height: 1.5
+    width: 0.85
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_2350x1200
+    height: 1.2
+    width: 2.35
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_1750x1200
+    height: 1.2
+    width: 1.75
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_850x1200
+    height: 1.2
+    width: 0.85
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_2350x900
+    height: 0.9
+    width: 2.35
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_1750x900
+    height: 0.9
+    width: 1.75
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_850x900
+    height: 0.9
+    width: 0.85
+    side: 0.8
+    end: 0.27
+    above: 0.16
+boomerang small sash:
+  -
+    typename: boomerang_sash_600x1800
+    height: 1.8
+    width: 0.6
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_600x1500
+    height: 1.5
+    width: 0.6
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_600x1200
+    height: 1.2
+    width: 0.6
+    side: 0.8
+    end: 0.27
+    above: 0.16
+  -
+    typename: boomerang_sash_600x900
+    height: 0.9
+    width: 0.6
+    side: 0.8
+    end: 0.27
+    above: 0.16
+boomerang front door:
+  -
+    typename: boomerang_front_950x2400
+    height: 2.4
+    width: 0.95
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+  -
+    typename: boomerang_front_950x2100
+    height: 2.1
+    width: 0.95
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+boomerang glazed door:
+  -
+    typename: boomerang_glazed_900x2400
+    height: 2.4
+    width: 0.9
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+  -
+    typename: boomerang_glazed_900x2100
+    height: 2.1
+    width: 0.9
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+boomerang double door:
+  -
+    typename: boomerang_glazed_1600x2400
+    height: 2.4
+    width: 1.6
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+  -
+    typename: boomerang_glazed_900x2400
+    height: 2.4
+    width: 0.9
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+  -
+    typename: boomerang_glazed_1600x2100
+    height: 2.1
+    width: 1.6
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+  -
+    typename: boomerang_glazed_900x2100
+    height: 2.1
+    width: 0.9
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+raleigh sash:
+  -
+    typename: raleigh_sash_900x1800
+    height: 1.8
+    width: 0.9
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: raleigh_sash_900x1500
+    height: 1.5
+    width: 0.9
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: raleigh_sash_900x1200
+    height: 1.2
+    width: 0.9
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: raleigh_sash_900x900
+    height: 0.9
+    width: 0.9
+    side: 0.8
+    end: 0.32
+    above: 0.21
+raleigh small sash:
+  -
+    typename: raleigh_sash_600x1800
+    height: 1.8
+    width: 0.6
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: raleigh_sash_600x1500
+    height: 1.5
+    width: 0.6
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: raleigh_sash_600x1200
+    height: 1.2
+    width: 0.6
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: raleigh_sash_600x900
+    height: 0.9
+    width: 0.6
+    side: 0.8
+    end: 0.32
+    above: 0.21
+raleigh front door:
+  -
+    typename: raleigh_front_950x2400
+    height: 2.4
+    width: 0.95
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+  -
+    typename: raleigh_front_950x2100
+    height: 2.1
+    width: 0.95
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+raleigh glazed door:
+  -
+    typename: raleigh_glazed_900x2400
+    height: 2.4
+    width: 0.9
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+  -
+    typename: raleigh_glazed_900x2100
+    height: 2.1
+    width: 0.9
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+raleigh double door:
+  -
+    typename: raleigh_glazed_1600x2400
+    height: 2.4
+    width: 1.6
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+  -
+    typename: raleigh_glazed_900x2400
+    height: 2.4
+    width: 0.9
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+  -
+    typename: raleigh_glazed_1600x2100
+    height: 2.1
+    width: 1.6
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+  -
+    typename: raleigh_glazed_900x2100
+    height: 2.1
+    width: 0.9
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+berkeley sash:
+  -
+    typename: berkeley_sash_1900x1800
+    height: 1.8
+    width: 1.9
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: berkeley_sash_900x1800
+    height: 1.8
+    width: 0.9
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: berkeley_sash_1900x1500
+    height: 1.5
+    width: 1.9
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: berkeley_sash_900x1500
+    height: 1.5
+    width: 0.9
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: berkeley_sash_1900x1200
+    height: 1.2
+    width: 1.9
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: berkeley_sash_900x1200
+    height: 1.2
+    width: 0.9
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: berkeley_sash_1900x900
+    height: 0.9
+    width: 1.9
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: berkeley_sash_900x900
+    height: 0.9
+    width: 0.9
+    side: 0.8
+    end: 0.32
+    above: 0.21
+berkeley small sash:
+  -
+    typename: berkeley_sash_600x1800
+    height: 1.8
+    width: 0.6
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: berkeley_sash_600x1500
+    height: 1.5
+    width: 0.6
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: berkeley_sash_600x1200
+    height: 1.2
+    width: 0.6
+    side: 0.8
+    end: 0.32
+    above: 0.21
+  -
+    typename: berkeley_sash_600x900
+    height: 0.9
+    width: 0.6
+    side: 0.8
+    end: 0.32
+    above: 0.21
+berkeley front door:
+  -
+    typename: berkeley_front_950x2400
+    height: 2.4
+    width: 0.95
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+  -
+    typename: berkeley_front_950x2100
+    height: 2.1
+    width: 0.95
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+berkeley glazed door:
+  -
+    typename: berkeley_glazed_900x2400
+    height: 2.4
+    width: 0.9
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+  -
+    typename: berkeley_glazed_900x2100
+    height: 2.1
+    width: 0.9
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+berkeley double door:
+  -
+    typename: berkeley_glazed_1600x2400
+    height: 2.4
+    width: 1.6
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+  -
+    typename: berkeley_glazed_900x2400
+    height: 2.4
+    width: 0.9
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+  -
+    typename: berkeley_glazed_1600x2100
+    height: 2.1
+    width: 1.6
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+  -
+    typename: berkeley_glazed_900x2100
+    height: 2.1
+    width: 0.9
+    side: 0.6
+    end: 0.32
+    above: 0.21
+    beside: 0.14
+grant sash:
+  -
+    typename: grant_sash_900x1800
+    height: 1.8
+    width: 0.9
+    side: 0.8
+    end: 0.27
+    above: 0.29
+  -
+    typename: grant_sash_900x1500
+    height: 1.5
+    width: 0.9
+    side: 0.8
+    end: 0.27
+    above: 0.29
+  -
+    typename: grant_sash_900x1200
+    height: 1.2
+    width: 0.9
+    side: 0.8
+    end: 0.27
+    above: 0.29
+  -
+    typename: grant_sash_900x900
+    height: 0.9
+    width: 0.9
+    side: 0.8
+    end: 0.27
+    above: 0.29
+grant small sash:
+  -
+    typename: grant_sash_600x1800
+    height: 1.8
+    width: 0.6
+    side: 0.8
+    end: 0.27
+    above: 0.29
+  -
+    typename: grant_sash_600x1500
+    height: 1.5
+    width: 0.6
+    side: 0.8
+    end: 0.27
+    above: 0.29
+  -
+    typename: grant_sash_600x1200
+    height: 1.2
+    width: 0.6
+    side: 0.8
+    end: 0.27
+    above: 0.29
+  -
+    typename: grant_sash_600x900
+    height: 0.9
+    width: 0.6
+    side: 0.8
+    end: 0.27
+    above: 0.29
+grant front door:
+  -
+    typename: grant_front_950x2400
+    height: 2.4
+    width: 0.95
+    side: 0.6
+    end: 0.27
+    above: 0.29
+    beside: 0.09
+  -
+    typename: grant_front_950x2100
+    height: 2.1
+    width: 0.95
+    side: 0.6
+    end: 0.27
+    above: 0.29
+    beside: 0.09
+grant glazed door:
+  -
+    typename: grant_glazed_900x2400
+    height: 2.4
+    width: 0.9
+    side: 0.6
+    end: 0.27
+    above: 0.29
+    beside: 0.09
+  -
+    typename: grant_glazed_900x2100
+    height: 2.1
+    width: 0.9
+    side: 0.6
+    end: 0.27
+    above: 0.29
+    beside: 0.09
+grant double door:
+  -
+    typename: grant_glazed_1600x2400
+    height: 2.4
+    width: 1.6
+    side: 0.6
+    end: 0.27
+    above: 0.29
+    beside: 0.09
+  -
+    typename: grant_glazed_900x2400
+    height: 2.4
+    width: 0.9
+    side: 0.6
+    end: 0.27
+    above: 0.29
+    beside: 0.09
+  -
+    typename: grant_glazed_1600x2100
+    height: 2.1
+    width: 1.6
+    side: 0.6
+    end: 0.27
+    above: 0.29
+    beside: 0.09
+  -
+    typename: grant_glazed_900x2100
+    height: 2.1
+    width: 0.9
+    side: 0.6
+    end: 0.27
+    above: 0.29
+    beside: 0.09
+briartown shopfront:
+  -
+    typename: briartown_shopfront_4800
+    height: 2.4
+    width: 4.8
+    side: 0.6
+    end: 0.27
+    above: 0.21
+    beside: 0.09
+  -
+    typename: briartown_shopfront_3900
+    height: 2.4
+    width: 3.9
+    side: 0.6
+    end: 0.27
+    above: 0.21
+    beside: 0.09
+  -
+    typename: briartown_shopfront_3000
+    height: 2.4
+    width: 3.0
+    side: 0.6
+    end: 0.27
+    above: 0.21
+    beside: 0.09
+  -
+    typename: briartown_front_950x2400
+    height: 2.4
+    width: 0.95
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+  -
+    typename: briartown_front_950x2100
+    height: 2.1
+    width: 0.95
+    side: 0.6
+    end: 0.27
+    above: 0.16
+    beside: 0.09
+briartown inside door:
+  -
+    typename: briartown_inside_850x2100
+    height: 2.1
+    width: 0.85
+    side: 0.2
+    end: 0.15
+  -
+    typename: briartown_inside_850x2000
+    height: 2.0
+    width: 0.85
+    side: 0.2
+    end: 0.15
+briartown double inside door:
+  -
+    typename: briartown_inside_1600x2100
+    height: 2.1
+    width: 1.6
+    side: 0.2
+    end: 0.15
+  -
+    typename: briartown_inside_850x2100
+    height: 2.1
+    width: 0.85
+    side: 0.2
+    end: 0.15
+  -
+    typename: briartown_inside_1600x2000
+    height: 2.0
+    width: 1.6
+    side: 0.2
+    end: 0.15
+  -
+    typename: briartown_inside_850x2000
+    height: 2.0
+    width: 0.85
+    side: 0.2
+    end: 0.15
+
+# posts, and the brackets on each side of them, have the same heights
+
+briartown post:
+  -
+    typename: briartown_post_1800
+    height: 1.8
+  -
+    typename: briartown_post_1900
+    height: 1.9
+  -
+    typename: briartown_post_2000
+    height: 2.0
+  -
+    typename: briartown_post_2100
+    height: 2.1
+  -
+    typename: briartown_post_2200
+    height: 2.2
+  -
+    typename: briartown_post_2300
+    height: 2.3
+  -
+    typename: briartown_post_2400
+    height: 2.4
+  -
+    typename: briartown_post_2500
+    height: 2.5
+  -
+    typename: briartown_post_2600
+    height: 2.6
+  -
+    typename: briartown_post_2700
+    height: 2.7
+  -
+    typename: briartown_post_2800
+    height: 2.8
+  -
+    typename: briartown_post_2900
+    height: 2.9
+  -
+    typename: briartown_post_3000
+    height: 3.0
+  -
+    typename: briartown_post_3100
+    height: 3.1
+  -
+    typename: briartown_post_3200
+    height: 3.2
+  -
+    typename: briartown_post_3300
+    height: 3.3
+  -
+    typename: briartown_post_3400
+    height: 3.4
+  -
+    typename: briartown_post_3500
+    height: 3.5
+  -
+    typename: briartown_post_3600
+    height: 3.6
+  -
+    typename: briartown_post_3700
+    height: 3.7
+  -
+    typename: briartown_post_3800
+    height: 3.8
+  -
+    typename: briartown_post_3900
+    height: 3.9
+  -
+    typename: briartown_post_4000
+    height: 4.0
+briartown newel post:
+  -
+    typename: briartown_newel_post_1800
+    height: 1.8
+  -
+    typename: briartown_newel_post_1900
+    height: 1.9
+  -
+    typename: briartown_newel_post_2000
+    height: 2.0
+  -
+    typename: briartown_newel_post_2100
+    height: 2.1
+  -
+    typename: briartown_newel_post_2200
+    height: 2.2
+  -
+    typename: briartown_newel_post_2300
+    height: 2.3
+  -
+    typename: briartown_newel_post_2400
+    height: 2.4
+  -
+    typename: briartown_newel_post_2500
+    height: 2.5
+  -
+    typename: briartown_newel_post_2600
+    height: 2.6
+  -
+    typename: briartown_newel_post_2700
+    height: 2.7
+  -
+    typename: briartown_newel_post_2800
+    height: 2.8
+  -
+    typename: briartown_newel_post_2900
+    height: 2.9
+  -
+    typename: briartown_newel_post_3000
+    height: 3.0
+  -
+    typename: briartown_newel_post_3100
+    height: 3.1
+  -
+    typename: briartown_newel_post_3200
+    height: 3.2
+  -
+    typename: briartown_newel_post_3300
+    height: 3.3
+  -
+    typename: briartown_newel_post_3400
+    height: 3.4
+  -
+    typename: briartown_newel_post_3500
+    height: 3.5
+  -
+    typename: briartown_newel_post_3600
+    height: 3.6
+  -
+    typename: briartown_newel_post_3700
+    height: 3.7
+  -
+    typename: briartown_newel_post_3800
+    height: 3.8
+  -
+    typename: briartown_newel_post_3900
+    height: 3.9
+  -
+    typename: briartown_newel_post_4000
+    height: 4.0
+briartown pedestal post:
+  -
+    typename: briartown_pedestal_post_1800
+    height: 1.8
+  -
+    typename: briartown_pedestal_post_1900
+    height: 1.9
+  -
+    typename: briartown_pedestal_post_2000
+    height: 2.0
+  -
+    typename: briartown_pedestal_post_2100
+    height: 2.1
+  -
+    typename: briartown_pedestal_post_2200
+    height: 2.2
+  -
+    typename: briartown_pedestal_post_2300
+    height: 2.3
+  -
+    typename: briartown_pedestal_post_2400
+    height: 2.4
+  -
+    typename: briartown_pedestal_post_2500
+    height: 2.5
+  -
+    typename: briartown_pedestal_post_2600
+    height: 2.6
+  -
+    typename: briartown_pedestal_post_2700
+    height: 2.7
+  -
+    typename: briartown_pedestal_post_2800
+    height: 2.8
+  -
+    typename: briartown_pedestal_post_2900
+    height: 2.9
+  -
+    typename: briartown_pedestal_post_3000
+    height: 3.0
+  -
+    typename: briartown_pedestal_post_3100
+    height: 3.1
+  -
+    typename: briartown_pedestal_post_3200
+    height: 3.2
+  -
+    typename: briartown_pedestal_post_3300
+    height: 3.3
+  -
+    typename: briartown_pedestal_post_3400
+    height: 3.4
+  -
+    typename: briartown_pedestal_post_3500
+    height: 3.5
+  -
+    typename: briartown_pedestal_post_3600
+    height: 3.6
+  -
+    typename: briartown_pedestal_post_3700
+    height: 3.7
+  -
+    typename: briartown_pedestal_post_3800
+    height: 3.8
+  -
+    typename: briartown_pedestal_post_3900
+    height: 3.9
+  -
+    typename: briartown_pedestal_post_4000
+    height: 4.0
+briartown arcaded post:
+  -
+    typename: briartown_arcaded_post_1800
+    height: 1.8
+  -
+    typename: briartown_arcaded_post_1900
+    height: 1.9
+  -
+    typename: briartown_arcaded_post_2000
+    height: 2.0
+  -
+    typename: briartown_arcaded_post_2100
+    height: 2.1
+  -
+    typename: briartown_arcaded_post_2200
+    height: 2.2
+  -
+    typename: briartown_arcaded_post_2300
+    height: 2.3
+  -
+    typename: briartown_arcaded_post_2400
+    height: 2.4
+  -
+    typename: briartown_arcaded_post_2500
+    height: 2.5
+  -
+    typename: briartown_arcaded_post_2600
+    height: 2.6
+  -
+    typename: briartown_arcaded_post_2700
+    height: 2.7
+  -
+    typename: briartown_arcaded_post_2800
+    height: 2.8
+  -
+    typename: briartown_arcaded_post_2900
+    height: 2.9
+  -
+    typename: briartown_arcaded_post_3000
+    height: 3.0
+  -
+    typename: briartown_arcaded_post_3100
+    height: 3.1
+  -
+    typename: briartown_arcaded_post_3200
+    height: 3.2
+  -
+    typename: briartown_arcaded_post_3300
+    height: 3.3
+  -
+    typename: briartown_arcaded_post_3400
+    height: 3.4
+  -
+    typename: briartown_arcaded_post_3500
+    height: 3.5
+  -
+    typename: briartown_arcaded_post_3600
+    height: 3.6
+  -
+    typename: briartown_arcaded_post_3700
+    height: 3.7
+  -
+    typename: briartown_arcaded_post_3800
+    height: 3.8
+  -
+    typename: briartown_arcaded_post_3900
+    height: 3.9
+  -
+    typename: briartown_arcaded_post_4000
+    height: 4.0
+briartown brace right:
+  -
+    typename: briartown_brace_right_1800
+    height: 1.8
+  -
+    typename: briartown_brace_right_1900
+    height: 1.9
+  -
+    typename: briartown_brace_right_2000
+    height: 2.0
+  -
+    typename: briartown_brace_right_2100
+    height: 2.1
+  -
+    typename: briartown_brace_right_2200
+    height: 2.2
+  -
+    typename: briartown_brace_right_2300
+    height: 2.3
+  -
+    typename: briartown_brace_right_2400
+    height: 2.4
+  -
+    typename: briartown_brace_right_2500
+    height: 2.5
+  -
+    typename: briartown_brace_right_2600
+    height: 2.6
+  -
+    typename: briartown_brace_right_2700
+    height: 2.7
+  -
+    typename: briartown_brace_right_2800
+    height: 2.8
+  -
+    typename: briartown_brace_right_2900
+    height: 2.9
+  -
+    typename: briartown_brace_right_3000
+    height: 3.0
+  -
+    typename: briartown_brace_right_3100
+    height: 3.1
+  -
+    typename: briartown_brace_right_3200
+    height: 3.2
+  -
+    typename: briartown_brace_right_3300
+    height: 3.3
+  -
+    typename: briartown_brace_right_3400
+    height: 3.4
+  -
+    typename: briartown_brace_right_3500
+    height: 3.5
+  -
+    typename: briartown_brace_right_3600
+    height: 3.6
+  -
+    typename: briartown_brace_right_3700
+    height: 3.7
+  -
+    typename: briartown_brace_right_3800
+    height: 3.8
+  -
+    typename: briartown_brace_right_3900
+    height: 3.9
+  -
+    typename: briartown_brace_right_4000
+    height: 4.0
+briartown brace left:
+  -
+    typename: briartown_brace_left_1800
+    height: 1.8
+  -
+    typename: briartown_brace_left_1900
+    height: 1.9
+  -
+    typename: briartown_brace_left_2000
+    height: 2.0
+  -
+    typename: briartown_brace_left_2100
+    height: 2.1
+  -
+    typename: briartown_brace_left_2200
+    height: 2.2
+  -
+    typename: briartown_brace_left_2300
+    height: 2.3
+  -
+    typename: briartown_brace_left_2400
+    height: 2.4
+  -
+    typename: briartown_brace_left_2500
+    height: 2.5
+  -
+    typename: briartown_brace_left_2600
+    height: 2.6
+  -
+    typename: briartown_brace_left_2700
+    height: 2.7
+  -
+    typename: briartown_brace_left_2800
+    height: 2.8
+  -
+    typename: briartown_brace_left_2900
+    height: 2.9
+  -
+    typename: briartown_brace_left_3000
+    height: 3.0
+  -
+    typename: briartown_brace_left_3100
+    height: 3.1
+  -
+    typename: briartown_brace_left_3200
+    height: 3.2
+  -
+    typename: briartown_brace_left_3300
+    height: 3.3
+  -
+    typename: briartown_brace_left_3400
+    height: 3.4
+  -
+    typename: briartown_brace_left_3500
+    height: 3.5
+  -
+    typename: briartown_brace_left_3600
+    height: 3.6
+  -
+    typename: briartown_brace_left_3700
+    height: 3.7
+  -
+    typename: briartown_brace_left_3800
+    height: 3.8
+  -
+    typename: briartown_brace_left_3900
+    height: 3.9
+  -
+    typename: briartown_brace_left_4000
+    height: 4.0
+briartown arch right:
+  -
+    typename: briartown_arch_right_1800
+    height: 1.8
+  -
+    typename: briartown_arch_right_1900
+    height: 1.9
+  -
+    typename: briartown_arch_right_2000
+    height: 2.0
+  -
+    typename: briartown_arch_right_2100
+    height: 2.1
+  -
+    typename: briartown_arch_right_2200
+    height: 2.2
+  -
+    typename: briartown_arch_right_2300
+    height: 2.3
+  -
+    typename: briartown_arch_right_2400
+    height: 2.4
+  -
+    typename: briartown_arch_right_2500
+    height: 2.5
+  -
+    typename: briartown_arch_right_2600
+    height: 2.6
+  -
+    typename: briartown_arch_right_2700
+    height: 2.7
+  -
+    typename: briartown_arch_right_2800
+    height: 2.8
+  -
+    typename: briartown_arch_right_2900
+    height: 2.9
+  -
+    typename: briartown_arch_right_3000
+    height: 3.0
+  -
+    typename: briartown_arch_right_3100
+    height: 3.1
+  -
+    typename: briartown_arch_right_3200
+    height: 3.2
+  -
+    typename: briartown_arch_right_3300
+    height: 3.3
+  -
+    typename: briartown_arch_right_3400
+    height: 3.4
+  -
+    typename: briartown_arch_right_3500
+    height: 3.5
+  -
+    typename: briartown_arch_right_3600
+    height: 3.6
+  -
+    typename: briartown_arch_right_3700
+    height: 3.7
+  -
+    typename: briartown_arch_right_3800
+    height: 3.8
+  -
+    typename: briartown_arch_right_3900
+    height: 3.9
+  -
+    typename: briartown_arch_right_4000
+    height: 4.0
+briartown arch left:
+  -
+    typename: briartown_arch_left_1800
+    height: 1.8
+  -
+    typename: briartown_arch_left_1900
+    height: 1.9
+  -
+    typename: briartown_arch_left_2000
+    height: 2.0
+  -
+    typename: briartown_arch_left_2100
+    height: 2.1
+  -
+    typename: briartown_arch_left_2200
+    height: 2.2
+  -
+    typename: briartown_arch_left_2300
+    height: 2.3
+  -
+    typename: briartown_arch_left_2400
+    height: 2.4
+  -
+    typename: briartown_arch_left_2500
+    height: 2.5
+  -
+    typename: briartown_arch_left_2600
+    height: 2.6
+  -
+    typename: briartown_arch_left_2700
+    height: 2.7
+  -
+    typename: briartown_arch_left_2800
+    height: 2.8
+  -
+    typename: briartown_arch_left_2900
+    height: 2.9
+  -
+    typename: briartown_arch_left_3000
+    height: 3.0
+  -
+    typename: briartown_arch_left_3100
+    height: 3.1
+  -
+    typename: briartown_arch_left_3200
+    height: 3.2
+  -
+    typename: briartown_arch_left_3300
+    height: 3.3
+  -
+    typename: briartown_arch_left_3400
+    height: 3.4
+  -
+    typename: briartown_arch_left_3500
+    height: 3.5
+  -
+    typename: briartown_arch_left_3600
+    height: 3.6
+  -
+    typename: briartown_arch_left_3700
+    height: 3.7
+  -
+    typename: briartown_arch_left_3800
+    height: 3.8
+  -
+    typename: briartown_arch_left_3900
+    height: 3.9
+  -
+    typename: briartown_arch_left_4000
+    height: 4.0
+briartown baluster:
+  -
+    typename: briartown_baluster
+    height: 0.84

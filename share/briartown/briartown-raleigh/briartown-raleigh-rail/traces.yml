@@ -1,0 +1,23 @@
+---
+# A side of a porch or gallery with a railing. Not for the side with the steps
+
+top rail:
+  class: Extrusion
+  ifc: IfcRailing
+  typename: briartown top rail
+  condition: open
+  height: 0.0
+bottom rail:
+  class: Extrusion
+  ifc: IfcRailing
+  typename: briartown bottom rail
+  condition: open
+  height: 0.0
+balusters:
+  class: Repeat
+  ifc: IfcMember
+  family: briartown baluster
+  condition: open
+  offset: 0.0
+  spacing: 0.125
+  bays: true

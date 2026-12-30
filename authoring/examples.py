@@ -3,6 +3,10 @@
 
   python3 authoring/examples.py STYLE OUTPUT_DIR [BUILDING..] [--share DIR]
 
+The cottages of the 'briartown' style are only built if they are named, for example:
+
+  python3 authoring/examples.py briartown-grant OUTPUT_DIR grant
+
 The front of a building is the 'STYLE-street' style if there is one, party walls are
 'STYLE-blank' or 'blank', a workshop is 'STYLE-works' or the style itself. Writes an
 IFC file and pictures for each building, and reports anything that is missing.
@@ -25,7 +29,11 @@ class Styles:
         known = Style({"share_dir": share_dir}).data
         self.main = name
         self.street = name + "-street" if name + "-street" in known else name
-        self.blank = name + "-blank" if name + "-blank" in known else "blank"
+        # a sub-style may share the party wall of the style it is in
+        self.blank = "blank"
+        for parent in reversed([name] + known[name]["ancestors"]):
+            if parent + "-blank" in known:
+                self.blank = parent + "-blank"
         self.stack = name + "-stack" if name + "-stack" in known else name
         self.works = name + "-works" if name + "-works" in known else name
 
@@ -272,9 +280,124 @@ BUILDINGS = {
 }
 
 
+def turned(faces):
+    """Swap x and y, for a roof with a ridge along y"""
+    return [
+        {**face, "vertices": [[y, x, z] for x, y, z in face["vertices"][::-1]]}
+        for face in faces
+    ]
+
+
+def lean_to(x0, y0, x1, y1, z, style, rise):
+    """One slope up from y0 to a wall at y1"""
+    top = z + rise
+    outlines = [
+        [[x0, y0, z], [x1, y0, z], [x1, y1, top], [x0, y1, top]],
+        [[x1, y0, z], [x1, y1, z], [x1, y1, top]],
+        [[x0, y1, z], [x0, y0, z], [x0, y1, top]],
+    ]
+    return [{"vertices": vertices, "stylename": style} for vertices in outlines]
+
+
+def hipped_roof(x0, y0, x1, y1, z, style, pitch):
+    """Four slopes with a ridge along y"""
+    half = (x1 - x0) / 2
+    middle, top = x0 + half, z + half * pitch
+    a, b = [middle, y0 + half, top], [middle, y1 - half, top]
+    outlines = [
+        [[x0, y0, z], [x1, y0, z], a],
+        [[x1, y0, z], [x1, y1, z], b, a],
+        [[x1, y1, z], [x0, y1, z], b],
+        [[x0, y1, z], [x0, y0, z], a, b],
+    ]
+    return [{"vertices": vertices, "stylename": style} for vertices in outlines]
+
+
+# The four Briartown Cottages, simplified, for the styles named after them. The porch is at
+# the front
+
+
+def split_front(item, *places):
+    """Divide the front wall of a room at each side of a porch, or what is left of it is a
+    Face with two separate bottom edges and there are walls and doors missing"""
+    corners = item["vertices"]
+    y0 = corners[0][1]
+    item["vertices"] = corners[:1] + [[x, y0] for x in places] + corners[1:]
+    styles = item["face_styles"]
+    item["face_styles"] = styles[:2] + [styles[2]] * len(places) + styles[2:]
+    return item
+
+
+def two_storey_cottage(s, height, upper, pitch, porch_roof, **porch_walls):
+    """Boomerang and Raleigh, 16 feet wide with a gable at the front"""
+    x1, y1 = 4.9, 8.6
+    rooms = []
+    for z, storey in ((0.0, height), (height, upper)):
+        ground = z == 0.0
+        front, back = ("living", "kitchen") if ground else ("bedroom", "bedroom")
+        rooms += [
+            split_front(room(0, 0, x1, 4.2, z, front, s.main, storey), 0.6, 4.3),
+            room(0, 4.2, 2.2, y1, z, "stair", s.main, storey),
+            room(2.2, 4.2, x1, y1, z, back, s.main, storey),
+        ]
+    rooms.append(room(0.6, -1.8, 4.3, 0, 0, "outside", s.main, 2.7, **porch_walls))
+    rise = round(x1 / 2 * pitch, 2)
+    faces = turned(gable_roof(0, 0, y1, x1, height + upper, s.main, rise=rise))
+    return rooms, faces + lean_to(0.6, -1.8, 4.3, 0, 2.7, s.main, porch_roof)
+
+
+def boomerang(s):
+    return two_storey_cottage(s, 3.5, 2.8, 0.75, 0.6)
+
+
+def raleigh(s):
+    rail = s.main + "-rail"
+    return two_storey_cottage(s, 3.2, 2.8, 0.75, 0.45, south=rail, east=rail)
+
+
+def berkeley(s):
+    rooms = [
+        split_front(room(0, 0, 6.1, 4.8, 0, "living", s.main, 3.1), 0.3, 5.8),
+        room(0, 4.8, 2.0, 8.6, 0, "toilet", s.main, 3.1),
+        room(2.0, 4.8, 3.2, 8.6, 0, "circulation", s.main, 3.1),
+        room(3.2, 4.8, 6.1, 8.6, 0, "bedroom", s.main, 3.1),
+        room(0.3, -1.8, 5.8, 0, 0, "outside", s.main, 2.65),
+    ]
+    faces = hipped_roof(0, 0, 6.1, 8.6, 3.1, s.main, 0.5)
+    return rooms, faces + lean_to(0.3, -1.8, 5.8, 0, 2.65, s.main, 0.35)
+
+
+def grant(s):
+    x0, x1, z = 3.05, 6.1, 3.1
+    rooms = [
+        room(0, 0, x0, 4.9, 0, "bedroom", s.main, z),
+        room(x0, 0, x1, 2.6, 0, "circulation", s.main, z),
+        room(x0, 2.6, x1, 4.9, 0, "kitchen", s.main, z),
+        room(x1, 0, 9.15, 4.9, 0, "living", s.main, z),
+        room(x0, -1.8, x1, 0, 0, "outside", s.main, z),
+    ]
+    # the roof of the porch is steeper, and meets the main roof in two valleys
+    middle, top = (x0 + x1) / 2, z + 2.2
+    outlines = [
+        [[x0, 0, z], [x0, -1.8, z], [middle, -1.8, top], [middle, 2.2, top]],
+        [[x1, -1.8, z], [x1, 0, z], [middle, 2.2, top], [middle, -1.8, top]],
+        [[x0, -1.8, z], [x1, -1.8, z], [middle, -1.8, top]],
+    ]
+    faces = [{"vertices": vertices, "stylename": s.main} for vertices in outlines]
+    return rooms, faces + gable_roof(0, 0, 9.15, 4.9, z, s.main, rise=2.45)
+
+
+COTTAGES = {
+    "berkeley": berkeley,
+    "boomerang": boomerang,
+    "grant": grant,
+    "raleigh": raleigh,
+}
+
+
 def build(building, stylename, share_dir=os.path.join(ROOT, "share")):
     """A Molior object that has been executed"""
-    rooms, faces = BUILDINGS[building](Styles(stylename, share_dir))
+    rooms, faces = {**BUILDINGS, **COTTAGES}[building](Styles(stylename, share_dir))
     faces, widgets = document_to_faces_and_widgets({"rooms": rooms, "faces": faces})
     molior_object = Molior.from_faces_and_widgets(
         faces=faces,

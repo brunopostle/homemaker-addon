@@ -154,6 +154,22 @@ A stair has the style of the floor it stands on.
 - A wall over the gap between two of these, such as the yard end of a carriageway, stands
   on a beam. This is the `covered` condition in `traces.yml`, in the style of the wall.
 
+## Siding, eaves and brackets
+
+These are for light timber frame buildings, see `briartown`.
+
+- `clear` in a `Grillage` cuts the lines at windows and doors, and is how far they stop from
+  the edge of the opening. Half the width of a board is about right, casings cover the ends.
+  Use the `external` condition for siding on a wall, and `external-panel` for a gable.
+- `overhang` in an `Extrusion` with the `top-backward-up` condition puts it at the edge of a
+  roof that goes this far past the wall, for a fascia or gutter. y of the Profile is up from
+  the Face of the roof at this edge, whatever the pitch. `verge` carries it on past a gable.
+- `corner_start: true` in a `Repeat` draws the first one on each side after a corner as well.
+  A post there is already drawn, but brackets on the two sides face different ways. Use it
+  with `not_end` and `not_corner` for pairs of brackets, see `brace right` and `brace left`
+  in `share/briartown/briartown-boomerang/traces.yml`.
+- A `Quoin` with the same `long` and `short`, and no `joint`, is a corner board.
+
 ## Timber frames
 
 These are for a style where posts carry the building, see `jeonju`.

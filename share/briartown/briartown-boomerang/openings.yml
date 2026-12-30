@@ -1,0 +1,58 @@
+---
+house entrance:
+  family: boomerang front door
+  type: door
+  cill: 0.02
+house entrance covered:
+  family: boomerang front door
+  type: door
+  cill: 0.02
+house entrance single storey:
+  family: boomerang front door
+  type: door
+  cill: 0.02
+circulation outside door:
+  family: boomerang front door
+  type: door
+  cill: 0.02
+kitchen outside door:
+  family: boomerang glazed door
+  type: door
+  cill: 0.02
+bedroom outside door:
+  family: boomerang glazed door
+  type: door
+  cill: 0.02
+living outside door:
+  family: boomerang double door
+  type: door
+  cill: 0.02
+toilet sahn door:
+  family: boomerang glazed door
+  type: door
+  cill: 0.02
+living outside window:
+  family: boomerang sash
+  type: window
+  cill: 0.55
+  head: 0.62
+circulation outside window:
+  family: boomerang sash
+  type: window
+  cill: 0.55
+  head: 0.62
+bedroom outside window:
+  family: boomerang sash
+  type: window
+  cill: 0.55
+  head: 0.62
+kitchen outside window:
+  family: boomerang sash
+  type: window
+  cill: 0.95
+  head: 0.62
+toilet outside window:
+  family: boomerang small sash
+  type: window
+  cill: 1.1
+  head: 0.62

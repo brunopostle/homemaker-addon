@@ -1,0 +1,98 @@
+---
+# Board and batten, a steep roof, and a porch with pointed arches
+
+exterior:
+  class: Wall
+  ifc: IfcWall
+  typename: grant exterior
+  gable_typename: grant exterior
+  condition: external
+  offset: -0.07
+  inner: 0.053
+  do_populate_exterior_openings: 1
+column:
+  class: Repeat
+  ifc: IfcColumn
+  family: briartown arcaded post
+  condition: open
+  ceiling: 0.24
+  offset: 0.0
+  spacing: 2.7
+  bays: true
+  not_start: false
+  not_end: false
+  unique: post
+  under_roof: true
+  structural_profile:
+    - IfcRectangleProfileDef
+    - ProfileType: AREA
+      XDim: 0.14
+      YDim: 0.14
+arch right:
+  class: Repeat
+  ifc: IfcMember
+  condition: open
+  ceiling: 0.24
+  offset: 0.0
+  spacing: 2.7
+  bays: true
+  under_roof: true
+  family: briartown arch right
+  not_start: false
+  not_corner: true
+  corner_start: true
+arch left:
+  class: Repeat
+  ifc: IfcMember
+  condition: open
+  ceiling: 0.24
+  offset: 0.0
+  spacing: 2.7
+  bays: true
+  under_roof: true
+  family: briartown arch left
+  not_end: false
+external beam:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: briartown boxed beam
+  condition: open
+  yshift: -0.13
+  level_only: true
+eaves trim:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: briartown eaves trim
+  condition: top-backward-up
+  overhang: 0.281
+  verge: 0.3
+rake:
+  class: Slope
+  ifc: IfcCovering
+  typename: briartown rake
+  condition: verge
+  verge: 0.281
+  overhang: 0.3
+ridge shingles:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: briartown ridge steep
+  condition: ridge
+  verge: 0.3
+hip shingles:
+  class: Slope
+  ifc: IfcCovering
+  typename: briartown hip
+  condition: hip
+  overhang: 0.3
+valley flashing:
+  class: Slope
+  ifc: IfcCovering
+  typename: briartown valley
+  condition: valley
+  overhang: 0.3
+batten:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: grant batten
+  condition: noop

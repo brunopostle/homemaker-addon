@@ -50,6 +50,9 @@ class Repeat(TraceClass):
         self.not_start = True
         self.not_end = True
         self.not_corner = False
+        # also at the start of each side after a corner. A post is already there from the
+        # side before, but a bracket faces a different way
+        self.corner_start = False
         # 'spacing' is the nearest size of bay, rather than the smallest
         self.bays = False
         # things with the same name here aren't drawn twice in the same place, such as
@@ -222,6 +225,7 @@ class Repeat(TraceClass):
                 if (
                     index > 0
                     or (id_segment == 0 and not self.closed)
+                    or self.corner_start
                     or self.inset > 0.0
                 ):
                     if self.inset == 0.0:

@@ -73,6 +73,7 @@ standalone web application, and a command-line tool.
 | `halifax` | Stone with Yorkshire sliding sashes |
 | `almunecar` | Limewashed Andalusian masonry, rejas, arcades |
 | `jeonju` | Korean hanok timber frame, curved eaves |
+| `briartown` | small American timber-framed cottages, with four sub-styles: `briartown-berkeley`, `briartown-boomerang`, `briartown-grant` and `briartown-raleigh` |
 | `courtyard` | Courtyard house variants (street, blank) |
 | `cinema` | Large-span concrete frame |
 | `framing` | Exposed timber frame |

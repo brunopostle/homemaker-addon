@@ -1,0 +1,74 @@
+---
+# Lap siding, closed eaves and a painted porch. The railing is in briartown-raleigh-rail
+
+exterior:
+  class: Wall
+  ifc: IfcWall
+  typename: raleigh exterior
+  gable_typename: raleigh exterior
+  condition: external
+  offset: -0.07
+  inner: 0.053
+  do_populate_exterior_openings: 1
+column:
+  class: Repeat
+  ifc: IfcColumn
+  family: briartown newel post
+  condition: open
+  ceiling: 0.24
+  offset: 0.0
+  spacing: 2.4
+  bays: true
+  not_start: false
+  not_end: false
+  unique: post
+  under_roof: true
+  structural_profile:
+    - IfcRectangleProfileDef
+    - ProfileType: AREA
+      XDim: 0.14
+      YDim: 0.14
+external beam:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: briartown boxed beam
+  condition: open
+  yshift: -0.13
+  level_only: true
+eaves trim:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: briartown boxed eaves
+  condition: top-backward-up
+  overhang: 0.281
+  verge: 0.3
+rake:
+  class: Slope
+  ifc: IfcCovering
+  typename: briartown boxed rake
+  condition: verge
+  verge: 0.281
+  overhang: 0.3
+ridge shingles:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: briartown ridge medium
+  condition: ridge
+  verge: 0.3
+hip shingles:
+  class: Slope
+  ifc: IfcCovering
+  typename: briartown hip
+  condition: hip
+  overhang: 0.3
+valley flashing:
+  class: Slope
+  ifc: IfcCovering
+  typename: briartown valley
+  condition: valley
+  overhang: 0.3
+lap board:
+  class: Extrusion
+  ifc: IfcCovering
+  typename: raleigh lap 6
+  condition: noop

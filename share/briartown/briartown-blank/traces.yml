@@ -1,0 +1,32 @@
+---
+# A party wall, with no openings or siding. The roof stops at the line
+
+exterior:
+  class: Wall
+  ifc: IfcWall
+  typename: exterior
+  condition: external
+  offset: -0.07
+  inner: 0.053
+  party_wall: true
+fence:
+  class: Wall
+  ifc: IfcWall
+  typename: briartown fence
+  condition: open
+  height: 1.8
+  offset: -0.02
+  inner: 0.02
+  party_wall: true
+external-open:
+  condition: noop
+column:
+  condition: noop
+external beam:
+  condition: noop
+skirt:
+  condition: noop
+corner board:
+  condition: noop
+rake:
+  condition: noop

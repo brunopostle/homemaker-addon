@@ -1,0 +1,58 @@
+---
+house entrance:
+  family: raleigh front door
+  type: door
+  cill: 0.02
+house entrance covered:
+  family: raleigh front door
+  type: door
+  cill: 0.02
+house entrance single storey:
+  family: raleigh front door
+  type: door
+  cill: 0.02
+circulation outside door:
+  family: raleigh front door
+  type: door
+  cill: 0.02
+kitchen outside door:
+  family: raleigh glazed door
+  type: door
+  cill: 0.02
+bedroom outside door:
+  family: raleigh glazed door
+  type: door
+  cill: 0.02
+living outside door:
+  family: raleigh front door
+  type: door
+  cill: 0.02
+toilet sahn door:
+  family: raleigh glazed door
+  type: door
+  cill: 0.02
+living outside window:
+  family: raleigh sash
+  type: window
+  cill: 0.55
+  head: 0.62
+circulation outside window:
+  family: raleigh sash
+  type: window
+  cill: 0.55
+  head: 0.62
+bedroom outside window:
+  family: raleigh sash
+  type: window
+  cill: 0.55
+  head: 0.62
+kitchen outside window:
+  family: raleigh sash
+  type: window
+  cill: 0.95
+  head: 0.62
+toilet outside window:
+  family: raleigh small sash
+  type: window
+  cill: 1.1
+  head: 0.62

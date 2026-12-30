@@ -49,6 +49,9 @@ class Extrusion(TraceClass):
         self.built_over = False
         # how far a ridge carries on over a gable, but not over a hip or a party wall
         self.verge = 0.0
+        # puts a fascia or gutter at the edge of a roof that goes this far past the wall, on
+        # plan. It is lower than the top of the wall, depending on the pitch
+        self.overhang = 0.0
         # how much higher a ridge is at a gable or hip, and the distance from there that
         # it starts to go up
         self.rise = 0.0
@@ -135,14 +138,10 @@ class Extrusion(TraceClass):
 
             # axis and matrix stuff
 
-            start_world = [
-                *self.corner_offset(id_segment, self.xshift),
-                self.elevation + self.height,
-            ]
-            end_world = [
-                *self.corner_offset(id_segment + 1, self.xshift),
-                self.elevation + self.height,
-            ]
+            xshift = self.xshift + self.overhang
+            level = self.elevation + self.height - self.eaves_drop(id_segment)
+            start_world = [*self.corner_offset(id_segment, xshift), level]
+            end_world = [*self.corner_offset(id_segment + 1, xshift), level]
             vector = subtract_3d(end_world, start_world)
             direction = normalise_3d(vector)
             length = magnitude_3d(vector)
@@ -505,6 +504,23 @@ class Extrusion(TraceClass):
             )
             and len([edge for edge in edges_ptr if edge.IsHorizontal()]) == 1
         )
+
+    def eaves_drop(self, index):
+        """How far the edge of a roof is below the top of the wall under it"""
+        face = self.segment_face(index)
+        if not self.overhang or face is None or not self.__dict__.get("cellcomplex"):
+            return 0.0
+        edges_ptr = []
+        face.EdgesTop(edges_ptr)
+        for edge in edges_ptr:
+            for roof in edge.Faces_Cached(self.cellcomplex):
+                if roof.IsVertical() or roof.IsHorizontal():
+                    continue
+                if roof.IsWorld(self.cellcomplex):
+                    normal = roof.Normal()
+                    slope = np.hypot(normal[0], normal[1]) / abs(normal[2])
+                    return self.overhang * float(slope)
+        return 0.0
 
     def is_over_gable(self, index):
         """Is this end of a ridge at the top of an outside wall? one that isn't shared

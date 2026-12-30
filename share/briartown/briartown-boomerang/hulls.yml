@@ -1,0 +1,24 @@
+---
+pitched-roof:
+  class: Shell
+  ifc: IfcRoof
+  typename: pitched-roof
+  condition: roof
+  offset: -0.09
+  overhang: 0.6
+  verge: 0.6
+rafters:
+  class: Grillage
+  condition: roof
+  ifc: IfcElementAssembly
+  angle: 90.0
+  spacing: 0.61
+  traces: [rafter]
+  overhang: 0.58
+  verge: 0.56
+wall-panel:
+  class: Shell
+  ifc: IfcWall
+  typename: boomerang gable
+  condition: external-panel
+  offset: -0.07

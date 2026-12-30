@@ -147,6 +147,8 @@ class Grillage(HullClass):
         self.Shell = Shell
         self.Grillage = Grillage
         self.opening_holes = None
+        # stop this far from windows and doors, as siding does. None to carry on over them
+        self.clear = None
         # kN/m² on plan, None for the default of the condition, see
         # imposed_load() and snow_load()
         self.imposed_load = None
@@ -320,11 +322,10 @@ class Grillage(HullClass):
 
             # multiple linear elements on this Face
 
-            for cropped_edge in cropped_edges:
-                start = cropped_edge.StartVertex().Coordinates()
-                end = cropped_edge.EndVertex().Coordinates()
-                direction = cropped_edge.NormalisedVector()
-                length = cropped_edge.Length()
+            for start, end in self.drawn_lines(cropped_edges, face, vertices, matrix):
+                vector = subtract_3d(end, start)
+                length = float(np.linalg.norm(vector))
+                direction = [value / length for value in vector]
 
                 # draw from left to right, bottom to top
 
@@ -475,6 +476,28 @@ class Grillage(HullClass):
             )
         else:
             assign_storey_byindex(self.file, aggregate, self.building, level)
+
+    def drawn_lines(self, edges, face, vertices, matrix):
+        """Ends of each line, in the coordinates of the face, cut at windows and doors if
+        'clear' is given"""
+        lines = [
+            (edge.StartVertex().Coordinates(), edge.EndVertex().Coordinates())
+            for edge in edges
+        ]
+        if self.clear is None or self.opening_holes is None:
+            return lines
+        inverse = np.linalg.inv(matrix)
+        holes = [
+            Polygon([(inverse @ [*point, 1.0])[0:2] for point in hole]).buffer(
+                self.clear, join_style="mitre"
+            )
+            for hole in self.opening_holes(face[1]["face"], vertices, 0.0)
+        ]
+        return [
+            ([*piece.coords[0], 0.0], [*piece.coords[-1], 0.0])
+            for start, end in lines
+            for piece in cut_line(LineString([start[0:2], end[0:2]]), holes)
+        ]
 
     def slice_angle(self, points):
         """Direction of the lines in degrees, 'short' is across the narrowest way as

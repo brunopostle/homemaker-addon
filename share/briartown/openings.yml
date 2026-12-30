@@ -1,0 +1,89 @@
+---
+# The tops of windows line up with those of doors 2.4 high in a storey of 3m, 'head' is
+# down from the top of the wall
+
+house entrance:
+  family: briartown front door
+  type: door
+  cill: 0.02
+house entrance covered:
+  family: briartown front door
+  type: door
+  cill: 0.02
+house entrance single storey:
+  family: briartown front door
+  type: door
+  cill: 0.02
+circulation outside door:
+  family: briartown front door
+  type: door
+  cill: 0.02
+kitchen outside door:
+  family: briartown glazed door
+  type: door
+  cill: 0.02
+bedroom outside door:
+  family: briartown glazed door
+  type: door
+  cill: 0.02
+living outside door:
+  family: briartown double door
+  type: door
+  cill: 0.02
+toilet sahn door:
+  family: briartown glazed door
+  type: door
+  cill: 0.02
+living outside window:
+  family: briartown sash
+  type: window
+  cill: 0.55
+  head: 0.62
+circulation outside window:
+  family: briartown sash
+  type: window
+  cill: 0.55
+  head: 0.62
+bedroom outside window:
+  family: briartown sash
+  type: window
+  cill: 0.55
+  head: 0.62
+kitchen outside window:
+  family: briartown sash
+  type: window
+  cill: 0.95
+  head: 0.62
+toilet outside window:
+  family: briartown small sash
+  type: window
+  cill: 1.1
+  head: 0.62
+retail entrance:
+  family: briartown shopfront
+  type: door
+  cill: 0.02
+kitchen inside door:
+  family: briartown inside door
+  type: door
+  cill: 0.02
+living inside door:
+  family: briartown inside door
+  type: door
+  cill: 0.02
+circulation inside door:
+  family: briartown inside door
+  type: door
+  cill: 0.02
+bedroom inside door:
+  family: briartown inside door
+  type: door
+  cill: 0.02
+toilet inside door:
+  family: briartown inside door
+  type: door
+  cill: 0.02
+kitchen living inside door:
+  family: briartown double inside door
+  type: door
+  cill: 0.02
