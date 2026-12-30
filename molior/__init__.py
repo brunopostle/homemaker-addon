@@ -822,6 +822,13 @@ class Molior:
                                 point_connection_name = "Column head connection"
                                 point_coordinates = end_coors
 
+                            # the eaves of a roof over several walls is several Edges, a
+                            # rafter only stands on one of them
+                            if not (at_start and at_end) and not point_on_segment(
+                                point_coordinates, start, end, tolerance=0.01
+                            ):
+                                continue
+
                             point_connection = point_connection_at(
                                 point_coordinates, point_connection_name
                             )
