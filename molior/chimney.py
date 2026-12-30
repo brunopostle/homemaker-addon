@@ -50,7 +50,7 @@ class Chimney(BaseClass):
         # width of the stack, one in a side wall is kept clear of windows and doors
         self.width = 0.0
         # there is only one in the same place, this is shared by the whole building
-        self.placed = set()
+        self.placed = {}
         for arg in args:
             self.__dict__[arg] = args[arg]
 
@@ -235,7 +235,7 @@ class Chimney(BaseClass):
             key = ("chimney", *(round(value, 2) + 0.0 for value in apex[0:2]))
             if key in self.placed:
                 continue
-            self.placed.add(key)
+            self.placed[key] = apex[0:2]
             element = api.root.create_entity(
                 self.file, ifc_class=self.ifc, name=self.name
             )

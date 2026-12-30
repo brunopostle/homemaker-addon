@@ -127,6 +127,8 @@ add_body(
 
 add_member("IfcBeamType", "jeonju beam", pine, (0.18, 0.24))
 add_member("IfcBeamType", "external beam", pine, (0.18, 0.24))
+add_member("IfcBeamType", "jeonju main beam", pine, (0.21, 0.36))
+add_member("IfcMemberType", "jeonju short post", pine, (0.18, 0.18), kind="POST")
 add_member("IfcBeamType", "jeonju ground sill", pine, (0.15, 0.12))
 add_member("IfcBeamType", "jeonju ridge purlin", pine, 0.21)
 add_member("IfcMemberType", "jeonju purlin", pine, 0.18, kind="PURLIN")

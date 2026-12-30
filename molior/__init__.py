@@ -23,6 +23,7 @@ from topologic_core import CellComplex, Vertex, Edge, Face, Topology
 from .chimney import Chimney
 from .extrusion import Extrusion
 from .finishes import Finishes
+from .frame import Frame
 from .floor import Floor
 from .shell import Shell
 from .slope import Slope
@@ -312,7 +313,9 @@ class Molior:
         # the weight of everything that isn't a structural member
         self.finishes = Finishes()
         # where there are posts already, see Repeat.unique
-        self.placed = set()
+        self.placed = {}
+        # Structural Curve Members that aren't on a Face, see Frame
+        self.frame_members = []
         for arg in args:
             self.__dict__[arg] = args[arg]
         Molior.style = Style({"share_dir": self.share_dir})
@@ -897,9 +900,11 @@ class Molior:
                 },
             )
 
-        # join the ends of horizontal members to the members they touch
+        # join the ends of horizontal members, and of all those in a Frame, to the
+        # members they touch
+        frame_ids = {member.id() for member in self.frame_members}
         member_ends = []
-        for item in curve_list:
+        for item in curve_list + [[None, member] for member in self.frame_members]:
             curve_edge = item[1].Representation.Representations[0].Items[0]
             member_ends.append(
                 [
@@ -909,7 +914,10 @@ class Molior:
                 ]
             )
         for member, start_coors, end_coors in member_ends:
-            if abs(start_coors[2] - end_coors[2]) > 0.001:
+            if (
+                abs(start_coors[2] - end_coors[2]) > 0.001
+                and member.id() not in frame_ids
+            ):
                 continue
             for coors in (start_coors, end_coors):
                 touching = [
@@ -1501,12 +1509,14 @@ class Molior:
                     "trim_gaps": self.trim_gaps,
                     "finishes": self.finishes,
                     "placed": self.placed,
+                    "frame_members": self.frame_members,
                 }
                 vals.update(config)
                 modules = {
                     "Shell": Shell,
                     "Grillage": Grillage,
                     "Chimney": Chimney,
+                    "Frame": Frame,
                 }
                 part = modules[config["class"]](vals)
 

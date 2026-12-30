@@ -195,6 +195,21 @@ In a `Shell` or `Grillage`:
 - `where` is a list of the floors to draw: `ground`, `upper` for one with something below
   it, or `yard`.
 - `angle: short` in a `Grillage` is across the narrowest way, as for floor joists.
+- `bays: true` in a `Grillage` makes `spacing` the nearest size of bay. The lines are an
+  equal distance apart, and the same from the edges, where there isn't one.
+
+`class: Frame` in `hulls.yml`, with `condition: vault`, draws a beam across the building
+between each pair of posts that are opposite each other, up and down the slope of the
+roof. It carries on over the walls of rooms, but there isn't one along a wall as that has
+its own, or where there is no post at the other side. It has:
+
+- `ifc` and `typename`, the Type of the beam, and `yshift` as in an `Extrusion`.
+- `under`: the `unique` name of the posts, `post` if this isn't given.
+- `purlins`: the name of the `Grillage` that draws the purlins, with `angle: 0.0` and
+  `bays: true`.
+- `post_typename`: a Type for short posts on the beam, under the ridge and each purlin.
+  The class is `post_ifc`, usually `IfcMember`, and `ceiling` is how far below the roof
+  they stop.
 
 ## Weight
 

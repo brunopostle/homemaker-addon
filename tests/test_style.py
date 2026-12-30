@@ -50,6 +50,15 @@ def test_style_types_are_in_libraries():
                 )[2]
                 if element is None:
                     missing.append([stylename, name, ifc_type, item["typename"]])
+        for name, item in config["hulls"].items():
+            if item.get("post_typename") and item.get("condition") != "noop":
+                found = mystyle.get_from_library(
+                    stylename,
+                    item.get("post_ifc", "IfcMember") + "Type",
+                    item["post_typename"],
+                )
+                if found[2] is None:
+                    missing.append([stylename, name, item["post_typename"]])
         for name, item in config["traces"].items():
             if "class" not in item or item["class"] != "Stair":
                 continue

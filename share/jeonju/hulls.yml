@@ -30,12 +30,25 @@ purlins:
   condition: roof
   ifc: IfcElementAssembly
   angle: 0.0
-  spacing: 1.5
+  spacing: 1.8
+  bays: true
   traces: [purlin]
   overhang: 0.0
   verge: 0.85
   imposed_load: 0.0
   snow_load: 0.0
+# F2 beams from post to post across the building, level with those on the walls, and the
+# short posts on them that carry the purlins and the ridge
+main beam:
+  class: Frame
+  condition: vault
+  ifc: IfcBeam
+  typename: jeonju main beam
+  yshift: -0.18
+  post_typename: jeonju short post
+  ceiling: 0.3
+  under: post
+  purlins: purlins
 cover tiles:
   class: Grillage
   condition: roof

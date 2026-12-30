@@ -53,9 +53,10 @@ class Repeat(TraceClass):
         # 'spacing' is the nearest size of bay, rather than the smallest
         self.bays = False
         # things with the same name here aren't drawn twice in the same place, such as
-        # a post where several walls meet. 'placed' is shared by the whole building
+        # a post where several walls meet. 'placed' is shared by the whole building, it
+        # has where they are in plan
         self.unique = None
-        self.placed = set()
+        self.placed = {}
         # only where there is something with this 'unique' name, as a stone under a post
         self.under = None
         # each one stops at the roof, rather than all being the height of the trace, and
@@ -261,7 +262,7 @@ class Repeat(TraceClass):
                         key = (self.unique, *place)
                         if key in self.placed:
                             continue
-                        self.placed.add(key)
+                        self.placed[key] = [float(value) for value in location[0:2]]
 
                     entity = api.root.create_entity(
                         self.file,

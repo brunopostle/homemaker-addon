@@ -6,11 +6,13 @@ import ifcopenshell.api.geometry
 import ifcopenshell.api.root
 import ifcopenshell.api.structural
 
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, MultiLineString, Point, Polygon
+from shapely.ops import nearest_points
 from topologic_core import Face, Vertex
 from .baseclass import HullClass
 from .finishes import Finishes
 from .geometry import (
+    bay_count,
     map_to_2d,
     add_2d,
     scale_2d,
@@ -58,6 +60,22 @@ def transform_structural_members(members, matrix):
 
 def cross_2d(a, b):
     return a[0] * b[1] - a[1] * b[0]
+
+
+def crop_line(line, outline):
+    """The part of a 2D LineString in an outline, or along the edge of it as a rafter on
+    a gable is. It ends exactly on the outline"""
+    polygon = Polygon([node[0:2] for node in outline])
+    # rounding puts some of a line that is on the edge outside
+    cropped = line.intersection(polygon.buffer(1e-6, join_style="mitre"))
+    pieces = [
+        LineString(
+            [nearest_points(polygon, Point(piece.coords[end]))[0] for end in (0, -1)]
+        )
+        for piece in getattr(cropped, "geoms", [cropped])
+        if piece.geom_type == "LineString" and piece.length > 0.01
+    ]
+    return MultiLineString(pieces)
 
 
 def cut_line(line, holes):
@@ -117,6 +135,9 @@ class Grillage(HullClass):
         super().__init__(args)
         self.spacing = 0.45
         self.angle = 90.0
+        # 'spacing' is the nearest size of bay, the lines are an equal distance apart and
+        # from the edges, rather than starting from the lowest corner
+        self.bays = False
         self.do_levelling = False
         self.ifc = "IfcElementAssembly"
         self.traces = []
@@ -217,8 +238,12 @@ class Grillage(HullClass):
             topologic_face = Face.ByVertices(
                 [Vertex.ByCoordinates(*node, 0.0) for node in points]
             )
+            angle = np.deg2rad(self.slice_angle(points))
+            spacing, origin = self.spacing, [0.0, 0.0]
+            if self.bays:
+                spacing, origin = self.bay_lines(points, angle)
             cropped_faces, cropped_edges = topologic_face.ParallelSlice(
-                self.spacing, np.deg2rad(self.slice_angle(points))
+                spacing, angle, origin
             )
 
             # what is drawn on this Face that isn't in the structural model
@@ -378,9 +403,7 @@ class Grillage(HullClass):
                                 # an analysis stops at the wall, there is nothing for
                                 # the end of an overhang to connect to
                                 if outline is not nodes_2d:
-                                    line = line.intersection(
-                                        Polygon([node[0:2] for node in nodes_2d])
-                                    )
+                                    line = crop_line(line, nodes_2d)
                                 weight -= line.length * line_weights[name]
                                 for piece in cut_line(line, holes):
                                     cut_pieces[name].append(piece)
@@ -463,10 +486,19 @@ class Grillage(HullClass):
         vector = b - a if np.linalg.norm(b - a) < np.linalg.norm(c - b) else c - b
         return float(np.degrees(np.arctan2(vector[1], vector[0])))
 
-    def add_curve_member(self, part, element, face, start, end):
+    def bay_lines(self, points, angle):
+        """Distance between lines that divide an outline equally, and a point on one"""
+        across = np.array([-np.sin(angle), np.cos(angle)])
+        offsets = [float(across @ np.array(point[0:2])) for point in points]
+        low, high = min(offsets), max(offsets)
+        spacing = (high - low) / bay_count(high - low, self.spacing)
+        return spacing, (across * low).tolist()
+
+    def add_curve_member(self, part, element, face, start, end, axis=(0.0, 0.0, 1.0)):
         """A Structural Curve Member for a linear Element drawn by a trace, from
         start to end in the coordinates of the face, with the face normal as Axis,
-        or with no Element for the head or sill of an opening"""
+        or with no Element for the head or sill of an opening, or no face if it
+        isn't on one"""
         reference_context = get_context_by_name(
             self.file, context_identifier="Reference", target_view="GRAPH_VIEW"
         )
@@ -482,14 +514,15 @@ class Grillage(HullClass):
                 relating_product=structural_member,
                 related_object=element,
             )
-        add_face_topology_epsets(
-            self.file,
-            structural_member,
-            face[1]["face"],
-            face[1]["back_cell"],
-            face[1]["front_cell"],
-        )
-        structural_member.Axis = self.file.createIfcDirection([0.0, 0.0, 1.0])
+        if face is not None:
+            add_face_topology_epsets(
+                self.file,
+                structural_member,
+                face[1]["face"],
+                face[1]["back_cell"],
+                face[1]["front_cell"],
+            )
+        structural_member.Axis = self.file.createIfcDirection(list(axis))
         api.structural.assign_structural_analysis_model(
             self.file,
             products=[structural_member],

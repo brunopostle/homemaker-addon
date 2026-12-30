@@ -17,6 +17,9 @@ building, the walls are only infill.
 
 Drawing a building:
 
+- There is a main beam wherever two posts are opposite each other across the building, so
+  draw the rooms at the front and back to the same bays. A room one bay wide has none, as
+  the beams along its walls are the frame.
 - Everything is centred on the lines that are drawn. Posts are as near as possible to 2.6m
   apart in outside walls, so rooms with sides of 2.4m to 3m, or multiples, work best.
 - Draw a roof to the line of the walls, the eaves are added: 1.0m, and 0.9m at a gable.
@@ -40,6 +43,7 @@ The library is drawn by `authoring/jeonju.py`, edit this rather than the IFC fil
 | stones | `Repeat` along the foot of the walls, `under: post` |
 | openings | `bay` of the `exterior` Wall puts them between the posts |
 | beams, rails and sills | `Extrusion` along each wall |
+| main beams and short posts | `Frame` across the ceiling, from post to post |
 | bracket blocks | `Repeat` under the eaves |
 | rafters, purlins, cover tiles | `Grillage` of the `roof` hull, with an `overhang` |
 | joists | `Grillage` of each floor, `angle: short` |
@@ -56,7 +60,8 @@ Codes are those of the form language, see Sources.
 | G5 base stones | `base stone`, `jeonju_juchu` |
 | G8 step stone | part of the outside doors |
 | F1 bays | `post` and `column` traces, 2.6m |
-| F4 member sizes | posts 210mm, rafters 120mm. Beams are 240mm deep, less than the 270mm to 360mm recorded for main beams, as these are along the walls |
+| F4 member sizes | posts 210mm, rafters 120mm. Main beams are 360mm deep, the most that is recorded, and those along the walls 240mm |
+| F2 five-purlin frame | `main beam` and `purlins`. A purlin half way up each slope, or two if it is longer than about 4.5m |
 | F6 round purlins, capital and bracket blocks | `purlin`, `ridge purlin`, top of `jeonju_post_*`, `soro` |
 | F8 square posts | `jeonju_post_*` |
 | W1 earth infill, W2 lime finish | `exterior` and `interior`, 0.14m thick |
@@ -82,7 +87,7 @@ Not expressed yet:
 
 | Element | Why |
 |---|---|
-| F2 beams across a room | nothing is drawn where there is no wall. Purlins are 1.5m apart up the slope, not at the five positions of the frame |
+| F2 upper beam of the frame | the short posts all stand on the main beam. In a real frame the middle ones carry a second beam, with the ridge post on that |
 | F3 three-purlin frame, F7, F9, R7 | not needed for an ordinary house |
 | R5 thatch | belongs to another colour register |
 | R8 metal awning, Y5 drip strip | nothing follows the edge of the eaves |
@@ -100,7 +105,7 @@ A second storey, and a flat roof such as that of a gallery, can be drawn but are
 keeping: the form language only has two storeys in hybrid houses, and no flat roofs.
 
 Stairs aren't in the form language. These are a guess, as are the sizes of windows, doors,
-joists, purlins and stones, and how much the eaves and ridge curve.
+joists, purlins, short posts and stones, and how much the eaves and ridge curve.
 
 Posts and beams run through the infill rather than being cut out of it, so the volume of a
 wall includes them.
