@@ -154,6 +154,13 @@ A stair has the style of the floor it stands on.
 - A wall over the gap between two of these, such as the yard end of a carriageway, stands
   on a beam. This is the `covered` condition in `traces.yml`, in the style of the wall.
 
+## Joists on walls
+
+- `level_only: true` in a `Grillage` leaves it out of Faces that slope, for ceiling joists.
+- A joist between two walls has nothing in the structural model to stop it spinning about
+  its own axis, and a model like this can't be solved. One end of each gets a support called
+  `Twist restraint` that holds this rotation only, as floor boards and blocking do.
+
 ## Siding, eaves and brackets
 
 These are for light timber frame buildings, see `briartown`.

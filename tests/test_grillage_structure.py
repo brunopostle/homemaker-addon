@@ -344,4 +344,8 @@ def test_framing_can_be_analysed(framing, tmp_path):
         capture_output=True,
         text=True,
     )
-    assert "Status: success" in result.stdout, result.stdout + result.stderr
+    output = result.stdout + result.stderr
+    assert "Status: success" in result.stdout, output
+    # reactions that don't balance, and a mechanism
+    assert "W-RES-001" not in output
+    assert "W-CHK-002" not in output

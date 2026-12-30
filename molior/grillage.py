@@ -139,6 +139,8 @@ class Grillage(HullClass):
         # from the edges, rather than starting from the lowest corner
         self.bays = False
         self.do_levelling = False
+        # leave out Faces that slope, for ceiling joists
+        self.level_only = False
         self.ifc = "IfcElementAssembly"
         self.traces = []
         self.hulls = []
@@ -161,7 +163,12 @@ class Grillage(HullClass):
 
         myconfig = self.style_object.get(self.style)
         self.structural_members = []
-        faces = [face for face in self.hull.faces if self.is_wanted(face[1]["face"])]
+        faces = [
+            face
+            for face in self.hull.faces
+            if self.is_wanted(face[1]["face"])
+            and (face[1]["face"].IsHorizontal() or not self.level_only)
+        ]
         if not faces:
             return
 

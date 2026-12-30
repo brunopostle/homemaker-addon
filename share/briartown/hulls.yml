@@ -77,6 +77,7 @@ ceiling joists:
   condition: vault
   ifc: IfcElementAssembly
   angle: short
+  level_only: true
   spacing: 0.61
   inset: 0.12
   traces: [ceiling joist]

@@ -32,6 +32,7 @@ from .stair import Stair, door_targets
 from .wall import Wall, door_cell
 from .quoin import Quoin
 from .repeat import Repeat
+from .restraint import hold_spinning_members
 from .grillage import Grillage
 
 from .style import Style
@@ -404,9 +405,11 @@ class Molior:
             self.connect_assemblies()
             self.stash_topology()
             self.anchor_lowest_edges()
+            self.hold_spinning_members()
         elif self.topology:
             self.connect_structure()
             self.anchor_lowest_edges()
+            self.hold_spinning_members()
 
     def refit_doors(self, walls, components_before):
         """A room left with no way in, as its door didn't fit, can have a door in
@@ -998,6 +1001,18 @@ class Molior:
                 sum(unsupported.values()),
                 ", ".join(str(index) for index in unsupported),
             )
+
+    def hold_spinning_members(self):
+        """Joists between walls need something to stop them turning over"""
+        curve_members, surface_members = [
+            [
+                member
+                for member in self.file.by_type(ifc_class)
+                if get_parent_building(member) == self.building
+            ]
+            for ifc_class in ("IfcStructuralCurveMember", "IfcStructuralSurfaceMember")
+        ]
+        hold_spinning_members(self.file, curve_members, surface_members)
 
     def anchor_lowest_edges(self):
         """A model with no footings has nothing to say where the ground is, assume
