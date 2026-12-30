@@ -16,6 +16,9 @@ suitable for taking a project towards construction.
 ![An IFC model generated from these simple faces](docs/example-ifc.png)<br>
 *An IFC model generated from these simple faces with a single click*
 
+![A Korean timber-framed house with a curved tiled roof](docs/example-jeonju.png)<br>
+*A Korean timber-framed house generated with the `jeonju` style*
+
 The software is a general Python library for turning 3D geometry and style
 definitions into IFC building models.  It is provided as a Blender add-on, a
 standalone web application, and a command-line tool.
