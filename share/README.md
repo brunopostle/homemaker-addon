@@ -211,7 +211,9 @@ In an `Extrusion`:
   straight sides.
 
 `built_over: true` in a `Repeat` or `Extrusion` is for the `open` condition, it is only
-drawn where there is a wall above.
+drawn where there is a wall above. `unsupported: true` in an `Extrusion` is for the
+`bottom-*` conditions, it is only drawn where there is no wall below, such as for a beam
+at the foot of a small gable that stands on a roof.
 
 In a `Shell` or `Grillage`:
 

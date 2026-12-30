@@ -182,6 +182,19 @@ class TraceClass(BaseClass):
             and bool(face.WallsAbove(self.cellcomplex))
         )
 
+    def is_unsupported(self, index):
+        """Is there no wall below this side of a wall? as for one that stands on a roof"""
+        face = self.segment_face(index)
+        if face is None or not self.__dict__.get("cellcomplex"):
+            return False
+        edges_ptr = []
+        face.EdgesBottom(edges_ptr)
+        return not any(
+            other.IsVertical() and not other.IsSame(face) and other.IsBelowEdge(edge)
+            for edge in edges_ptr
+            for other in edge.Faces_Cached(self.cellcomplex)
+        )
+
     def height_at(self, index, point):
         """Height of the wall at a point on the path, less than the height of the trace
         if it is under a sloping roof"""

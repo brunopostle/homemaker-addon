@@ -70,6 +70,8 @@ Codes are those of the form language, see Sources.
 | R1, R2, R3 roof forms | whatever is drawn |
 | R4 tile roof | `pitched-roof`, `cover tiles`, `ridge tiles`, `hip tiles`, `verge tiles`, `verge board` |
 | R6 single eaves | `rafters`, `rise` curves them |
+| *chunyeo* at the corners of the eaves, not in the register | `hip rafter`, `valley rafter` |
+| Beam at the foot of a paljak gable, not in the register | `gable beam` |
 | R9 gables | brick, or lime in `jeonju-lime`, with a post in the middle |
 | O1 *ttisal* lattice, O7 paper | `jeonju_ttisal_*`, `jeonju_inside_*` |
 | O3 octagonal light panel | `jeonju_bulbalgi_*`, doors to living rooms |
@@ -105,7 +107,8 @@ A second storey, and a flat roof such as that of a gallery, can be drawn but are
 keeping: the form language only has two storeys in hybrid houses, and no flat roofs.
 
 Stairs aren't in the form language. These are a guess, as are the sizes of windows, doors,
-joists, purlins, short posts and stones, and how much the eaves and ridge curve.
+joists, purlins, hip rafters, gable beams, short posts and stones, and how much the eaves
+and ridge curve.
 
 Posts and beams run through the infill rather than being cut out of it, so the volume of a
 wall includes them.
@@ -113,6 +116,7 @@ wall includes them.
 ## Structure
 
 Posts, beams, joists and rafters are in the structural model, pinned at the base stones.
+Hip and valley rafters carry the rafters and purlins that end on them.
 Strength and stiffness of materials are assumed values. The dead load includes the weight
 of the tiles and earth on the roof and of the infill walls, see 'Weight' in
 `share/README.md`. The eaves outside the walls are weight on the rafters inside, so the way

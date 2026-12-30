@@ -201,6 +201,37 @@ ridge tiles:
   rise: 0.2
   curve: 3.5
 
+# timbers under the hips and valleys, these carry the ends of the rafters and purlins
+
+hip rafter:
+  class: Slope
+  ifc: IfcMember
+  typename: jeonju hip rafter
+  condition: hip
+  overhang: 0.93
+  yshift: -0.165
+  rise: 0.2
+  curve: 3.0
+valley rafter:
+  class: Slope
+  ifc: IfcMember
+  typename: jeonju hip rafter
+  condition: valley
+  overhang: 0.93
+  yshift: -0.13
+  rise: 0.2
+  curve: 3.0
+
+# at the foot of a small gable that stands on a roof, from hip to hip
+
+gable beam:
+  class: Extrusion
+  ifc: IfcBeam
+  typename: jeonju gable beam
+  condition: bottom-forward-down
+  unsupported: true
+  yshift: -0.24
+
 # the edges of the roof, these follow the eaves up at the corners so 'rise' and 'curve'
 # are the same as those of the roof
 

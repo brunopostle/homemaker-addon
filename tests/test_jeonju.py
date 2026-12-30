@@ -353,3 +353,86 @@ def test_offset_edges():
     split = [[0.0, 0.0], [2.0, 0.0], [4.0, 0.0], [4.0, 2.0], [0.0, 2.0]]
     result = offset_edges(split, [1.0, 0.0, 0.0, 0.0, 0.0])
     assert [2.0, -1.0] in result and [2.0, 0.0] in result
+
+
+@pytest.mark.parametrize("building", ["hanok", "berkeley", "grant"])
+def test_rafters_are_held_at_a_hip_or_valley(building):
+    """A roof with hips and small gables, one with four hips, and one with valleys"""
+    model = build(building)
+    assert examples.missing_types(model.file) == []
+    count = {"hanok": (4, 0), "berkeley": (4, 0), "grant": (0, 2)}[building]
+    drawn = [
+        len(named(model, "IfcMember", name)) for name in ("hip rafter", "valley rafter")
+    ]
+    assert tuple(drawn) == count
+    beams = named(model, "IfcBeam", "gable beam")
+    assert len(beams) == (2 if building == "hanok" else 0)
+
+    checked = 0
+    for rafter in model.file.by_type("IfcStructuralCurveMember"):
+        if not rafter.Name.endswith("/rafter"):
+            continue
+        edge = rafter.Representation.Representations[0].Items[0]
+        ends = [
+            vertex.VertexGeometry.Coordinates
+            for vertex in (edge.EdgeStart, edge.EdgeEnd)
+        ]
+        top = max(ends, key=lambda point: point[2])
+        joints = [
+            relation.RelatedStructuralConnection
+            for relation in rafter.ConnectedBy
+            if relation.RelatedStructuralConnection.is_a("IfcStructuralPointConnection")
+        ]
+        at_top = [
+            joint
+            for joint in joints
+            if joint.Representation.Representations[0]
+            .Items[0]
+            .VertexGeometry.Coordinates
+            == pytest.approx(top, abs=0.002)
+        ]
+        assert any(len(joint.ConnectsStructuralMembers) > 1 for joint in at_top), top
+        checked += 1
+    assert checked
+
+
+def test_rafters_that_meet_on_a_hip_have_the_same_end():
+    """These were a micron apart, and an analysis had a member with no length"""
+    points = []
+    for member in build("hanok").file.by_type("IfcStructuralCurveMember"):
+        edge = member.Representation.Representations[0].Items[0]
+        points += [
+            vertex.VertexGeometry.Coordinates
+            for vertex in (edge.EdgeStart, edge.EdgeEnd)
+        ]
+    points = sorted({tuple(point) for point in points if point[2] > 2.71})
+    for i, point in enumerate(points):
+        for other in points[i + 1 :]:
+            if other[0] - point[0] > 0.0001:
+                break
+            gap = max(abs(a - b) for a, b in zip(point, other))
+            assert gap < 1e-9 or gap > 0.0001
+
+
+def test_hip_rafters_follow_the_eaves_up():
+    model = build("hanok")
+    (front,) = [
+        item
+        for item in named(model, "IfcRoof", "pitched-roof")
+        if bounds([item])[1][1] < 3.5
+    ]
+    corner = [
+        item
+        for item in named(model, "IfcMember", "hip rafter")
+        if bounds([item])[0][0] < 0.0 and bounds([item])[0][1] < 0.0
+    ]
+    assert len(corner) == 1
+
+    def outside(x, y):
+        return x < -0.6 and y < -0.6
+
+    # it goes nearly as far as the tiles, is under them, and isn't hanging below
+    assert bounds(corner)[0][1] < -0.8
+    timber, roof = heights(corner[0], outside), heights(front, outside)
+    assert timber[1] < roof[1] - 0.15
+    assert timber[1] > roof[0] - 0.15

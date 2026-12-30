@@ -1171,11 +1171,14 @@ def get_profile_points(profile: ifcopenshell.entity_instance) -> List[List[float
     """Corners of a Profile that has straight sides.
 
     Args:
-        profile: An IfcArbitraryClosedProfileDef.
+        profile: An IfcArbitraryClosedProfileDef or IfcRectangleProfileDef.
 
     Returns:
         A list of 2D points, the first isn't repeated at the end.
     """
+    if profile.is_a() == "IfcRectangleProfileDef" and profile.Position is None:
+        x, y = profile.XDim / 2, profile.YDim / 2
+        return [[-x, -y], [x, -y], [x, y], [-x, y]]
     curve = getattr(profile, "OuterCurve", None)
     points = []
     if curve is not None and curve.is_a("IfcPolyline"):

@@ -925,24 +925,8 @@ class Molior:
                     curve_edge.EdgeEnd.VertexGeometry.Coordinates,
                 ]
             )
-        sloping_ids = {member.id() for member in self.sloping_members}
-        sloping_ends = [item for item in member_ends if item[0].id() in sloping_ids]
+        self.connect_sloping_members(member_ends, point_connection_at)
         for member, start_coors, end_coors in member_ends:
-            for coors in (start_coors, end_coors):
-                # the end of a hip, or of a rafter on a hip
-                touching = [
-                    item[0]
-                    for item in (
-                        member_ends if member.id() in sloping_ids else sloping_ends
-                    )
-                    if item[0] != member and point_on_segment(coors, item[1], item[2])
-                ]
-                if touching:
-                    point_connection = point_connection_at(coors, "Rafter connection")
-                    for touching_member in [member, *touching]:
-                        connect_curve_member(
-                            self.file, touching_member, point_connection
-                        )
             if (
                 abs(start_coors[2] - end_coors[2]) > 0.001
                 and member.id() not in frame_ids
@@ -981,6 +965,41 @@ class Molior:
                 api.root.remove_product(self.file, product=curve_connection)
 
         self.release_masonry()
+
+    def connect_sloping_members(self, member_ends, point_connection_at):
+        """Join hip and valley rafters to what they touch at each end, and to the rafters
+        and purlins that end anywhere along them"""
+        sloping_ids = {member.id() for member in self.sloping_members}
+        sloping = [item for item in member_ends if item[0].id() in sloping_ids]
+        others = [item for item in member_ends if item[0].id() not in sloping_ids]
+        joints = []
+        for member, start_coors, end_coors in sloping + others:
+            is_sloping = member.id() in sloping_ids
+            edge = member.Representation.Representations[0].Items[0]
+            for coors, vertex in (
+                (start_coors, edge.EdgeStart),
+                (end_coors, edge.EdgeEnd),
+            ):
+                touching = [
+                    item[0]
+                    for item in (member_ends if is_sloping else sloping)
+                    if item[0] != member and point_on_segment(coors, item[1], item[2])
+                ]
+                if not touching:
+                    continue
+                # rafters on each side are cropped by their own Face, so they can end a
+                # micron apart. An analysis makes a member with no length from this
+                for joint in joints:
+                    if distance_3d(joint, coors) < 0.001:
+                        if not is_sloping:
+                            vertex.VertexGeometry.Coordinates = joint
+                        coors = joint
+                        break
+                else:
+                    joints.append(coors)
+                point_connection = point_connection_at(coors, "Rafter connection")
+                for touching_member in [member, *touching]:
+                    connect_curve_member(self.file, touching_member, point_connection)
 
     def load_finishes(self, surface_lookup, edge_lookup):
         """Put the weight of what isn't structure on the structural members"""

@@ -47,6 +47,8 @@ class Extrusion(TraceClass):
         self.level_only = False
         # only in the side of a porch or carriageway that has a wall above
         self.built_over = False
+        # only below a wall that has no wall under it, as it stands on a roof
+        self.unsupported = False
         # how far a ridge carries on over a gable, but not over a hip or a party wall
         self.verge = 0.0
         # puts a fascia or gutter at the edge of a roof that goes this far past the wall, on
@@ -94,6 +96,7 @@ class Extrusion(TraceClass):
         wanted = [
             not (self.level_only and not self.is_level(index))
             and not (self.built_over and not self.is_built_over(index))
+            and not (self.unsupported and not self.is_unsupported(index))
             for index in range(segments)
         ]
         if not any(wanted):
