@@ -32,7 +32,7 @@ from .stair import Stair, door_targets
 from .wall import Wall, door_cell
 from .quoin import Quoin
 from .repeat import Repeat
-from .restraint import hold_spinning_members
+from .restraint import hold_spinning_members, join_near_ends
 from .grillage import Grillage
 
 from .style import Style
@@ -607,6 +607,8 @@ class Molior:
                 if pset_topology:
                     curve_list.append([pset_topology["FaceIndex"], member])
 
+        join_near_ends([member for _, member in curve_list] + self.frame_members)
+
         # iterate all the edges in the topologic_core model
         topology = self.cellcomplex or self.topology
         edges_ptr = []
@@ -987,8 +989,7 @@ class Molior:
                 ]
                 if not touching:
                     continue
-                # rafters on each side are cropped by their own Face, so they can end a
-                # micron apart. An analysis makes a member with no length from this
+                # the same place as any other joint here, see join_near_ends()
                 for joint in joints:
                     if distance_3d(joint, coors) < 0.001:
                         if not is_sloping:

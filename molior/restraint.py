@@ -1,4 +1,4 @@
-"""Restraint for structural members that nothing else stops from spinning"""
+"""Tidy the joints of structural members, so that a model can be solved"""
 
 import ifcopenshell.api.structural
 import numpy as np
@@ -43,6 +43,34 @@ def lies_in(line, surface):
         and (middle > corners.min(axis=0) - 0.02).all()
         and (middle < corners.max(axis=0) + 0.02).all()
     )
+
+
+def join_near_ends(members, tolerance=0.002):
+    """Move the ends of Structural Curve Members that are very nearly in the same place to
+    exactly the same place. Rafters on each side of a hip are cropped by their own Face,
+    so can be a micron apart, and a purlin can be just beside a stud. An analysis makes a
+    member with no length out of this, and stops"""
+    places = {}
+    for member in members:
+        edge = member.Representation.Representations[0].Items[0]
+        if np.linalg.norm(np.subtract(*member_line(member))) < 10 * tolerance:
+            continue
+        for vertex in (edge.EdgeStart, edge.EdgeEnd):
+            point = vertex.VertexGeometry
+            coordinates = tuple(point.Coordinates)
+            cell = tuple(int(np.floor(value / tolerance)) for value in coordinates)
+            near = [
+                place
+                for offset in np.ndindex(3, 3, 3)
+                for place in places.get(
+                    tuple(a + b - 1 for a, b in zip(cell, offset)), []
+                )
+                if np.linalg.norm(np.subtract(place, coordinates)) < tolerance
+            ]
+            if not near:
+                places.setdefault(cell, []).append(coordinates)
+            elif coordinates not in near:
+                point.Coordinates = near[0]
 
 
 def hold_spinning_members(file, curve_members, surface_members):

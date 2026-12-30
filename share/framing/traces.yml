@@ -39,6 +39,29 @@ exterior-empty:
   offset: -0.1
   do_populate_exterior_openings: 1
 
+# timbers along the hips and valleys of a roof, and at the foot of a small gable that
+# stands on one, these carry the ends of the joists and purlins
+
+hip rafter:
+  class: Slope
+  ifc: IfcMember
+  typename: purlin
+  condition: hip
+  yshift: -0.258
+valley rafter:
+  class: Slope
+  ifc: IfcMember
+  typename: purlin
+  condition: valley
+  yshift: -0.258
+gable beam:
+  class: Extrusion
+  ifc: IfcMember
+  typename: purlin
+  condition: bottom-forward-down
+  unsupported: true
+  yshift: -0.258
+
 # The following Traces without a pre-defined condition are not drawn unless
 # they are called by another trace or hull
 

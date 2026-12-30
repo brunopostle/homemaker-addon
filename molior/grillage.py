@@ -410,7 +410,7 @@ class Grillage(HullClass):
                                 cut_parts[name] = part
                                 # an analysis stops at the wall, there is nothing for
                                 # the end of an overhang to connect to
-                                if outline is not nodes_2d:
+                                if outline is not nodes_2d or self.inset < 0.0:
                                     line = crop_line(line, nodes_2d)
                                 weight -= line.length * line_weights[name]
                                 for piece in cut_line(line, holes):
