@@ -54,21 +54,18 @@ you like, and floors don't have to run through the building, so you can have
 double height spaces, split-level etc..
 
 By default Homemaker assumes that all rooms are 'living' rooms, so they get
-windows and internal connecting doors.  At the moment the behaviour of
-room/space types are all hard-coded, but eventually it will be configurable.
-There are currently several space types: living, kitchen, circulation, stair,
-toilet, bedroom and retail; these primarily control which door and window
-configuration gets used: retail on the ground floor can get a series of shop
-fronts, no doors are created between kitchens and toilets etc..  Stair elements
-are not drawn just yet, this is a future feature.  There are two special space
-types: 'outdoor' and 'sahn', these generate outdoor spaces that the 'default'
-style constructs with a flat roof supported by perimeter posts.  'Sahn' is an
-outdoor space type that is treated as internal circulation - think of a private
-courtyard in a riad house.
+windows and internal connecting doors.  There are several space types: living,
+kitchen, circulation, stair, toilet, bedroom, utility, retail, sahn and
+outside.  These primarily control which door and window configuration gets
+used: retail on the ground floor can get a series of shop fronts, no doors are
+created between kitchens and toilets, and so on.  There are two special space
+types: 'outside' and 'sahn'.  An 'outside' Cell is a yard or patio — open to
+the sky if every side has a room or a solid wall.  'Sahn' is an outside space
+type treated as internal circulation, such as a private courtyard in a riad.
 
 By default every space in your model has a 'living' usage, so you get windows,
 doors between rooms, but no external doors.  You can manually assign usages by
-placing new blender objects (such as a new cube) in each of the spaces: give
+placing new Blender objects (such as a new cube) in each of the spaces: give
 the new object the name 'retail' (or 'retail.001' etc..) and the space becomes
 a room with this type when you run the *Homemaker* function.  If you forget to
 name, or mis-spell this placeholder you will get a very small cube-shaped
@@ -77,22 +74,43 @@ mesh will generate these widgets/placeholders for you as a floating vertex,
 just rename them to whatever room type you need, select everything and run
 *Homemaker*.
 
+Pitched roofs
+~~~~~~~~~~~~~
+
+Draw sloping faces above the rooms to get a pitched roof.  Homemaker analyses
+the geometry to identify ridges, hips, valleys, verges and eaves, then
+generates the appropriate building elements: rafters, purlins, ridge tiles,
+hip tiles, valley and verge trims, eaves with gutters and barge boards.
+
+Attic rooms are supported: draw vertical walls meeting the sloping ceiling faces
+above the floor below.
+
 Building Styles
 ~~~~~~~~~~~~~~~
 
-The 'default' style is based on measurements of an existing older building.
+You assign styles by assigning Blender materials to faces in the Blender
+object.  Styles control wall thickness, openings, windows, doors, structural
+members, decoration, repeating items, and nested repeating items (like
+railings with intermediate posts).  The styles shipped with the add-on are:
 
-You assign styles by assigning blender materials to faces in the blender
-object, the styles are massively configurable and use an inheritance system.
-Styles control the size, types and spacing of windows and doors, wall
-thickness, psets, decoration, repeating items, nested repeating items (like
-railings with intermediate posts).  The styles shipped with the add-on are a
-bit limited, they are named: 'default', 'courtyard', 'framing', 'cinema',
-'fancy', 'pantsy', 'arcade', 'rustic' and 'tuscan'.
+- **default** — brick walls, flat roof
+- **blank** — no openings, for party walls
+- **simple** — rendered walls, pitched roof
+- **fancy** — dressed stone
+- **foxhouse** — gritstone, stone-slate roof, leaded lights
+- **sheffield** — red brick, sash windows and workshop casements
+- **halifax** — stone, Yorkshire sliding sashes (with *rustic* and *tuscan* substyles)
+- **almunecar** — limewashed Andalusian masonry, rejas and arcades
+- **jeonju** — Korean hanok timber frame with curved eaves
+- **courtyard** — courtyard house (with *street* and *blank* wall variants)
+- **cinema** — large-span concrete frame
+- **framing** — exposed timber frame
+- **plate** — steel plates for structural mesh analysis
+- **nonplanar** — triangulated arbitrary geometry
 
 Editing and creating styles is documented in :doc:`user reference <reference>`,
-you can probably also figure it out by looking at existing styles in the
-``share`` folder.
+and in ``share/README.md``.  You can figure out a lot from looking at existing
+styles in the ``share`` folder.
 
 Workflow
 ~~~~~~~~
@@ -118,9 +136,29 @@ building - Potentially very useful, but not necessarily what you want.
 Another feature is that if you run *Homemaker* on a generated building, it will
 be regenerated from the stashed *CellComplex* (so any changes you may have made
 in Bonsai will be lost).  This allows you to make changes to style definitions
-or library assets and see how they effect a building design.
+or library assets and see how they affect a building design.
 
 Yet another workflow is that if *Homemaker* can't find a *CellComplex* in the
 mesh, eg. if you give it a mesh with one or two faces, isolated building
 elements such as walls or floors will be generated.  Use this in a mixed
 workflow to add elements incrementally to existing IFC models.
+
+Web editor
+~~~~~~~~~~
+
+Homemaker also runs as a standalone web application — no Blender required.
+Draw rooms on a plan in the browser, assign styles and usages, and the IFC
+model regenerates automatically in the background.
+
+See ``web/README.md`` for how to run it locally or deploy it as a service.
+
+Command-line tool
+~~~~~~~~~~~~~~~~~
+
+A rooms document saved by the web editor can be converted to IFC from the
+command line::
+
+    rooms2ifc.py rooms.json building.ifc
+
+This requires no server and no browser.  The ``rooms.json`` format is documented
+in ``web/README.md``.

@@ -33,6 +33,8 @@ There are traces for each wall condition:
 * external
 * internal (these are always a single segment long)
 * open (an external 'wall' to outside space)
+* corner — an outside corner between two external walls, for quoins
+* covered — a gap between two outside spaces with a wall above it, needs a beam
 
 There are traces that follow the top and bottom horizontal edges of
 external walls:
@@ -51,6 +53,13 @@ external walls:
 * bottom-backward-up
 * bottom-backward-level (a horizontal soffit behind a wall)
 * bottom-backward-down
+
+Traces that follow the sloping and level edges of a roof:
+
+* ridge — a level ridge
+* hip — a sloping edge of a roof that projects outward
+* valley — a sloping or level edge where two roof slopes meet
+* verge — a sloping edge over an outside wall (gable end)
 
 And traces that follow the bottom of internal walls with nothing
 below, or nothing but cells below:
@@ -90,7 +99,29 @@ Stair
 
 A stair around the walls of a room with 'stair' usage, up to another stair room
 above it. The finish of the flight, landing and railing are Types in the library
-of the style.
+of the style. See ``share/README.md`` for the Type configuration.
+
+Chimney
+~~~~~~~
+
+A chimney stack placed on a gable, above a wall, or in a yard. Configured in
+``hulls.yml`` with ``class: Chimney``. The placement and style of the stack are
+set per face using ``place: gable``, ``place: wall`` or ``place: floor``.
+
+Quoin
+~~~~~
+
+Dressed stone at an outside corner. Configured in ``traces.yml`` with
+``class: Quoin`` and ``condition: corner``. Courses alternate long and short
+at a configurable projection and height.
+
+Slope
+~~~~~
+
+A profiled trim along a sloping roof edge — used for hip tiles, valley linings
+and verge copings. Configured in ``traces.yml`` with ``class: Slope`` and
+conditions ``hip``, ``valley`` or ``verge``. The profile runs square to the
+slope; the ends are upright and mitred at the top of a gable.
 
 Hulls
 -----
@@ -147,6 +178,14 @@ Hulls_.
 
 Since Repeat_ and Grillage_ elements are recursive, complex construction
 systems can be built up through layering.
+
+Frame
+~~~~~
+
+Beams spanning across a building between pairs of posts, with short posts
+beneath purlins. Configured in ``hulls.yml`` with ``class: Frame`` and
+``condition: vault``. Used for timber-frame styles such as *jeonju*. See
+``share/README.md`` for the full configuration options.
 
 Styles
 ------
