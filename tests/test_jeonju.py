@@ -83,14 +83,18 @@ def test_one_post_in_each_place(model):
 
 
 def test_every_post_on_the_ground_has_a_stone(model):
-    def places(ifc_class):
-        return {
+    def places(ifc_class, *without):
+        items = [
             tuple(round(value, 2) for value in position(item)[:2])
             for item in model.file.by_type(ifc_class)
-            if position(item)[2] < 0.1
-        }
+            if position(item)[2] < 0.1 and item.Name not in without
+        ]
+        assert len(items) == len(set(items))
+        return set(items)
 
-    assert places("IfcFooting") == places("IfcColumn")
+    # a yard wall has stones and no posts
+    assert places("IfcFooting", "yard wall stone") <= places("IfcColumn")
+    assert places("IfcColumn") <= places("IfcFooting")
 
 
 def test_openings_are_clear_of_posts(model):
@@ -436,3 +440,28 @@ def test_hip_rafters_follow_the_eaves_up():
     timber, roof = heights(corner[0], outside), heights(front, outside)
     assert timber[1] < roof[1] - 0.15
     assert timber[1] > roof[0] - 0.15
+
+
+def test_yard_walls_stand_on_stones():
+    """There are no posts in these, and there was nothing under the corner of a yard"""
+    model = build("courtyard")
+    stones = [position(item)[:2] for item in model.file.by_type("IfcFooting")]
+    # one at each corner and no more than a bay apart, and none in the same place twice
+    for x, y in ((11.4, 14.0), (11.4, 5.0), (4.5, 14.0)):
+        found = [item for item in stones if item == pytest.approx([x, y], abs=0.01)]
+        assert len(found) == 1
+    along = sorted(y for x, y in stones if abs(x - 11.4) < 0.01)
+    assert max(b - a for a, b in zip(along, along[1:])) < 3.1
+
+    beams = [
+        member
+        for member in model.file.by_type("IfcStructuralCurveMember")
+        if member.Name.endswith("ground beam")
+    ]
+    for beam in beams:
+        edge = beam.Representation.Representations[0].Items[0]
+        for vertex in (edge.EdgeStart, edge.EdgeEnd):
+            point = vertex.VertexGeometry.Coordinates
+            assert [
+                stone for stone in stones if stone == pytest.approx(point[:2], abs=0.01)
+            ]

@@ -83,7 +83,7 @@ Codes are those of the form language, see Sources.
 | I2 boarded floor | `jeonju boards` on joists: halls, porches and upstairs. Plain boards |
 | I5 papered ceiling | `ceiling-vault` |
 | Y1 yard | `jeonju madang` |
-| Y4 brick boundary wall | `yard wall`, 1.85m and a tiled cap |
+| Y4 brick boundary wall | `yard wall`, 1.85m and a tiled cap, on stones `yard wall stone` |
 
 Not expressed yet:
 
