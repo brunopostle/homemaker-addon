@@ -199,7 +199,6 @@ def dot_product_3d(A, B):
 
 def IndexTopology(self):
     """Index all faces starting at zero"""
-    # TODO should retain existing index numbers
     faces_ptr = []
     self.Faces(None, faces_ptr)
     index = 0

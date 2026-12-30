@@ -11,7 +11,6 @@ from . import ugraph
 
 def IndexTopology(self):
     """Index all cells and faces starting at zero"""
-    # TODO should retain existing index numbers
     cells_ptr = []
     self.Cells(None, cells_ptr)
     index = 0

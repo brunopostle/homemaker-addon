@@ -392,7 +392,6 @@ class Shell(HullClass):
                 representation_type = "Tessellation"
                 solid = create_tessellation_from_mesh(self.file, *slab)
             else:
-                # TODO use geometry.add_slab_representation
                 representation_type = "SweptSolid"
                 solid = create_extruded_area_solid(
                     self.file,
