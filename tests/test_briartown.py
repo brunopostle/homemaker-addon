@@ -17,7 +17,7 @@ from molior.style import Style  # noqa: E402
 SHARE = os.path.join(ROOT, "share")
 STYLES = ["briartown"] + ["briartown-" + name for name in examples.COTTAGES]
 OVERHANG = {"berkeley": 0.4, "boomerang": 0.6, "grant": 0.3, "raleigh": 0.3}
-PITCH = {"berkeley": 0.5, "boomerang": 1.84 / 2.45, "raleigh": 1.84 / 2.45}
+PITCH = {"berkeley": 0.5, "boomerang": 0.75, "raleigh": 0.75}
 
 
 @pytest.fixture(scope="module", params=list(examples.COTTAGES))
@@ -142,6 +142,40 @@ def test_rafters_are_only_connected_to_what_they_stand_on(model):
             assert (point < corners.max(axis=0) + 0.02).all()
             checked += 1
     assert checked
+
+
+def test_members_are_exactly_on_their_connections(model):
+    """A ridge that isn't at a whole millimetre had a beam up to 0.5mm below it"""
+    checked = 0
+    for member in model.file.by_type("IfcStructuralCurveMember"):
+        edge = member.Representation.Representations[0].Items[0]
+        start, end = [
+            np.array(vertex.VertexGeometry.Coordinates)
+            for vertex in (edge.EdgeStart, edge.EdgeEnd)
+        ]
+        if abs(start[2] - end[2]) > 0.001 or "ridge board" not in member.Name:
+            continue
+        for relation in member.ConnectedBy:
+            connection = relation.RelatedStructuralConnection
+            item = connection.Representation.Representations[0].Items[0]
+            if item.is_a("IfcVertexPoint"):
+                height = item.VertexGeometry.Coordinates[2]
+                assert height == pytest.approx(start[2], abs=1e-6)
+                checked += 1
+    # there is no point in this test if every ridge is at a whole millimetre
+    if model.cottage in ("boomerang", "raleigh"):
+        assert checked
+        assert abs(start_of_ridge(model) * 1000 % 1 - 0.5) < 0.01
+
+
+def start_of_ridge(model):
+    return max(
+        member.Representation.Representations[0]
+        .Items[0]
+        .EdgeStart.VertexGeometry.Coordinates[2]
+        for member in model.file.by_type("IfcStructuralCurveMember")
+        if "ridge board" in member.Name
+    )
 
 
 @pytest.mark.parametrize("stylename", STYLES)

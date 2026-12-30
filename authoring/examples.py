@@ -330,7 +330,7 @@ def two_storey_cottage(s, height, upper, pitch, porch_roof, **porch_walls):
             room(2.2, 4.2, x1, y1, z, back, s.main, storey),
         ]
     rooms.append(room(0.6, -1.8, 4.3, 0, 0, "outside", s.main, 2.7, **porch_walls))
-    rise = round(x1 / 2 * pitch, 2)
+    rise = x1 / 2 * pitch
     faces = turned(gable_roof(0, 0, y1, x1, height + upper, s.main, rise=rise))
     return rooms, faces + lean_to(0.6, -1.8, 4.3, 0, 2.7, s.main, porch_roof)
 

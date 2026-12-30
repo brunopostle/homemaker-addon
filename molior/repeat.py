@@ -312,17 +312,18 @@ class Repeat(TraceClass):
                             v_path_a,
                             scale_2d(subtract_2d(v_path_b, v_path_a), fraction),
                         )
-                        start = [*on_path, self.elevation]
-                        end = [*on_path, self.elevation + height]
+                        segment = self.chain.edges()[id_segment]
+                        face = self.chain.graph[segment[0]][1]["face"]
+                        base = self.structural_level(face, self.elevation)
+                        top = self.structural_level(face, self.elevation + height)
+                        start = [*on_path, base]
+                        end = [*on_path, top]
                         if is_foundation:
                             # a pile or pad hangs below the trace, as a footing
                             # trace has no height, the member is the Element
                             # itself, connect_structure() supports its base
-                            start = [*on_path, self.elevation + self.yshift]
-                            end = [
-                                *on_path,
-                                self.elevation + self.yshift + type_height,
-                            ]
+                            start = [*on_path, base + self.yshift]
+                            end = [*on_path, base + self.yshift + type_height]
                         structural_member = api.root.create_entity(
                             self.file,
                             ifc_class="IfcStructuralCurveMember",
@@ -333,8 +334,6 @@ class Repeat(TraceClass):
                             relating_product=structural_member,
                             related_object=entity,
                         )
-                        segment = self.chain.edges()[id_segment]
-                        face = self.chain.graph[segment[0]][1]["face"]
                         back_cell = self.chain.graph[segment[0]][1]["back_cell"]
                         front_cell = self.chain.graph[segment[0]][1]["front_cell"]
                         add_face_topology_epsets(

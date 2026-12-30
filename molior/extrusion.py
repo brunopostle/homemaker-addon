@@ -355,6 +355,9 @@ class Extrusion(TraceClass):
                 face = self.chain.graph[segment[0]][1]["face"]
                 back_cell = self.chain.graph[segment[0]][1]["back_cell"]
                 front_cell = self.chain.graph[segment[0]][1]["front_cell"]
+                structural_level = self.structural_level(
+                    face, self.elevation + self.height
+                )
                 add_face_topology_epsets(
                     self.file, structural_member, face, back_cell, front_cell
                 )
@@ -377,7 +380,7 @@ class Extrusion(TraceClass):
                                 self.file.createIfcCartesianPoint(
                                     [
                                         *self.corner_coor(id_segment),
-                                        self.elevation + self.height,
+                                        structural_level,
                                     ]
                                 )
                             ),
@@ -385,7 +388,7 @@ class Extrusion(TraceClass):
                                 self.file.createIfcCartesianPoint(
                                     [
                                         *self.corner_coor(id_segment + 1),
-                                        self.elevation + self.height,
+                                        structural_level,
                                     ]
                                 )
                             ),

@@ -237,6 +237,17 @@ class TraceClass(BaseClass):
         vector = self.direction_segment(index)
         return [vector[1], 0 - vector[0]]
 
+    def structural_level(self, face, level):
+        """Elevations of traces are rounded, but the surfaces and rafters that a
+        structural member is joined to are exactly on the Face. This is the elevation
+        of a corner of the Face if there is one here"""
+        vertices_ptr = []
+        face.VerticesPerimeter(vertices_ptr)
+        nearest = min(
+            (vertex.Z() for vertex in vertices_ptr), key=lambda z: abs(z - level)
+        )
+        return nearest if abs(nearest - level) < 0.001 else level
+
     def corner_coor(self, index):
         """2D coordinates of a corner"""
         while index >= len(self.path):
