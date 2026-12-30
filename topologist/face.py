@@ -558,6 +558,74 @@ def EdgesBottom(self, result_edges_ptr):
             result_edges_ptr.append(edge)
 
 
+def NotchEdges(self):
+    """Vertical Edges to divide this wall at each side of a notch in the bottom of it,
+    such as is left where a lower porch stands against a wall. Without this there are
+    several bottom edges, or part of the wall has no bottom edge"""
+    edges_ptr = []
+    self.EdgesBottom(edges_ptr)
+    if not edges_ptr:
+        return []
+
+    # distances along the wall
+    origin = edges_ptr[0].StartVertex().Coordinates()
+    end = edges_ptr[0].EndVertex().Coordinates()
+    length = math.hypot(end[0] - origin[0], end[1] - origin[1])
+    vector = [(end[0] - origin[0]) / length, (end[1] - origin[1]) / length]
+
+    def along(vertex):
+        return (vertex.X() - origin[0]) * vector[0] + (vertex.Y() - origin[1]) * vector[
+            1
+        ]
+
+    vertices_ptr = []
+    self.Vertices(None, vertices_ptr)
+    distances = [along(vertex) for vertex in vertices_ptr]
+
+    # parts of the bottom, joined where they touch
+    parts = []
+    for part in sorted(
+        sorted([along(edge.StartVertex()), along(edge.EndVertex())])
+        for edge in edges_ptr
+    ):
+        if parts and part[0] - parts[-1][1] < 0.001:
+            parts[-1][1] = max(parts[-1][1], part[1])
+        else:
+            parts.append(part)
+
+    bottom = self.Elevation()
+    all_edges_ptr = []
+    self.Edges(None, all_edges_ptr)
+    upright = [
+        along(edge.StartVertex())
+        for edge in all_edges_ptr
+        if edge.IsVertical()
+        and bottom in (el(edge.StartVertex().Z()), el(edge.EndVertex().Z()))
+    ]
+
+    places = [part[1] for part in parts[:-1]] + [part[0] for part in parts[1:]]
+    # a notch at the end of a wall has an upright side, a wall that leans out doesn't
+    for place in (parts[0][0], parts[-1][1]):
+        if min(distances) + 0.001 < place < max(distances) - 0.001 and any(
+            abs(place - other) < 0.001 for other in upright
+        ):
+            places.append(place)
+
+    top = max(vertex.Z() for vertex in vertices_ptr)
+    bottom = min(vertex.Z() for vertex in vertices_ptr)
+    return [
+        Edge.ByStartVertexEndVertex(
+            *[
+                Vertex.ByCoordinates(
+                    origin[0] + place * vector[0], origin[1] + place * vector[1], z
+                )
+                for z in (bottom, top)
+            ]
+        )
+        for place in places
+    ]
+
+
 def EdgesCrop(self, result_edges_ptr):
     """Which edges are not vertical or top/bottom?"""
     edges_ptr = []
@@ -665,5 +733,6 @@ setattr(topologic_core.Face, "TopLevelConditions", TopLevelConditions)
 setattr(topologic_core.Face, "BottomLevelConditions", BottomLevelConditions)
 setattr(topologic_core.Face, "EdgesTop", EdgesTop)
 setattr(topologic_core.Face, "EdgesBottom", EdgesBottom)
+setattr(topologic_core.Face, "NotchEdges", NotchEdges)
 setattr(topologic_core.Face, "EdgesCrop", EdgesCrop)
 setattr(topologic_core.Face, "ParallelSlice", ParallelSlice)

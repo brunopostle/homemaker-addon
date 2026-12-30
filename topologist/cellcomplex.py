@@ -1,12 +1,32 @@
 """Overloads domain-specific methods onto topologic_core.CellComplex"""
 
 import topologic_core
-from topologic_core import Graph, CellUtility
+from topologic_core import CellComplex, CellUtility, Cluster, Graph
 from .helpers import el
 from . import traces
 from . import hulls
 from . import normals
 from . import ugraph
+
+
+def ByFacesDivided(faces, tolerance=0.0001):
+    """A CellComplex, the same as ByFaces(), but a wall with a notch in the bottom of it
+    is divided at the sides of the notch, so each part has one bottom edge"""
+    cellcomplex = CellComplex.ByFaces(faces, tolerance)
+    faces_ptr = []
+    cellcomplex.Faces(None, faces_ptr)
+    divided = []
+    for face in faces_ptr:
+        edges = face.NotchEdges() if face.IsVertical() else []
+        if not edges:
+            divided.append(face)
+            continue
+        parts = []
+        face.Slice(Cluster.ByTopologies(edges)).Faces(None, parts)
+        divided.extend(parts)
+    if len(divided) == len(faces_ptr):
+        return cellcomplex
+    return CellComplex.ByFaces(divided, tolerance)
 
 
 def IndexTopology(self):
@@ -661,6 +681,7 @@ def FootPrint(self):
     ]
 
 
+setattr(topologic_core.CellComplex, "ByFacesDivided", staticmethod(ByFacesDivided))
 setattr(topologic_core.CellComplex, "IndexTopology", IndexTopology)
 setattr(topologic_core.CellComplex, "AllocateCells", AllocateCells)
 setattr(topologic_core.CellComplex, "TagYards", TagYards)

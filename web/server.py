@@ -345,7 +345,7 @@ def _validate_geometry(request_dict: dict, share_dir: str) -> dict:
     if not faces:
         return {"valid": False, "error": "No geometry provided"}
 
-    cc = CellComplex.ByFaces(faces, 0.0001)
+    cc = CellComplex.ByFacesDivided(faces, 0.0001)
     cells, cc_faces = [], []
     cc.Cells(cc, cells)
     cc.Faces(cc, cc_faces)

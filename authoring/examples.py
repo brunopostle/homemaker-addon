@@ -317,17 +317,6 @@ def hipped_roof(x0, y0, x1, y1, z, style, pitch):
 # the front
 
 
-def split_front(item, *places):
-    """Divide the front wall of a room at each side of a porch, or what is left of it is a
-    Face with two separate bottom edges and there are walls and doors missing"""
-    corners = item["vertices"]
-    y0 = corners[0][1]
-    item["vertices"] = corners[:1] + [[x, y0] for x in places] + corners[1:]
-    styles = item["face_styles"]
-    item["face_styles"] = styles[:2] + [styles[2]] * len(places) + styles[2:]
-    return item
-
-
 def two_storey_cottage(s, height, upper, pitch, porch_roof, **porch_walls):
     """Boomerang and Raleigh, 16 feet wide with a gable at the front"""
     x1, y1 = 4.9, 8.6
@@ -336,7 +325,7 @@ def two_storey_cottage(s, height, upper, pitch, porch_roof, **porch_walls):
         ground = z == 0.0
         front, back = ("living", "kitchen") if ground else ("bedroom", "bedroom")
         rooms += [
-            split_front(room(0, 0, x1, 4.2, z, front, s.main, storey), 0.6, 4.3),
+            room(0, 0, x1, 4.2, z, front, s.main, storey),
             room(0, 4.2, 2.2, y1, z, "stair", s.main, storey),
             room(2.2, 4.2, x1, y1, z, back, s.main, storey),
         ]
@@ -357,7 +346,7 @@ def raleigh(s):
 
 def berkeley(s):
     rooms = [
-        split_front(room(0, 0, 6.1, 4.8, 0, "living", s.main, 3.1), 0.3, 5.8),
+        room(0, 0, 6.1, 4.8, 0, "living", s.main, 3.1),
         room(0, 4.8, 2.0, 8.6, 0, "toilet", s.main, 3.1),
         room(2.0, 4.8, 3.2, 8.6, 0, "circulation", s.main, 3.1),
         room(3.2, 4.8, 6.1, 8.6, 0, "bedroom", s.main, 3.1),

@@ -136,7 +136,7 @@ class Molior:
         if not faces:
             raise ValueError("No geometry provided")
         # Generate a Topologic CellComplex
-        cellcomplex = CellComplex.ByFaces(faces, 0.0001)
+        cellcomplex = CellComplex.ByFacesDivided(faces, 0.0001)
 
         result = []
         cellcomplex.Faces(None, result)
@@ -285,7 +285,7 @@ class Molior:
         if not faces_ptr:
             return None
 
-        cellcomplex = CellComplex.ByFaces(faces_ptr, 0.0001)
+        cellcomplex = CellComplex.ByFacesDivided(faces_ptr, 0.0001)
         cellcomplex.ApplyDictionary(faces_ptr)
         cellcomplex.AllocateCells(widgets)
         cellcomplex.Set("name", building.Name)

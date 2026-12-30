@@ -172,7 +172,7 @@ class ObjectTopologise(bpy.types.Operator):
             faces_ptr.extend(topologic_faces_from_blender_object(blender_object))
 
         # Generate a Topologic CellComplex
-        cc = CellComplex.ByFaces(faces_ptr, EPSILON)
+        cc = CellComplex.ByFacesDivided(faces_ptr, EPSILON)
         cc.ApplyDictionary(faces_ptr)
         cc.Set("name", blender_objects[0].name)
 

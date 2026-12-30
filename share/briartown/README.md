@@ -26,9 +26,7 @@ Drawing a building:
   Berkeley, and 0.3m for Raleigh and Grant. The pitches in the plans are about 9 in 12 for
   Boomerang and Raleigh, 6 in 12 for Berkeley, and 12 in 12 for Grant with 18 in 12 over
   the porch. Shingles on a ridge are bent to suit these.
-- A porch is an `outside` Cell. If it is lower than the house then divide the wall behind it
-  at each side of the porch, or the room will have no doors. See `split_front()` in
-  `authoring/examples.py`.
+- A porch is an `outside` Cell, it can be lower than the house and narrower than the wall.
 - Storeys of 3.0m and more have windows 1.8m high, with heads in line with a door of 2.4m.
 - The ground is 0.6m below the floor. Steps aren't drawn.
 
